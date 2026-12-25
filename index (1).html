@@ -1,0 +1,239 @@
+
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Vibe Coding</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            padding: 40px 20px;
+            font-family: Arial, "Microsoft JhengHei", sans-serif;
+            background: linear-gradient(135deg, #eef2ff, #f8fafc);
+            color: #333;
+            min-height: 100vh;
+        }
+
+        .container {
+            max-width: 1000px;
+            margin: auto;
+        }
+
+        h1 {
+            text-align: center;
+            font-size: 32px;
+            margin-bottom: 10px;
+        }
+
+        .subtitle {
+            text-align: center;
+            color: #888;
+            margin-bottom: 35px;
+        }
+
+        .game-list {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+            gap: 20px;
+        }
+
+        .game-card {
+            position: relative;
+            display: block;
+            min-height: 175px;
+            padding: 25px;
+            background: rgba(255,255,255,0.95);
+            border-radius: 16px;
+            text-decoration: none;
+            color: #333;
+            border: 1px solid #e5e7eb;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.04);
+            transition: all 0.25s ease;
+            overflow: hidden;
+        }
+
+        .game-card:hover {
+            transform: translateY(-7px) scale(1.02);
+            border-color: #818cf8;
+            box-shadow: 0 12px 25px rgba(99,102,241,0.15);
+        }
+
+        .game-icon {
+            font-size: 42px;
+            margin-bottom: 15px;
+        }
+
+        .game-name {
+            font-size: 19px;
+            font-weight: bold;
+            margin-bottom: 8px;
+        }
+
+        .game-desc {
+            font-size: 13px;
+            color: #999;
+        }
+
+        .open-hint {
+            position: absolute;
+            right: 18px;
+            bottom: 16px;
+            font-size: 12px;
+            color: #818cf8;
+            font-weight: bold;
+        }
+
+        .game-card:hover .open-hint {
+            color: #4f46e5;
+        }
+
+        footer {
+            text-align: center;
+            color: #aaa;
+            font-size: 12px;
+            margin-top: 45px;
+        }
+
+        @media (max-width: 500px) {
+            body {
+                padding: 25px 15px;
+            }
+
+            h1 {
+                font-size: 26px;
+            }
+
+            .game-list {
+                grid-template-columns: repeat(2, 1fr);
+                gap: 12px;
+            }
+
+            .game-card {
+                min-height: 160px;
+                padding: 18px;
+            }
+
+            .game-icon {
+                font-size: 35px;
+            }
+
+            .game-name {
+                font-size: 16px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <h1>🎮 Vibe Coding 檔案夾</h1>
+    <div class="subtitle">選擇後 · 點擊即可開啟新分頁</div>
+
+    <div class="game-list" id="gameList"></div>
+
+    <footer>My Game Collection © 2026</footer>
+
+</div>
+
+<script>
+
+// ==================================
+// 遊戲管理區：新增或刪除遊戲只需修改這裡
+// ==================================
+
+const games = [
+    {
+        name: "404小恐龍狂奔",
+        file: "404.html",
+        icon: "🎯",
+        desc: "404小恐龍狂奔(揮手互動）"
+    },
+    {
+        name: "蛋糕",
+        file: "cake.html",
+        icon: "🎂",
+        desc: "蛋糕（互動點蠟燭，吹蠟燭）"
+    },
+    {
+        name: "撲克牌",
+        file: "cards.html",
+        icon: "🃏",
+        desc: "類小丑牌遊戲"
+    },
+    {
+        name: "Cyber愛心賈維斯",
+        file: "heart.html",
+        icon: "❤️",
+        desc: "Cyber愛心賈維斯（旋轉、縮放互動）"
+    },
+    {
+        name: "貪吃蛇",
+        file: "snake.html",
+        icon: "🐍",
+        desc: "經典貪吃蛇"
+    },
+    {
+        name: "屋頂狂奔",
+        file: "Roofrunner.html",
+        icon: "🏃🏻‍♂️‍➡️",
+        desc: "Roguelike 跑酷"
+    },
+    {
+        name: "心智圖",
+        file: "mindmap.html",
+        icon: "📒",
+        desc: "心智圖（沒後端）"
+    }
+];
+
+// ==================================
+// 自動產生遊戲卡片
+// ==================================
+
+const gameList = document.getElementById("gameList");
+
+games.forEach(game => {
+
+    const card = document.createElement("a");
+
+    card.className = "game-card";
+    card.href = game.file;
+
+    // 重點：在新分頁開啟
+    card.target = "_blank";
+    card.rel = "noopener noreferrer";
+
+    const icon = document.createElement("div");
+    icon.className = "game-icon";
+    icon.textContent = game.icon;
+
+    const name = document.createElement("div");
+    name.className = "game-name";
+    name.textContent = game.name;
+
+    const desc = document.createElement("div");
+    desc.className = "game-desc";
+    desc.textContent = game.desc;
+
+    const hint = document.createElement("div");
+    hint.className = "open-hint";
+    hint.textContent = "↗ 開啟遊戲";
+
+    card.append(icon, name, desc, hint);
+
+    gameList.appendChild(card);
+
+});
+
+</script>
+
+</body>
+</html>

@@ -1034,6 +1034,37 @@
   .bookModal .bkHead .btn{flex:none;width:auto}
   @media(min-width:900px){.bkFour{grid-template-columns:repeat(4,minmax(0,1fr))}}
   .bkPanel>.bkBar{grid-template-columns:36px minmax(50px,1fr) 160px}
+  /* 加班模式 */
+  .overlay .modal.perkModal{max-width:min(860px,100%)!important}
+  .perkHead{text-align:center}.perkHead small{font-weight:700;color:#8a5b12;font-size:14.5px}.perkHead h2{margin:2px 0}.perkHead p{margin:0 0 12px}
+  .perkRow{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+  .perk{position:relative;display:flex;flex-direction:column;align-items:center;gap:4px;min-height:236px;padding:18px 12px 12px;border:3px solid #38a392;border-radius:18px;background:#f1faf6;color:#22314f;font-family:inherit;text-align:center;cursor:pointer;transition:transform .12s}
+  .perk:hover,.perk:focus-visible{transform:translateY(-6px);outline:3px solid #ff8a3c;outline-offset:2px}
+  .perk i{font-style:normal;font-size:40px;line-height:1.15}.perk b{font-size:19px;line-height:1.3}.perk span{font-size:15px;line-height:1.5}.perk img{height:62px;width:auto;margin-top:auto}.perk small{margin-top:auto;font-size:13px;font-weight:700;color:#1f6f66}.perk img+small{margin-top:0}
+  .perk.gold{border-color:#d99a00;background:#fff0b8}.perk em{position:absolute;top:-13px;padding:1px 12px;border-radius:10px;background:#b3312c;color:#fff;font-style:normal;font-weight:900;font-size:14px}
+  .perkModal .row{flex-wrap:wrap;justify-content:center;margin-top:14px}.perkHave{display:flex;flex-wrap:wrap;justify-content:center;gap:4px 14px;margin:10px 0 0!important;font-size:13.5px;color:#5b6b68}
+  .chiefBox{margin-top:12px;padding:10px 14px;border-radius:14px;background:#fff3d6;text-align:left}.chiefBox h4{margin:0 0 2px;font-size:17px;color:#8a4a10}.chiefBox p{margin:0 0 8px;font-size:14.5px;line-height:1.55}.chiefBox p:last-child{margin:0}
+  .chiefPick{display:grid;grid-template-columns:1fr 1fr;gap:10px}.chiefPick .btn{display:block;min-height:64px;padding:8px 10px;white-space:normal;text-align:center}.chiefPick b,.chiefPick small{display:block}.chiefPick small{font-size:13px;line-height:1.45;font-weight:600}
+  .chiefPick .ca{border-color:#ff8a1f}.chiefPick .cb{border-color:#a64df0}
+  #otCombo{position:absolute;left:50%;top:70px;z-index:6;display:none;transform:translateX(-50%) scale(var(--k,1));transform-origin:50% 0;color:#fff;font-weight:900;font-size:15px;pointer-events:none;-webkit-text-stroke:4px #22314f;paint-order:stroke fill;white-space:nowrap}
+  #otCombo.show{display:flex;align-items:center;gap:8px}#otCombo b{display:inline-block;font-size:34px;line-height:1;color:#ffd93a}#otCombo.hot b{color:#ff8a3c}
+  #otRage{position:fixed;inset:0;z-index:60;display:flex;flex-direction:column;align-items:center;justify-content:center;pointer-events:none;opacity:0;visibility:hidden;box-shadow:inset 0 0 110px 26px rgba(255,120,20,.75)}
+  #otRage b{font-size:clamp(40px,9vw,96px);line-height:1.1;color:#fff;-webkit-text-stroke:12px #b3312c;paint-order:stroke fill}#otRage span{padding:2px 16px;border-radius:12px;background:#22314f;color:#ffd93a;font-size:20px;font-weight:900}
+  #otRage.show{visibility:visible;animation:otRageIO 7s linear both}#otRage.show b,#otRage.show span{animation:otRageT 1.5s ease both}
+  @keyframes otRageIO{0%{opacity:0}2%{opacity:1}85%{opacity:.75}100%{opacity:0;visibility:hidden}}@keyframes otRageT{0%{opacity:0;transform:scale(2.2)}14%{opacity:1;transform:scale(1)}75%{opacity:1}100%{opacity:0;transform:scale(1.05)}}
+  .otBest b{color:#b3312c}
+  @media(max-width:560px){.perkRow{grid-template-columns:minmax(0,1fr);gap:16px}.perk{display:grid;grid-template-columns:50px minmax(0,1fr) auto;column-gap:10px;row-gap:0;min-height:0;padding:12px;text-align:left}.perk i{grid-row:1/4;font-size:36px}.perk b,.perk span,.perk small{grid-column:2}.perk img{grid-column:3;grid-row:1/4;height:54px;margin:0}.perk small{margin:0}.perkModal .row .btn{flex:1}#otCombo{top:112px}}
+  @media(prefers-reduced-motion:reduce){#otRage{box-shadow:none}}
+  .perkModal .perkHead p{text-align:center}
+  .chiefPick .btn.ca{border:3px solid #ff8a1f}.chiefPick .btn.cb{border:3px solid #a64df0}
+  .endModal .sanityMon{height:44px}
+  .bkChief{flex-wrap:nowrap!important;align-items:center}.bkChief img{flex:none;width:62px;height:76px;object-fit:contain}
+
+  /* 第幾位過勞倒下的員工 */
+  .modal #downLine{width:fit-content;max-width:100%;margin:2px auto 4px;padding:4px 18px;border-radius:12px;background:#22314f;color:#fff;font-size:16px;line-height:1.55;font-weight:700;text-wrap:balance}
+  .modal #downLine b{padding:0 3px;color:#ffd93a;font-size:1.45em;line-height:1;font-variant-numeric:tabular-nums}
+  .modal #downLine small{display:block;font-size:12.5px;font-weight:500;color:#c9d6e8}
+  @media(min-width:701px){.endModal .sanityMon:has(~#downLine){height:38px;margin-bottom:4px}.endModal #downLine~.endCols .mvpArt{height:clamp(104px,16vh,210px)}}
 </style>
 </head>
 <body>
@@ -1149,6 +1180,7 @@
               <output id="sfxVolVal">60%</output>
             </div>
           </div>
+          <div class="prefRow"><span>線上紀錄</span><span class="bgmNote" style="margin:0"><span id="cloudStatus">連線中…</span><br>每次登入與每局遊玩內容會存到線上資料庫。</span></div>
           <div class="prefRow"><span>地圖</span>
             <button class="btn" id="btnSettingsMap" style="justify-self:start">🗺 選擇地圖・<span id="settingsMapName">門診大廳</span></button>
           </div>
@@ -1410,11 +1442,11 @@ function showEnd(win){
     showModal('<div class="big">🎉</div><h2>準時下班！</h2><p class="center">史上第一次。護理站還在，剩餘理智 <b>'+S.lives+"</b>，喝掉咖啡 <b>"+S.earned+"</b> 杯。</p>"+'<div class="endCols">'+MV+"<div>"+reviewHTML(true)+fateHistHTML()+"</div></div>"+
       '<div class="row"><button class="btn primary" id="mEndless">主管：再幫一下（加班模式）</button><button class="btn" id="mStory">📖 看這局的故事</button><button class="btn" id="mRestart">↺ 下週一再來</button></div>');
     $("mEndless").addEventListener("click",function(){
-      S.endless=true;S.wave=16;S.phase="idle";pausedBeforeModal=false;hideModal();updateUI();});
+      S.endless=true;S.wave=16;S.phase="idle";pausedBeforeModal=false;hideModal();updateUI();otEnter();});
   }else{
     playFlatline();
     /* 監測器畫面：兩下心跳後變成一直線，與長音同步 */
-    showModal('<div class="sanityMon" role="img" aria-label="理智線監測器：數值歸零"><svg viewBox="0 0 320 84" preserveAspectRatio="none"><path pathLength="100" d="M0 50 H18 L24 40 L30 50 L36 12 L44 74 L50 50 H66 L72 40 L78 50 L84 20 L92 68 L98 50 H320"/></svg><b>理智線</b><i>0</i></div><h2>理智線斷了</h2><p class="center">你在 <b>'+shiftName(S.wave)+"</b> 倒下。</p>"+'<div class="endCols">'+MV+"<div>"+reviewHTML(false)+
+    showModal('<div class="sanityMon" role="img" aria-label="理智線監測器：數值歸零"><svg viewBox="0 0 320 84" preserveAspectRatio="none"><path pathLength="100" d="M0 50 H18 L24 40 L30 50 L36 12 L44 74 L50 50 H66 L72 40 L78 50 L84 20 L92 68 L98 50 H320"/></svg><b>理智線</b><i>0</i></div><h2>理智線斷了</h2><p class="center" id="downLine" role="status">'+downHTML()+'</p><p class="center">你在 <b>'+shiftName(S.wave)+"</b> 倒下。"+otBest()+"</p>"+'<div class="endCols">'+MV+"<div>"+reviewHTML(false)+
       '<p class="center reviewTip">'+"小訣竅：護理＋電擊導電控場，傳送大哥站走道撞暈，骨科破甲打評鑑資料夾與 Boss。</p>"+fateHistHTML()+"</div></div>"+
       '<div class="row"><button class="btn primary" id="mRestart">↺ 明天再來</button><button class="btn" id="mStory">📖 看這局的故事</button></div>');
   }
@@ -1459,7 +1491,7 @@ var boomAt=0,boomTimer=null;
 function nowSec(){return performance.now()/1000;}
 /* 理智歸零：先看護理站爆炸約 2.4 秒，再出現結算視窗 */
 function gameOver(win){
-  S.phase="lost";onionShake=0;boomAt=nowSec();S.floats=[];particles2d.length=0;
+  S.phase="lost";downStart();onionShake=0;boomAt=nowSec();S.floats=[];particles2d.length=0;
   boomSound();if(!REDUCED)S.shake=.6;
   updateUI();
   clearTimeout(boomTimer);
@@ -1571,8 +1603,8 @@ function fireDiet(tw,st,step){
   var e=focusFor(tw,st.range,true)||platedFoe(tw,st.range)||frontFoe(tw,st.range,true);if(!e)return;   /* 有貼菜盤的優先打，配合資訊大學長 */
   tw.ang=Math.atan2(e.pos.y-tw.y,e.pos.x-tw.x);
   if(tw.sprayT<=0){                                  /* 營養師下班了：珍珠扇形噴射 */
-    tw.sprayT=P.sprayInterval;tw.recoil=1.4;tw.cd=Math.max(tw.cd,.45);
-    (S.sprays=S.sprays||[]).push({x:tw.x,y:tw.y,ang:tw.ang,half:P.sprayAngle*Math.PI/360,len:st.range*1.1,r:0,dmg:P.sprayDmg*st.dmgMul,hit:[]});
+    tw.sprayT=P.sprayInterval;tw.recoil=1.4;var wide=tw.chief==="a"?180:Math.min(180,P.sprayAngle/2*(1+.15*perkN("boba")));tw.cd=Math.max(tw.cd,.45);
+    (S.sprays=S.sprays||[]).push({x:tw.x,y:tw.y,ang:tw.ang,half:wide*Math.PI/180,len:st.range*1.1,r:0,dmg:P.sprayDmg*st.dmgMul*Math.pow(1.45,perkN("boba")),hit:[]});
     addFloat(tw.x,tw.y,"營養師下班了！","#8a4a10",16,1.7);attackSfx("diet");
   }else if(tw.cd<=0){                                /* 健康餐：沙拉追著目標飛 */
     tw.cd=st.rate;tw.recoil=1;
@@ -1587,7 +1619,7 @@ function fireIT(tw,st){
   var P=PARAMS.towers.it,e=focusFor(tw,st.range,true)||frontFoe(tw,st.range,true);if(!e)return;
   tw.ang=Math.atan2(e.pos.y-tw.y,e.pos.x-tw.x);tw.cd=st.rate;tw.recoil=1;
   S.codeN=(S.codeN||0)+1;
-  (S.codes=S.codes||[]).push({x:tw.x,y:tw.y,ang:tw.ang,len:st.range*P.beamLen,w:P.beamWidth*CELL,r:0,dmg:st.dmg,hit:[],s:CODE_LINES[S.codeN%CODE_LINES.length]});
+  (S.codes=S.codes||[]).push({x:tw.x,y:tw.y,ang:tw.ang,len:st.range*P.beamLen,w:P.beamWidth*CELL,r:0,dmg:st.dmg,hit:[],s:CODE_LINES[S.codeN%CODE_LINES.length]});otCodes(tw,st,P);
   attackSfx("it");
 }
 function updateNewStaff(dt){
@@ -1614,14 +1646,14 @@ function updateNewStaff(dt){
     S.enemies.slice().forEach(function(e){
       if(e.dead||p.hit.indexOf(e)>=0)return;
       var dx=e.pos.x-p.x,dy=e.pos.y-p.y,f=dx*cx+dy*sy;
-      if(f>=-8&&f<=L&&Math.abs(dx*sy-dy*cx)<=p.w){p.hit.push(e);hitIs("it");damage(e,p.dmg);burst(e.pos.x,e.pos.y,"#38c9a0",5,90,foeHeight(e));}
+      if(f>=-8&&f<=L&&Math.abs(dx*sy-dy*cx)<=p.w){p.hit.push(e);hitIs("it");damage(e,p.cut&&!e.boss&&e.type!=="branch"&&e.hp<e.maxHp*p.cut?e.hp*30:p.dmg);burst(e.pos.x,e.pos.y,"#38c9a0",5,90,foeHeight(e));}
     });
     if(p.r>p.len+170)p.done=true;
   });
   ["salads","sprays","codes"].forEach(function(k){if(S[k])S[k]=S[k].filter(function(p){return !p.done;});});
 }
 function drawNewStaffFx(g){
-  drawPkg(g);drawLoveBrain(g);drawFocus(g);drawCeo(g);drawCulture(g);drawVip(g);drawPropBubble(g);drawAway(g);
+  drawPkg(g);drawLoveBrain(g);drawFocus(g);drawCeo(g);drawCulture(g);drawOt(g);drawVip(g);drawPropBubble(g);drawAway(g);
   drawCPFx(g);
   var K="#3a2e3c";
   (S.salads||[]).forEach(function(p){                 /* 飛行沙拉碗 */
@@ -1693,6 +1725,7 @@ function dietRoar(tw,st){
     if(Math.random()*100<P.roarChance){e.scareT=P.roarSec*(.7+Math.random()*.6);addFloat(e.pos.x,e.pos.y,"快逃！","#c2571a",14,foeHeight(e)+.5);}
     else applyStun(e,.6);
   });
+  otRoar(tw,st,near);
 }
 /* 隱藏 CP：營養師與資訊大學長相鄰（含斜角）時，大學長不定期「看人下菜碟」。
    刻意不寫進說明與設定，數值集中在這裡。 */
@@ -1940,6 +1973,7 @@ function updateFateChips(){
   if(S.pitW>0)L.push(["🕳️","深坑計劃","剩 "+S.pitW+" 班",false]);
   if(S.freeUp)L.push(["🧘","加薪免費","剩 "+S.freeUp+" 次",false]);
   if(drunkMul()>1)L.push(["🍶","醉漢鬧場","鳥事加速 15%",true]);
+  if(S.ot&&S.ot.got.length)L.push(["🎁","福利",S.ot.got.length+" 張",false]);
   if(S.halfHire)L.push(["📢","部署半價","剩 "+S.halfHire+" 位",false]);
   if(S.halfUp)L.push(["💸","加薪半價","剩 "+S.halfUp+" 次",false]);
   el.innerHTML=L.map(function(x){return '<span class="'+(x[3]?"bad":"good")+'">'+x[0]+' <b>'+x[1]+"</b> "+x[2]+"</span>";}).join("");
@@ -2294,7 +2328,7 @@ function moreFoes(c,n){
   var o=ceoCount(n);if(o)c.ceo=o;
   var q=cultureCount(n);Object.keys(q).forEach(function(k){if(q[k]){c[k]=q[k];o+=q[k];}});
   if(c.shiitake)c.shiitake=Math.max(1,c.shiitake-a-b-o);
-  if(n===12||(n>15&&n%5===2)){c.tycoon=1;if(c.chili)c.chili=Math.round(c.chili*.6);if(c.tempura)c.tempura=Math.round(c.tempura*.7);}   /* 大老闆自己會帶小弟，原本的雜兵少一點 */
+  if(n===12||(otOn(n)?n%10===5:n>15&&n%5===2)){c.tycoon=1;if(c.chili)c.chili=Math.round(c.chili*.6);if(c.tempura)c.tempura=Math.round(c.tempura*.7);}   /* 大老闆自己會帶小弟，原本的雜兵少一點 */
   return c;
 }
 var CUT_SAY=["我只問一下！","很快啦！","我剛剛就在這了","我認識院長喔"],ISO_SAY=["請附佐證資料","這格沒簽名","文件版本不對","上次的缺失呢？"],OPEN_SAY=["雪漢東區分院","雪漢西區分院","雪漢車站分院","雪漢夜市分院","雪漢你家樓下分院"];
@@ -2368,6 +2402,7 @@ function updateTycoon(e,dt){
 }
 /* 被處理掉時的最後一句 */
 function foeBye(e){
+  otKill(e);
   if(e.boss)storyNote("down_"+e.type);
   if(e.type==="cutter")addFloat(e.pos.x,e.pos.y,"好啦，我去排隊…","#c2571a",14,1.3);
   else if(e.type==="iso")addFloat(e.pos.x,e.pos.y,"缺失已改善 ✔","#2f5fa0",14,1.3);
@@ -2640,12 +2675,405 @@ function drawPassers(g,h){
 }
 var PASS_MAP={garden:"ask",river:"rain",sakura:"dog",farm:"lost",eight:"late",twin:"luggage",pincer:"chair",ring:"report"};
 
+/* ================= 加班模式（第 16 班起） =================
+   30 秒循環：接班 → 連續處理集氣、全院爆肝 → 交班拿咖啡 → 福利三選一／升職 → 下一班玩法改變。
+   難度走波浪：發薪日（喘息）→ 三個主題班（遞增）→ Boss，五班一輪。
+   OT_ON=false 時完全照原本的無盡模式（測試比對用）；前 15 班不受影響。 */
+var OT_ON=true;
+var OT={g:1.19,acc:1.006,tough:.05,cyc:[.55,.95,1.05,1.15,1],spawn:.7,chief:3.4,raise:1.25,raiseCost:300,raiseGrow:1.3,buyCost:500,buyGrow:1.35,roll:80,
+  comboGap:2.2,comboNeed:40,rageSec:7,rageSpd:1.6,rageCd:22};
+function otOn(n){return OT_ON&&(n===undefined?S.wave:n)>15;}
+var OT_THEME=[
+  {n:"急件大軍",i:"🏃",c:{chili:42,shiitake:16,cherry:7}},
+  {n:"負評風暴",i:"⭐",c:{tempura:30,shiitake:18,natto:6}},
+  {n:"評鑑週",i:"📚",c:{steak:5,umeboshi:4,fugu:9,shiitake:26}},
+  {n:"複寫地獄",i:"📄",c:{cherry:22,natto:9,shiitake:20}},
+  {n:"大雜院",i:"🏥",c:{shiitake:18,chili:12,natto:6,fugu:7,cherry:8,tempura:9,umeboshi:5,steak:5}}];
+function otCyc(n){return (n-16)%5;}
+function otTheme(n){                                           /* 依班次固定，下一班預告才會準 */
+  var k=otCyc(n);
+  return k===0?{n:"發薪日",i:"💰",c:{shiitake:44,cherry:9}}:k===4?{n:"Boss 巡房",i:"👹",c:{shiitake:20,chili:10,natto:5,cherry:7,tempura:7,fugu:5}}
+    :OT_THEME[(Math.floor((n-16)/5)*3+k-1+Math.floor((n-16)/25))%5];
+}
+function otWave(n,c){
+  var f=Math.min(1.6,1+(n-16)*.025),T=otTheme(n).c;
+  Object.keys(T).forEach(function(k){c[k]=Math.round(T[k]*f);});
+  if(otCyc(n)===4){c.boss=1+Math.floor((n-20)/10);if(n>=30&&n%10===0)c.bossMid=Math.floor(n/15);}
+}
+function otHp(n,type){
+  var mul=MAPS[currentMap].hpMul,b=FOES[type]&&FOES[type].boss;
+  return Math.pow(OT.g,n-15)*Math.pow(OT.acc,(n-15)*(n-15))*(         /* 越後面越陡，最後一定有極限 */
+    b?1.1*PARAMS.boss.hpMul:Math.pow(1+PARAMS.enemies.hpGrowthPct/100,14)*OT.cyc[otCyc(n)]*PARAMS.enemies.hpMul)*mul;
+}
+function otTough(dt){return otOn()?dt*(1+OT.tough*(S.wave-15)):dt;}   /* 老鳥抗性：暈眩、撞倒、嚇跑的時間越來越短 */
+function otReward(n){return otOn(n)?(otCyc(n)===0?2:1):1;}
+
+/* ---------------- 福利：可以無限疊 ---------------- */
+function perkN(k){return S&&S.perk&&S.perk[k]||0;}
+var PERK={
+  dmg:{i:"💪",n:"績效獎金",t:"全隊傷害 +20%"},
+  spd:{i:"⏰",n:"彈性工時",t:"全隊攻速 +13%"},
+  range:{i:"🤝",n:"跨科支援",t:"全隊射程 +8%",max:5},
+  crit:{i:"🌟",n:"超常發揮",t:"8% 機率造成 3 倍傷害",max:6},
+  boom:{i:"🎆",n:"鳥事連環爆",t:"鳥事倒下時 14% 機率爆炸，炸到旁邊的同類，會連鎖",max:5},
+  exec:{i:"🖊️",n:"直接結案",t:"血量低於 6% 的鳥事直接結案（Boss 2%）",max:4},
+  coin:{i:"☕",n:"加班費",t:"處理鳥事的咖啡 +35%"},
+  calm:{i:"🛋️",n:"員工諮商",t:"理智 +4，之後每班再 +1"},
+  shut:{i:"📢",n:"停診常態化",t:"停診集氣速度 +60%",max:5},
+  chain:{i:"🔌",n:"延長線接延長線",t:"電擊多連 2 隻",m:["yellow"],max:8},
+  flood:{i:"💧",n:"水漬永遠不乾",t:"水灘多留 3 秒、範圍 +15%",m:["blue"],max:6},
+  fever:{i:"🔥",n:"肝火會傳染",t:"燃燒中的鳥事倒下，火會跳到附近的鳥事身上，燃燒傷害 +35%",m:["red"]},
+  acid:{i:"🧴",n:"酒精喝到飽",t:"酒精範圍 +15%、侵蝕傷害 +45%",m:["white"]},
+  frost:{i:"🧊",n:"溶血重抽",t:"結霜的鳥事倒下會碎裂，炸傷並凍住旁邊的",m:["ice"]},
+  plaster:{i:"🦴",n:"石膏打厚一點",t:"破甲中的鳥事受傷再 +18%",m:["rock"]},
+  pill:{i:"💊",n:"買一送一",t:"發泡錠更快一輪、傷害 +35%",m:["cup"]},
+  boba:{i:"🧋",n:"大杯升級",t:"珍珠掃射傷害 +45%、角度更大",m:["diet"]},
+  copy:{i:"⌨️",n:"複製貼上",t:"程式碼多射 1 道",m:["it"],max:6},
+  cart:{i:"🛏️",n:"雙人推床",t:"推床傷害 +70%、撞暈多 0.4 秒",m:["purple"]},
+  num:{i:"🎫",n:"號碼牌印多了",t:"櫃檯一次多退 2 件",m:["pink"],max:5},
+  head:{i:"👔",n:"主管加給",t:"所有主任傷害 +35%",chief:1}
+};
+var BOSS_CUT=[0,.02,.03,.04,.05];
+function otPerkPool(){
+  return Object.keys(PERK).filter(function(k){var p=PERK[k];
+    if(p.max&&perkN(k)>=p.max)return false;
+    if(p.chief)return S.towers.some(function(t){return t.chief;});
+    return !p.m||p.m.some(function(q){return S.towers.some(function(t){return t.type===q;});});});
+}
+function otDeal(){                                             /* 發三張：至少一張和場上員工有關 */
+  var P=otPerkPool(),own=P.filter(function(k){return PERK[k].m;}),out=[],take=function(a){a=a.filter(function(k){return out.indexOf(k)<0;});if(a.length)out.push(a[Math.floor(Math.random()*a.length)]);};
+  take(own);take(P);take(P);out.sort(function(){return Math.random()-.5;});
+  var gold=S.ot.gold?Math.floor(Math.random()*out.length):Math.random()<.22?Math.floor(Math.random()*out.length):-1;S.ot.gold=false;
+  return out.map(function(k,i){var m=PERK[k].max;return {k:k,g:i===gold&&!(m&&perkN(k)+2>m)};});
+}
+function otState(){return S.ot||(S.ot={combo:0,ct:0,next:OT.comboNeed,rage:0,cd:0,due:0,roll:0,buy:0,fly:[],got:[]});}
+function otEnter(){                                            /* 按下「再幫一下」 */
+  if(!OT_ON)return;var o=otState();o.due=1;o.gold=true;o.first=true;openPerk();
+}
+function otWaveEnd(){                                          /* 交班：S.wave 已是下一班 */
+  if(!otOn())return;var o=otState();o.due++;o.roll=0;
+  if(otCyc(S.wave-1)===4)o.gold=true;                          /* 打贏 Boss：保證一張金卡 */
+  if(perkN("calm"))fateLives(perkN("calm"));
+  var me=S;setTimeout(function(){if(S===me&&o.due&&S.phase==="idle"&&!modalIsOpen())openPerk();},950);
+}
+function otBuyCost(){return Math.round(OT.buyCost*Math.pow(OT.buyGrow,S.ot.buy)/10)*10;}
+function otRollCost(){return Math.round(OT.roll*Math.pow(2,S.ot.roll));}
+function otTake(k,g){
+  var o=S.ot,n=g?2:1,p=PERK[k];S.perk=S.perk||{};S.perk[k]=perkN(k)+n;o.got.push(k);o.due=Math.max(0,o.due-1);o.deal=null;
+  if(k==="calm")fateLives(4*n);
+  storyNote("perk",p.n);var c=MAPS[currentMap].castle;addFloat(c.x,c.y-120,p.i+" "+p.n+(g?" ×2":""),"#b97d05",23,2.3);burst(c.x,c.y-60,"#ffd93a",40,220,1.4);
+  if(sfxOn&&ensureAudio())[784,988,1175,1568,1976].slice(0,g?5:3).forEach(function(f,i){atkTone(f,f,.18,"triangle",.06,i*.07);});
+}
+function openPerk(){
+  var o=S.ot;if(!o||!o.due||S.phase!=="idle")return;
+  o.deal=o.deal||otDeal();var T=otTheme(S.wave),R=otRollCost(),Q=otBuyCost();
+  showModal('<div class="perkHead"><small>'+(o.first?"主管：這些福利你先挑一個，不夠再說":"撐過一班了，跟院方要點福利")+'</small><h2>🎁 福利三選一</h2><p>下一班：<b>'+T.i+" "+T.n+"</b>"+(otCyc(S.wave)===0?"，鳥事比較弱、咖啡加倍":otCyc(S.wave)===4?"，打贏必出金卡":"")+'</p></div><div class="perkRow">'+o.deal.map(function(d,i){var p=PERK[d.k],lv=perkN(d.k);
+      return '<button class="perk'+(d.g?" gold":"")+'" data-i="'+i+'">'+(d.g?"<em>金卡 ×2</em>":"")+"<i>"+p.i+"</i><b>"+p.n+"</b><span>"+p.t+"</span>"+(p.m?'<img alt="'+esc(TOWERS[p.m[0]].name)+'" src="'+GUARDIAN_PNG_SRC[p.m[0]]+'">':"")+"<small>"+(lv?"目前 "+lv+" 層":"新福利")+"</small></button>";}).join("")+
+    '</div><div class="row"><button class="btn" id="pkRoll" '+(S.nectar<R?"disabled":"")+">🔄 換一批 ☕"+R+'</button><button class="btn" id="pkBuy" '+(S.nectar<Q?"disabled":"")+">➕ 多選一張 ☕"+Q+'</button></div><p class="perkHave">'+(otPerkText()||"福利可以重複拿，效果會一直疊上去。")+"</p>",
+    function(){updateUI();});
+  o.first=false;$("modalBox").classList.add("perkModal");
+  $("modalBox").querySelectorAll(".perk").forEach(function(b){b.addEventListener("click",function(){
+    var d=o.deal&&o.deal[+b.getAttribute("data-i")];if(!d)return;otTake(d.k,d.g);hideModal();updateFateChips();updateUI();
+    if(o.due)openPerk();else if(S.wheelDue)openWheel();});});
+  $("pkRoll").addEventListener("click",function(){var r=otRollCost();if(S.nectar<r)return;S.nectar-=r;o.roll++;o.deal=null;updateUI();openPerk();});
+  $("pkBuy").addEventListener("click",function(){var r=otBuyCost();if(S.nectar<r)return;S.nectar-=r;o.buy++;o.due++;updateUI();openPerk();showTip("加碼成功，這次可以選 "+o.due+" 張");});
+}
+function otPerkText(){return Object.keys(S.perk||{}).map(function(k){return "<span>"+PERK[k].i+" "+PERK[k].n+(S.perk[k]>1?" ×"+S.perk[k]:"")+"</span>";}).join("");}
+
+/* ---------------- 三合一升職：主任 ---------------- */
+var CHIEF={
+  red:[["當場爆炸","每發肝火都會爆開，炸傷周圍一圈"],["慢性發炎","燃燒傷害 ×2.5、延長到 8 秒"]],
+  yellow:[["全院跳電","電擊多連 6 隻"],["電到發麻","電到的鳥事麻痺 0.35 秒"]],
+  rock:[["粉碎性石膏","濺射範圍 +70%"],["一槌定音","直擊再加 120% 傷害，附加目標血量上限 2%"]],
+  purple:[["連環車禍","衝撞範圍 +50%、傷害 +60%"],["原路退回","撞到的鳥事往回走 1.6 秒"]],
+  white:[["全面消毒","酒精範圍 +60%"],["濃度百分百","酒精侵蝕傷害 ×3"]],
+  blue:[["整層淹水","水灘範圍 +50%、時間加倍"],["團購團長","宅配更常到貨，旁邊同事攻速 +70%"]],
+  cup:[["一次吃三顆","發泡錠一次炸三處"],["藥丸機關槍","射速 ×2"]],
+  ice:[["急速冷凍","35% 機率整隻凍住 0.9 秒"],["液氮潑灑","範圍攻擊，一次凍一整群"]],
+  pink:[["一次請十位","一次多退 6 件"],["黑名單","退件後受傷再 +70%，維持 8 秒"]],
+  diet:[["全糖全冰","珍珠改成 360 度噴射"],["老虎常駐","更常吼叫，而且吼叫會造成大量傷害"]],
+  it:[["無窮迴圈","程式碼往八個方向射"],["刪庫跑路","程式碼變粗，血量低於 15% 的直接刪除"]]
+};
+var CHIEF_SAY={red:"升主任了，火氣也升級！",yellow:"全院的電，歸我管！",rock:"現在整間都歸我喬。",purple:"借過，主任推床！",white:"今後全院，一律先消毒。",blue:"主任的宅配，可以報公帳嗎？",cup:"主任開的藥，不准剩。",
+  ice:"檢體退件，我說了算。",pink:"主任窗口，請抽貴賓號。",diet:"主任下班了，誰都不准加班！",it:"我升主任，還是要修印表機。"};
+var CHIEF_C={a:"#ff8a1f",b:"#a64df0"};
+function otMates(tw){                                          /* 同職務、滿級、還不是主任的，近的先來 */
+  return S.towers.filter(function(o){return o!==tw&&o.type===tw.type&&o.level>=3&&!o.chief;}).sort(function(a,b){return Math.hypot(a.x-tw.x,a.y-tw.y)-Math.hypot(b.x-tw.x,b.y-tw.y);});
+}
+function otCanUp(tw){return otOn()&&CHIEF[tw.type]&&!tw.chief&&tw.level>=3&&otMates(tw).length>=2;}
+function otRaiseCost(tw){return Math.round(OT.raiseCost*Math.pow(OT.raiseGrow,tw.rank||0)/10)*10;}
+function otChiefHTML(tw){
+  if(!OT_ON||!CHIEF[tw.type]||tw.level<3)return "";
+  if(tw.chief){var c=CHIEF[tw.type][tw.chief==="a"?0:1],r=otRaiseCost(tw);
+    return '<div class="chiefBox"><h4>👔 主任專長：'+c[0]+"</h4><p>"+c[1]+'</p><button class="btn primary" id="btnRaise" '+(S.nectar<r?"disabled":"")+">特別加給 ☕"+r+"（傷害 +25%，可以一直加）</button></div>";}
+  if(!otOn())return '<div class="chiefBox"><p>👔 加班模式開始後，3 位同職務的 Lv.3 可以合成一位主任。</p></div>';
+  var n=Math.min(3,otMates(tw).length+1),ok=n>=3;
+  return '<div class="chiefBox"><h4>👔 三合一升職（'+n+"／3）</h4><p>"+(ok?"選一種專長。最近的兩位會併過來，空出兩個位置，主任一人抵三人還有剩。":"還差 "+(3-n)+" 位 Lv.3 的"+TOWERS[tw.type].name+"。")+'</p><div class="chiefPick">'+["a","b"].map(function(k,i){var c=CHIEF[tw.type][i];
+    return '<button class="btn c'+k+'" data-chief="'+k+'" '+(ok?"":"disabled")+"><b>"+c[0]+"</b><small>"+c[1]+"</small></button>";}).join("")+"</div></div>";
+}
+function otPromote(tw,k){
+  if(!otCanUp(tw))return false;var M2=otMates(tw).slice(0,2),o=otState();
+  M2.forEach(function(q){o.fly.push({x:q.x,y:q.y,tw:tw,t:0,type:q.type});tw.invested+=q.invested;removeTowerMesh(q);});
+  S.towers=S.towers.filter(function(q){return M2.indexOf(q)<0;});
+  tw.chief=k;tw.rank=0;tw.bornT=nowSec();tw.stunT=0;S.selTower=null;S.hitstop=0;
+  var c=CHIEF[tw.type][k==="a"?0:1];
+  setTimeout(function(){burst(tw.x,tw.y,"#ffd93a",60,280,1);burst(tw.x,tw.y,CHIEF_C[k],40,220,.8);S.rings.push({x:tw.x,y:tw.y,r:12,max:3*CELL,t:0,ttl:.7,color:"#ffd93a",poolItem:null});if(!REDUCED)S.shake=Math.max(S.shake,.3);
+    addFloat(tw.x,tw.y,"「"+CHIEF_SAY[tw.type]+"」","#8a4a10",20,2.4);addFloat(tw.x,tw.y,"👔 "+TOWERS[tw.type].short+"主任・"+c[0],"#b3312c",22,1.5);
+    if(sfxOn&&ensureAudio()){[523,659,784,1046,1318].forEach(function(f,i){atkTone(f,f,.3,"triangle",.07,i*.08);});atkNoise(.5,"lowpass",300,80,.16,.38,.8);}},REDUCED?0:520);
+  storyNote("chief",tw.type);setMsg("👔 "+TOWERS[tw.type].name+"升主任了！專長："+c[0]+"，空出兩個位置。");updateUI();return true;
+}
+function otBindDetail(tw,box){
+  box.querySelectorAll("[data-chief]").forEach(function(b){b.addEventListener("click",function(){if(otPromote(tw,b.getAttribute("data-chief")))hideModal();});});
+  var r=$("btnRaise");if(r)r.addEventListener("click",function(){otRaise(tw);renderDetail();updateHUD();});
+}
+function otRaise(tw){var c=otRaiseCost(tw);if(!tw.chief||S.nectar<c)return false;S.nectar-=c;tw.rank=(tw.rank||0)+1;burst(tw.x,tw.y,"#ffd93a",26,140,.9);addFloat(tw.x,tw.y,"加給 +"+tw.rank,"#b97d05",19,1.7);raiseQuote();beep(1174,.16,"triangle",.06);return true;}
+
+/* ---------------- 數值掛點（引擎呼叫） ---------------- */
+function otDmg(tw){
+  if(!S.ot)return 1;var m=Math.pow(1.2,perkN("dmg"));
+  if(tw.type==="purple")m*=Math.pow(1.7,perkN("cart"));
+  if(tw.chief){m*=OT.chief*Math.pow(OT.raise,tw.rank||0)*Math.pow(1.35,perkN("head"));if(tw.type==="purple"&&tw.chief==="a")m*=1.6;}
+  return m;
+}
+function otSpd(tw){if(!S.ot)return 1;return Math.pow(1.13,perkN("spd"))*(S.ot.rage>0?OT.rageSpd:1)*(tw.chief?1.15:1)*(tw.type==="cup"&&tw.chief==="b"?2:1);}
+function otRange(tw){if(!S.ot)return 1;return (1+.08*perkN("range"))*(tw.chief?1.12:1)*(tw.type==="purple"&&tw.chief==="a"?1.5:1);}
+function otVuln(e){                                            /* 受傷倍率 */
+  if(!S.ot)return 1;var m=1;
+  if(e.armorBreakT>0)m*=1+.18*perkN("plaster");
+  if(e.requeueT>0&&e.black)m*=1.7;
+  if(perkN("crit")&&hitBy&&Math.random()<.08*perkN("crit")){m*=3;if(Math.random()<.3)addFloat(e.pos.x,e.pos.y,"神發揮！","#e0861a",18,foeHeight(e)+.7);}
+  return m;
+}
+function otAfter(e){                                           /* 直接結案 */
+  if(!S.ot||e.hp<=0||e.type==="branch"||!perkN("exec"))return;
+  if(e.hp<e.maxHp*(e.boss?BOSS_CUT[perkN("exec")]:.06*perkN("exec"))){e.hp=0;if(Math.random()<.4)addFloat(e.pos.x,e.pos.y,"結案！","#1f7a60",16,foeHeight(e)+.6);}
+}
+var otTw=null,otDeep=0;
+function otAround(x,y,r,skip,f){S.enemies.slice().forEach(function(o){if(!o.dead&&o!==skip&&Math.hypot(o.pos.x-x,o.pos.y-y)<=r)f(o);});}
+function otHit(tw,e,st){                                       /* 主任與福利的命中效果 */
+  if(!S.ot)return;var a=tw.chief==="a",b=tw.chief==="b",x=e.pos.x,y=e.pos.y;
+  if(tw.type==="red"){
+    if(!e.dead&&e.burnT>0){e.burnDps*=1+.35*perkN("fever");if(b){e.burnDps*=2.5;e.burnT=8;}}
+    if(a){S.rings.push({x:x,y:y,r:8,max:1.2*CELL,t:0,ttl:.35,color:"#ff7a3c",poolItem:null});burst(x,y,"#ff8a3c",12,170,.5);otAround(x,y,1.2*CELL,e,function(o){hitIs("red");damage(o,st.dmg*.6);});}
+  }else if(tw.type==="rock"&&b&&!e.dead&&!e.fly){hitIs("rock");damage(e,st.dmg*1.2+e.maxHp*(e.boss?.004:.02));addFloat(x,y,"一槌定音！","#374151",17,foeHeight(e)+.8);if(!REDUCED)S.shake=Math.max(S.shake,.1);}
+  else if(tw.type==="ice"){
+    if(a&&!e.dead&&Math.random()<.35){applyStun(e,.9);addFloat(x,y,"凍住！","#1c7f92",16,foeHeight(e)+.7);}
+    if(b){S.rings.push({x:x,y:y,r:8,max:1.4*CELL,t:0,ttl:.4,color:"#9be8ff",poolItem:null});otAround(x,y,1.4*CELL,e,function(o){hitIs("ice");damage(o,st.dmg);if(!o.dead){o.iceT=Math.max(o.iceT,2.5);applySlow(o,.55,2.5);}});}
+  }
+}
+function otZap(tw,e){if(tw.chief==="b"&&!e.dead)applyStun(e,.35);}
+function otCart(tw,o){if(!S.ot||o.dead)return;if(perkN("cart"))applyKnock(o,PARAMS.towers.purple.knockSec+.4*perkN("cart"));if(tw.chief==="b"&&!o.boss&&o.type!=="branch")o.scareT=Math.max(o.scareT||0,1.6);}
+function otChain(tw){return 2*perkN("chain")+(tw.chief==="a"?6:0);}
+function otPudR(){return (1+.15*perkN("flood"))*(otTw&&otTw.chief==="a"&&otTw.type==="blue"?1.5:1);}
+function otPudT(d){return (d+3*perkN("flood"))*(otTw&&otTw.chief==="a"&&otTw.type==="blue"?2:1);}
+function otPearl(tw,x,y,st){                                    /* 一次吃三顆 */
+  if(!S.ot||tw.chief!=="a"||otDeep)return;otDeep=1;[-1,1].forEach(function(d){pearlExplode(tw,x+d*62,y-d*26,st);});otDeep=0;
+}
+function otCodes(tw,st,P){
+  if(!S.ot)return;var n=perkN("copy"),i,add=function(a){S.codes.push({x:tw.x,y:tw.y,ang:a,len:st.range*P.beamLen,w:P.beamWidth*CELL*(tw.chief==="b"?1.8:1),r:0,dmg:st.dmg,hit:[],cut:tw.chief==="b"?.15:0,s:CODE_LINES[(S.codeN+=1)%CODE_LINES.length]});};
+  if(tw.chief==="b"){var c=S.codes[S.codes.length-1];c.w*=1.8;c.cut=.15;}
+  if(tw.chief==="a")for(i=1;i<8;i++)add(tw.ang+i*Math.PI/4);
+  for(i=0;i<n;i++)add(tw.ang+(i%2?-1:1)*.2*(1+Math.floor(i/2)));
+}
+function otRoar(tw,st,near){if(S.ot&&tw.chief==="b"){tw.roarAt=(S.newT||0)+roarGap()*.4;near.forEach(function(e){hitIs("diet");damage(e,st.dmg*7);});}}
+/* 鳥事倒下：燒過去、碎開、連環爆。都走 damage()，所以可以互相觸發 */
+function otKill(e){
+  if(!S.ot||S.nukeActive||e.type==="branch")return;
+  var o=S.ot,x=e.pos.x,y=e.pos.y,by=hitBy,cb=hitCombo,n;
+  o.combo++;o.ct=OT.comboGap;
+  if(o.combo>=o.next&&o.cd<=0&&o.rage<=0)otRage();
+  if((n=perkN("coin"))){S.nectar+=n=Math.round(e.reward*.35*n);S.earned+=n;}
+  if(otDeep>26)return;otDeep++;
+  if((n=perkN("fever"))&&e.burnT>0){var k=0;otAround(x,y,(1.3+.1*n)*CELL,e,function(q){if(k<3+n&&!q.immuneBurn&&!(q.burnT>1)){k++;q.burnT=Math.max(q.burnT,3);q.burnDps=Math.max(q.burnDps,e.burnDps);q.burnBy=e.burnBy;S.beams.push({pts:jagged(e,q),t:0,ttl:.2,color:"#ff7a3c",w:.05,poolItem:null});}});}
+  if((n=perkN("frost"))&&e.iceT>0){S.rings.push({x:x,y:y,r:8,max:1.3*CELL,t:0,ttl:.35,color:"#9be8ff",poolItem:null});burst(x,y,"#c9f4ff",16,190,.5);
+    otAround(x,y,1.3*CELL,e,function(q){hitIs("ice");damage(q,e.maxHp*(q.boss?.01:.07)*n);if(!q.dead){q.iceT=Math.max(q.iceT,2);applySlow(q,.55,2);}});}
+  if((n=perkN("boom"))&&Math.random()<.14*n){S.rings.push({x:x,y:y,r:10,max:1.4*CELL,t:0,ttl:.35,color:"#ffb03a",poolItem:null});burst(x,y,"#ff5a2c",18,210,.6);burst(x,y,"#ffd93a",14,170,.6);
+    if(!REDUCED)S.shake=Math.max(S.shake,.09);otBoomSfx();otAround(x,y,1.4*CELL,e,function(q){hitIs(by);damage(q,e.maxHp*(q.boss?.03:.2));});}
+  otDeep--;hitBy=by;hitCombo=cb;
+}
+var otSfxAt=0;
+function otBoomSfx(){var t=nowSec();if(t-otSfxAt<.07||!sfxOn||!ensureAudio())return;otSfxAt=t;atkNoise(.16,"lowpass",900,140,.09,.38,.8);}
+function otRage(){
+  var o=S.ot;o.rage=OT.rageSec;o.cd=OT.rageCd;o.next=o.combo+OT.comboNeed;storyNote("rage",o.combo);
+  var el=$("otRage");if(!el){el=document.createElement("div");el.id="otRage";el.setAttribute("aria-hidden","true");el.innerHTML="<b>全院爆肝！</b><span>攻速 +60%</span>";document.body.appendChild(el);}
+  el.className="";void el.offsetWidth;el.className="show";
+  S.towers.forEach(function(t){burst(t.x,t.y,"#ff8a1f",7,110,.8);});if(!REDUCED)S.shake=Math.max(S.shake,.25);
+  if(sfxOn&&ensureAudio()){[196,262,330,392,523,784].forEach(function(f,i){atkTone(f,f*1.03,.26,"sawtooth",.045,i*.05);});atkNoise(.5,"bandpass",300,2400,.08,.36,.8);}
+}
+var otShown="";
+function otTick(dt){
+  var o=S.ot;
+  if(o){
+    if(o.ct>0){o.ct-=dt;if(o.ct<=0){o.combo=0;o.next=OT.comboNeed;}}
+    if(o.rage>0)o.rage-=dt;if(o.cd>0&&o.rage<=0)o.cd-=dt;
+    o.fly=o.fly.filter(function(f){f.t+=dt/.5;return f.t<1;});
+  }
+  otHud();
+}
+function otHud(){
+  var o=S.ot,c=o&&o.combo>=10&&S.phase==="running"?o.combo:0,k=c+"|"+(o&&o.rage>0?1:0);if(k===otShown)return;otShown=k;
+  var el=$("otCombo");if(!el){el=document.createElement("div");el.id="otCombo";el.setAttribute("aria-hidden","true");$("stage2d").parentElement.appendChild(el);}
+  el.className=c?"show"+(o.rage>0?" hot":""):"";if(!c)return;
+  el.innerHTML="連續處理<b>"+c+"</b>";el.style.setProperty("--k",Math.min(1.5,1+c/200));
+  var b=el.firstElementChild;if(b&&!REDUCED&&b.animate)b.animate([{transform:"scale(1.35)"},{transform:"scale(1)"}],{duration:140});
+}
+function otCalm(size){return !!(S.ot&&S.floats.length>46&&(size||14)<17);}   /* 畫面塞滿時，小字先省略 */
+function otBits(n){return S.ot&&S.enemies.length>25?Math.ceil(n*.35):n;}
+
+/* ---------------- 主任的樣子：放大、腳下光圈、金色職牌 ---------------- */
+function otBox(tw){return tw.chief?56*1.27:56;}
+function otRing(g,tw,t){
+  if(!tw.chief)return;var c=CHIEF_C[tw.chief],k=REDUCED?0:t;
+  g.save();g.translate(tw.x,tw.y+26);g.globalAlpha=.3;g.fillStyle=c;g.beginPath();g.ellipse(0,0,37,13,0,0,Math.PI*2);g.fill();g.globalAlpha=1;
+  g.lineWidth=4;g.strokeStyle="#ffcf3f";g.beginPath();g.ellipse(0,0,37,13,0,0,Math.PI*2);g.stroke();g.lineWidth=2.4;g.strokeStyle=c;g.setLineDash([9,7]);g.lineDashOffset=-k*24;g.beginPath();g.ellipse(0,0,30,10,0,0,Math.PI*2);g.stroke();g.setLineDash([]);
+  for(var i=0;i<5;i++){var q=(k*.55+i*.2)%1,a=i*2.4+k*.4;g.globalAlpha=(1-q)*.9;g.fillStyle=i%2?"#fff3b0":c;g.beginPath();g.arc(Math.cos(a)*33,Math.sin(a)*10-q*62,3.2*(1-q*.5),0,Math.PI*2);g.fill();}
+  g.restore();
+}
+function otBadge(g,tw){
+  g.save();g.translate(tw.x,tw.y+32);g.lineWidth=2.4;g.strokeStyle="#6b4a08";g.fillStyle="#ffd34d";g.beginPath();if(g.roundRect)g.roundRect(-23,-9,46,18,6);else g.rect(-23,-9,46,18);g.fill();g.stroke();
+  g.fillStyle="#5a2c00";g.font="900 12.5px 'Noto Sans TC',sans-serif";g.textAlign="center";g.fillText("主任"+(tw.rank?"+"+tw.rank:""),0,4.5);g.restore();
+}
+function drawOt(g){
+  if(!S.ot)return;var t=REDUCED?0:nowSec(),seen={};
+  S.ot.fly.forEach(function(f){var q=f.t*f.t,x=f.x+(f.tw.x-f.x)*q,y=f.y+(f.tw.y-f.y)*q-Math.sin(q*Math.PI)*50;g.globalAlpha=1-q*.5;drawGuardianPng(g,f.type,x,y+29,56*(1-q*.4),56*(1-q*.4),false,q*2,1,1);g.globalAlpha=1;});
+  if(S.phase==="idle"||S.phase==="running")S.towers.forEach(function(tw){               /* 湊滿三位：頭上跳出領帶 */
+    if(!otCanUp(tw))return;if(seen[tw.type])return;seen[tw.type]=1;
+    var y=tw.y-56+Math.sin(t*5)*4;g.fillStyle="#fff";g.strokeStyle="#b97d05";g.lineWidth=3;g.beginPath();g.arc(tw.x,y,14,0,Math.PI*2);g.fill();g.stroke();g.font="16px sans-serif";g.textAlign="center";g.fillText("👔",tw.x,y+6);});
+}
+function otBest(){                                             /* 最遠紀錄，只存在這台裝置 */
+  if(!otOn()||S.phase!=="lost")return "";var b=0;try{b=+localStorage.getItem("kaobei_ot_best")||0;if(S.wave>b)localStorage.setItem("kaobei_ot_best",S.wave);}catch(err){}
+  return ' <span class="otBest">加班到<b>第 '+S.wave+" 班</b>"+(S.wave>b?"，🏆 新紀錄！":"，最遠紀錄第 "+b+" 班")+"</span>";
+}
+/* ================= 線上紀錄（Supabase） =================
+   登入次數、倒下人數 → gamecount；每局全紀錄 → gamedata。只在背景傳送，斷線或失敗都不影響遊戲。
+   KEY 是可公開的 publishable key；絕對不要把 secret key 寫進來。 */
+var CLOUD={url:"https://xcejdjjlbrncmbmrzhvz.supabase.co",key:"sb_publishable_ylAAS3QrYzSnwdRAVbsAvQ_CwtSNCV2",
+  game:"G001",player:"andy0715",timeout:12000,keep:10};
+/* 自動測試的瀏覽器不連線，避免把測試資料寫進正式資料庫 */
+var CLOUD_ON=!navigator.webdriver||/[?&]cloudtest/.test(location.search);
+var cloudBlocked=false,cloudMsg={login:"連線中…",save:""},cloudRun=null,cloudBusy=false;
+function cloudGet(k,d){try{var v=JSON.parse(localStorage.getItem(k));return v===null?d:v;}catch(err){return d;}}
+function cloudSet(k,v){try{localStorage.setItem(k,JSON.stringify(v));return true;}catch(err){return false;}}
+function cloudShow(){var el=$("cloudStatus");if(el)el.textContent=cloudBlocked?"這個網頁版不能連到外部資料庫，請改用下載的「靠北醫院.html」。":cloudMsg.login+(cloudMsg.save?"　"+cloudMsg.save:"");}
+function cloudWhy(err){return err&&err.code?(err.code===401||err.code===403?"資料庫沒有開放權限（"+err.code+"）":err.code===404?"找不到資料表（404）":"資料庫回應 "+err.code):"目前連不上";}
+/* 呼叫 REST 介面。leaving＝關閉網頁時用 keepalive 送出（瀏覽器限制 64KB） */
+function cloudCall(method,path,body,prefer,leaving){
+  var h={apikey:CLOUD.key};if(body!==undefined)h["Content-Type"]="application/json";if(prefer)h.Prefer=prefer;
+  var ac=window.AbortController?new AbortController():null,tm=ac&&!leaving?setTimeout(function(){ac.abort();},CLOUD.timeout):0;
+  return fetch(CLOUD.url+"/rest/v1/"+path,{method:method,headers:h,body:body===undefined?undefined:JSON.stringify(body),keepalive:!!leaving,signal:ac&&!leaving?ac.signal:undefined}).then(function(r){
+    return r.text().then(function(t){clearTimeout(tm);if(!r.ok){var e=new Error(t);e.code=r.status;throw e;}return t?JSON.parse(t):[];});
+  },function(e){clearTimeout(tm);throw e;});
+}
+/* gamecount 某一列 +1，回傳加完的數字。更新時帶上「原本的數字」當條件，兩人同時送出也不會少算或撞號；斷線時先記在 key，下次一起補 */
+function cloudCount(game,key,more){
+  var add=(+cloudGet(key,0)||0)+more;cloudSet(key,add);if(!add)return Promise.resolve(0);
+  function go(left){
+    return cloudCall("GET","gamecount?select=id,count&game_id=eq."+game+"&order=id.asc&limit=1").then(function(r){
+      if(!r.length)return cloudCall("POST","gamecount",{game_id:game,count:add},"return=representation");
+      var c=r[0].count;
+      return cloudCall("PATCH","gamecount?id=eq."+r[0].id+"&count="+(c===null?"is.null":"eq."+c),{count:(c||0)+add},"return=representation");
+    }).then(function(r){if(r.length)return +r[0].count;if(left>0)return go(left-1);throw new Error("busy");});
+  }
+  return go(4).then(function(n){cloudSet(key,Math.max(0,(+cloudGet(key,0)||0)-add));return n;});
+}
+function cloudLogin(){
+  return cloudCount(CLOUD.game,"kaobeiCloudLogin",1).then(function(n){cloudMsg.login="已連線，累計登入 "+n+" 次。";},function(e){cloudMsg.login=cloudWhy(e)+"，下次開啟會自動補傳。";}).then(cloudShow);
+}
+/* ---------- 第幾位過勞倒下的員工 ----------
+   {n}＝第幾位、{p}＝前面有幾位。{p} 的句子第 1 位時不會抽到 */
+var DOWN_LINE=[
+  "恭喜！你是第 {n} 位在工作中過勞倒下的員工。倒下前請記得先打卡下班。",
+  "第 {n} 位倒下的員工您好，目前病床已滿，請先在走廊稍候。",
+  "你是第 {n} 位過勞倒下的同仁。主管非常關心你：「那明天的班誰上？」",
+  "你是第 {n} 位倒下的員工。前面 {p} 位的缺，人事室說還在簽。",
+  "來賓 {n} 號，過勞員工請至 3 號櫃檯掛號。員工沒有折扣。",
+  "系統通知：第 {n} 位員工已離線。資訊室表示不是網路問題。",
+  "你是第 {n} 位累倒的員工，特頒餐券一張，限今日用完。",
+  "第 {n} 位倒下的同仁請注意：病假請於倒下前三天提出申請。",
+  "感謝第 {n} 位倒下的同仁。慰問會已改為檢討會，明早八點，請準時出席。",
+  "你是第 {n} 位過勞倒下的員工。院方高度重視，已決定加開一場紓壓講座，下班後舉行，要簽到。"];
+var downLast=-1;
+function downStart(){                                          /* 倒下當下就去取號，結算畫面出現時多半已經拿到 */
+  var s=S,mine=(+cloudGet("kaobeiDownMine",0)||0)+1,i;cloudSet("kaobeiDownMine",mine);
+  do i=Math.floor(Math.random()*DOWN_LINE.length);while(i===downLast);downLast=i;
+  s.down={i:i,n:0,local:false};
+  function local(){if(!s.down.n){s.down.n=mine;s.down.local=true;downShow();}}
+  if(!CLOUD_ON||cloudBlocked){local();return;}
+  cloudCount(CLOUD.game+"-DOWN","kaobeiCloudDown",1).then(function(n){s.down.n=n;s.down.local=false;downShow();},local);
+  setTimeout(local,6000);                                      /* 網路太慢：先用這台裝置的次數，拿到號碼再換掉 */
+}
+function downHTML(){
+  var d=S.down;if(!d)return "";if(!d.n)return "人事室正在查你的編號…";
+  var i=d.i;if(d.n<2&&DOWN_LINE[i].indexOf("{p}")>=0)i=0;
+  return DOWN_LINE[i].replace("{n}","<b>"+(+d.n).toLocaleString()+"</b>").replace("{p}",(d.n-1).toLocaleString())+(d.local?"<small>連不上線上紀錄，這是這台裝置的次數</small>":"");
+}
+function downShow(){var el=$("downLine");if(el)el.innerHTML=downHTML();}
+/* 台灣時間字串 */
+function cloudTime(ms){return new Date(ms+288e5).toISOString().slice(0,19)+"+08:00";}
+/* 整理一局的全紀錄。離開的那局 S 已換新，所以暫時換回舊的 S 與地圖來計算 */
+function cloudPack(run,result){
+  var keepS=S,keepM=currentMap;S=run.s;currentMap=run.map;
+  try{
+    var win=S.phase==="won",Z=storySummary(win),V=Z.mvp,crew=function(m){return m.map(function(k){return TOWERS[k].name;});};
+    return {version:APP_VERSION,result:result,startedAt:cloudTime(run.t0),savedAt:cloudTime(Date.now()),playSeconds:Math.round(run.sec),
+      map:MAPS[currentMap].name,wave:S.wave,shift:shiftName(S.wave),overtime:!!S.endless,sanity:Math.max(0,S.lives),coffeeLeft:Math.floor(S.nectar),coffeeEarned:Math.round(S.earned),
+      kills:S.kills,leaks:S.leakLog||{},titles:Z.titles,
+      mvp:V?{who:crew(V.m),percent:V.pct,why:V.why,others:V.list.map(function(x){return {title:x.t,who:crew(x.m),note:x.s};})}:null,
+      combos:Z.combo.map(function(c){return {name:c.n,who:c.m,times:c.c};}),
+      crew:Z.crew.map(function(c){return {name:c.n,hired:c.c,maxLevel:c.lv,did:c.t};}),
+      board:S.towers.map(function(t){return {name:TOWERS[t.type].name,level:t.level,col:t.c,row:t.r,chief:t.chief?CHIEF[t.type][t.chief==="a"?0:1][0]:undefined,raise:t.rank||undefined};}),
+      perks:Object.keys(S.perk||{}).map(function(k){return {name:PERK[k].n,layers:S.perk[k]};}),
+      waves:run.log,events:S.story||{},story:storyText(win)};
+  }finally{S=keepS;currentMap=keepM;}
+}
+/* 存一局：先放進本機待傳區再送出，成功才移除。id 由前端產生，重送或加班後更新都是同一列 */
+function cloudSave(run,result,leaving){
+  if(cloudBlocked)return;var d;
+  try{d=cloudPack(run,result);}catch(err){return;}
+  var q=cloudGet("kaobeiCloudQueue",[]).filter(function(x){return x.id!==run.id;}),row={id:run.id,playerid:CLOUD.player,playerdata:d};
+  q.push(row);var kept=cloudSet("kaobeiCloudQueue",q.slice(-CLOUD.keep));
+  if(leaving){if(new Blob([JSON.stringify(row)]).size>6e4)delete row.playerdata.story;cloudSend(row,true).catch(function(){});return;}
+  if(kept)cloudFlush();else cloudSend(row).then(function(){cloudMsg.save="最近一局已儲存。";},function(e){cloudMsg.save="最近一局沒有存到："+cloudWhy(e)+"。";}).then(cloudShow);
+}
+function cloudSend(row,leaving){return cloudCall("POST","gamedata?on_conflict=id",row,"resolution=merge-duplicates,return=minimal",leaving);}
+function cloudFlush(){                                          /* 依序補傳待傳區 */
+  if(cloudBusy||cloudBlocked)return;var q=cloudGet("kaobeiCloudQueue",[]);if(!q.length)return;
+  cloudBusy=true;var row=q[0],sent=JSON.stringify(row);
+  cloudSend(row).then(function(){
+    /* 傳送途中若同一局又更新過，內容不同就留著再傳一次 */
+    cloudSet("kaobeiCloudQueue",cloudGet("kaobeiCloudQueue",[]).filter(function(x){return JSON.stringify(x)!==sent;}));
+    cloudBusy=false;cloudMsg.save="最近一局已儲存。";cloudShow();cloudFlush();
+  },function(e){cloudBusy=false;cloudMsg.save="有 "+cloudGet("kaobeiCloudQueue",[]).length+" 局待補傳（"+cloudWhy(e)+"）。";cloudShow();});
+}
+/* 每秒看一次戰局：記錄每班結果、抓出結束與中途離開。只讀取，不改動戰局 */
+function cloudWatch(){
+  var r=cloudRun;
+  if(!r||r.s!==S){
+    if(r&&cloudWorth(r))cloudSave(r,r.s.endless?"加班中途離開":"中途離開");
+    r=cloudRun={s:S,map:currentMap,id:Date.now()*1000+Math.floor(Math.random()*1000),t0:Date.now(),sec:0,log:[],wave:S.wave,phase:"",done:false};
+  }
+  if(!S.kills&&!S.towers.length){r.t0=Date.now();r.map=currentMap;}       /* 還沒開始：等第一位員工上班才起算 */
+  else if(!S.paused&&!document.hidden&&S.phase!=="won"&&S.phase!=="lost")r.sec++;
+  var end=S.phase==="won"||S.phase==="lost";
+  if(S.wave!==r.wave||(end&&S.phase!==r.phase)){
+    r.log.push({wave:r.wave,sanity:Math.max(0,S.lives),coffee:Math.floor(S.nectar),kills:S.kills,staff:S.towers.length,sec:Math.round(r.sec)});r.wave=S.wave;}
+  if(S.phase!==r.phase){r.phase=S.phase;
+    if(end){r.done=true;cloudSave(r,S.phase==="won"?"準時下班":S.endless?"加班到理智線斷了":"理智線斷了");}else r.done=false;}
+}
+function cloudWorth(r){return !r.done&&(r.s.kills>0);}
+if(CLOUD_ON)setTimeout(function(){
+  document.addEventListener("securitypolicyviolation",function(e){if(String(e.blockedURI).indexOf("supabase")>=0){cloudBlocked=true;cloudShow();}});
+  cloudLogin();cloudFlush();cloudCount(CLOUD.game+"-DOWN","kaobeiCloudDown",0).catch(function(){});setInterval(cloudWatch,1000);
+  window.addEventListener("online",cloudFlush);
+  window.addEventListener("pagehide",function(){cloudWatch();if(cloudRun&&cloudWorth(cloudRun))cloudSave(cloudRun,cloudRun.s.endless?"加班中途離開":"中途離開",true);});
+},0);
+
 /* ================= 掛號櫃檯強化＋點名集火 =================
    PINK_PLUS=false 時，掛號櫃檯與原版完全相同（測試比對用）。 */
 var PINK_PLUS=true;
 var PK={cutBack:5,requeueSec:4,requeueVuln:1.5};
 function pinkCarry(tw,e,cells){
-  e.grabs++;e.grabCd=4;
+  e.grabs++;e.grabCd=4;e.black=tw.chief==="b";
   e.carry={t:0,from:e.dist,to:Math.max(0,e.dist-cells*CELL),cells:cells,x:tw.x,y:tw.y};
 }
 function firePink(tw,st){
@@ -2671,7 +3099,7 @@ function firePink(tw,st){
   }
   /* 一次退件數＝等級，從最靠近護理站的開始 */
   list.sort(function(a,b){return (b.dist-routeLen(b.route))-(a.dist-routeLen(a.route));});
-  list=list.slice(0,PINK_PLUS?tw.level:1);
+  list=list.slice(0,PINK_PLUS?tw.level+2*perkN("num")+(tw.chief==="a"?6:0):1);
   var lo=PARAMS.towers.pink.throwMin,hi=Math.max(lo,PARAMS.towers.pink.throwMax);
   tw.cd=st.rate;tw.recoil=1;
   tw.ang=tw.yawTarget=Math.atan2(list[0].pos.y-tw.y,list[0].pos.x-tw.x);
@@ -2680,8 +3108,8 @@ function firePink(tw,st){
   attackSfx("pink");
 }
 /* 退件落地：重新排隊 4 秒，受傷 +50% */
-function pinkDone(e){if(PINK_PLUS&&!e.dead){e.requeueT=PK.requeueSec;addFloat(e.pos.x,e.pos.y,"重新排隊","#d6336c",13,foeHeight(e)+.5);}}
-function requeueMul(e){return (e.requeueT>0?PK.requeueVuln:1)*(e.exposeT>0?CEO.expose:1);}
+function pinkDone(e){if(PINK_PLUS&&!e.dead){e.requeueT=e.black?8:PK.requeueSec;addFloat(e.pos.x,e.pos.y,"重新排隊","#d6336c",13,foeHeight(e)+.5);}}
+function requeueMul(e){return (e.requeueT>0?PK.requeueVuln:1)*(e.exposeT>0?CEO.expose:1)*otVuln(e);}
 
 /* ---- 點名集火：S.focus 是被點名的鳥事 ---- */
 function focusFoe(){
@@ -2840,6 +3268,7 @@ var REVIEW=[
   [0,"報到當天就想離職",["識別證還沒印好，人已經想走了。","制服還沒拆，下次可以直接退。"]]
 ];
 var LEAK_SAY={shiitake:"號碼牌都攔不住，叫號機比你會管",chili:"急件真的很急，急到從你面前跑過去",natto:"便利貼寫著「待辦」，結果真的沒辦",fugu:"過期便當衝進護理站，還好沒人吃",cherry:"聯單一式三份，你漏了兩份半",cherrySmall:"副本也是文件，請不要當沒看到",tempura:"被一星負評打敗，評論區很精彩",umeboshi:"缺件沒補，現在換你要補",steak:"評鑑資料夾直接送達，委員很滿意，你不滿意",cutter:"有人插隊成功了，他還跟你說謝謝",wokhero:"黑鍋俠到了護理站，鍋放下來，剛好一人一個",wokfling:"甩鍋怪走了，鍋都留在你桌上",toady:"馬屁精誇你最辛苦，然後就進去了",ceo:"CEO 走進護理站，宣布這裡也要精實",iso:"ISO 開了一張你的缺失單",bossMini:"輸給一台卡紙的印表機，重開機都比較快",bossMid:"主機當了，你也當了",tycoon:"恭喜成為分院員工，薪水沒有兩倍",boss:"評鑑大魔王給了你一個「待改善」"};
+function otTag(){return S.ot&&S.ot.got.length?"🎁 加班福利拿了 "+S.ot.got.length+" 張，主任 "+S.towers.filter(function(t){return t.chief;}).length+" 位":"";}
 function reviewHTML(win){
   var done=Math.max(0,S.wave-1+(win?1:0));if(win)done=Math.max(15,done);
   var r=REVIEW.filter(function(x){return done>=x[0];})[0],days=Math.ceil(done/3),h=done*8,L=S.leakLog||{},top=Object.keys(L).sort(function(a,b){return L[b]-L[a];})[0],tags=[];
@@ -2854,6 +3283,7 @@ function reviewHTML(win){
   if(!S.towers.some(function(t){return t.level>1;})&&S.towers.length>2)tags.push("💸 整場沒幫任何人加薪，院方以你為榮");
   (S.titles||[]).slice(-6).forEach(function(k,i){if(!i)tags.push("🏅 本局稱號："+S.titles.map(function(q){return TITLE[q][0]+TITLE[q][1];}).join("、"));});
   if(tags.length>4)tags.splice(3,tags.length-4);
+  if(otTag())tags.splice(Math.min(3,tags.length),1,otTag());
   return '<div class="review"><small>員工考績表</small><h3>「'+r[1]+'」</h3><p class="center">'+r[2][(S.kills+S.wave)%r[2].length]+'</p>'+
     '<div class="reviewNums"><span><b>'+done+"</b>撐過幾班</span><span><b>"+days+"</b>上班天數</span><span><b>"+h+"</b>工時（小時）</span><span><b>"+S.kills+"</b>處理鳥事</span><span><b>0</b>加班費</span></div>"+
     "<ul>"+tags.slice(0,4).map(function(t){return "<li>"+t+"</li>";}).join("")+"</ul></div>";
@@ -2967,11 +3397,11 @@ function pkgTick(dt){
     if(tw.pkgCd===undefined)tw.pkgCd=pkgGap()*.6;
     if(S.phase!=="running"||tw.stunT>0||!S.enemies.length)return;
     tw.pkgCd-=dt;if(tw.pkgCd>0)return;
-    tw.pkgCd=pkgGap();tw.pkgT=PKG.sec;tw.pkgM=PKG.self;tw.pkgBox=nowSec();tw.recoil=1.3;
+    tw.pkgCd=pkgGap()*(tw.chief==="b"?.5:1);tw.pkgT=PKG.sec;tw.pkgM=PKG.self;tw.pkgBox=nowSec();tw.recoil=1.3;
     addFloat(tw.x,tw.y,"我的宅配到貨了！","#1c6fb8",18,1.9);
     S.towers.forEach(function(o){                                                                  /* 旁邊同事一起拆箱，也有精神 */
       if(o===tw||o.type==="oatchi"||Math.abs(o.c-tw.c)>1||Math.abs(o.r-tw.r)>1||o.pkgT>0&&o.pkgM>PKG.near)return;
-      o.pkgT=PKG.sec;o.pkgM=PKG.near;addFloat(o.x,o.y,"我看看！","#1c6fb8",12,1.4);});
+      o.pkgT=PKG.sec;o.pkgM=tw.chief==="b"?1.7:PKG.near;addFloat(o.x,o.y,"我看看！","#1c6fb8",12,1.4);});
     if(sfxOn&&ensureAudio()){atkTone(880,880,.14,"triangle",.06,0);atkTone(660,660,.2,"triangle",.06,.15);atkNoise(.16,"bandpass",900,500,.05,.36,.8);}
   });
 }
@@ -3177,9 +3607,10 @@ function vipBubble(g,m,x,y,a){
   g.fillStyle="#22314f";g.fillText(m,bx,y-11);g.restore();
 }
 function extraTick(dt){
-  ceoStaff(dt);cultureStaff(dt);if(!EXTRA_ON)return;loveBrainTick(dt);pkgTick(dt);pitTick();vipTick(dt);}
+  otTick(dt);ceoStaff(dt);cultureStaff(dt);if(!EXTRA_ON)return;loveBrainTick(dt);pkgTick(dt);pitTick();vipTick(dt);}
 function extraWaveStart(){hackStart();vipWaveStart();}
 function extraWaveEnd(){
+  otWaveEnd();
   if(S.pitW>0)S.pitW--;
   if(S.willowDue){S.willowDue=false;fateGear();}
   vipWaveEnd();
@@ -3259,6 +3690,9 @@ var EV={
   wokfling:{m:[],p:6,v:[["「{x}」甩鍋怪說完，一口黑鍋就飛了過來，穩穩扣在同事頭上。","他還沒搞清楚是哪一件事，就先變成負責人了。","旁邊的人沒有說話，默默把他那份也接過來做。"],["黑鍋在{w}飛來飛去，前後 {n} 次。","最後大家決定，頭上有鍋的人先做，沒鍋的人幫忙做。會議記錄上寫著：分工明確。"]]},
   toady:{m:[],p:5,v:[["「{x}」馬屁精站在最大咖的旁邊，聲音比誰都甜。","被誇的那隻鳥事，血回來了，腳步也輕了。","有人小聲說：「我們也很辛苦，怎麼沒人這樣講？」旁邊的人想了想，說：「你很辛苦。」這樣就夠了。"]]},
   wokhero:{m:[],p:6,v:[["黑鍋俠披著紅披風，頭上疊了三口鍋，擋在所有鳥事前面：「沒關係，算我的。」","大家打著打著，忽然有點打不下去，因為每個單位都有一個這樣的人。","他倒下的時候，鍋掉了一地。那聲音，聽起來像是鬆了一口氣。"]]},
+  chief:{m:["@x"],p:9,v:[["三位{X}站到了一起。人事公告只有一行字：即日起，升任主任。","@x:三個人的事，我一個人做，薪水也是三倍嗎？","主管看著遠方，說這個部分還在討論。","不過從那天起，他一出手，整條走道都安靜了。"],["又有人升主任了，這次是{X}。","同事湊錢買了一張新的識別證，把「主任」兩個字印得特別大。","@x:字可以大，班可以少嗎？"]]},
+  rage:{m:[],p:7,v:[["{w}，全院一起爆肝。連續處理了 {x} 件鳥事之後，沒有人記得自己上一次喝水是什麼時候。","手比腦子快，腦子比心跳快，咖啡機在旁邊冒煙。","等大家停下來，走道空了。有人小聲說：「原來我們這麼強。」"],["那股氣又上來了，{w}爆肝 {n} 次。","沒有口號，也沒有人指揮，每個人都知道旁邊的人會接住。"]]},
+  perk:{m:[],p:5,v:[["加班之後，院方終於端出福利：「{x}」。","大家圍著看了很久，確認背面沒有附註小字，才小心翼翼地收下。"]]},
   kpiwin:{m:[],p:8,v:[["白袍CEO站在走道中間，手上舉著一塊板子：「這個月的 KPI 呢？」","大家沒有回答，只是把手上的鳥事一件一件處理完，比他規定的時間還快。","他看了看板子，又看了看大家，一時說不出話來。"],["CEO 又來檢討 KPI，這次是{w}。","「達標。」有人頭也不抬地說。","他準備好的投影片，一張都沒用上。"]]},
   kpifail:{m:[],p:6,v:[["白袍CEO敲了敲板子：「KPI 未達標，留下來檢討。」","檢討花掉的時間，剛好就是達標需要的時間。沒有人把這句話說出口。"]]},
   hackwin:{m:["it"],p:9,v:[["螢幕忽然全部變黑，跳出一行字：檔案已加密。","資訊大學長把袖子捲了起來。","it:有重開機過了嗎？喔，這次換我攻擊你。","三秒後系統全數恢復，駭客還倒貼了 100 杯咖啡。"]]},
@@ -3713,6 +4147,16 @@ var BOOK_TAB={
       '<article class="bkCard">'+bkScene("今日停診：鐵捲門拉下，一般鳥事全部清掉",'<g><rect x="0" y="0" width="340" height="104" fill="#8b98a8"/><path d="M0 16H340M0 32H340M0 48H340M0 64H340M0 80H340M0 96H340" stroke="#6c7a8c" stroke-width="3"/><rect x="92" y="28" width="156" height="48" rx="8" fill="#fffef6" stroke="#b3312c" stroke-width="5"/><text x="170" y="62" font-size="28" font-weight="900" fill="#b3312c" text-anchor="middle">今日停診</text></g>'+bkFoe("shiitake",70,{rot:80,op:.6})+bkFoe("chili",160,{rot:80,op:.6})+bkFoe("cherry",250,{rot:80,op:.6}))+'<div class="bkIn"><h4>📢 今日停診</h4><p>上班中累積 '+PARAMS.castle.nukeChargeSec+" 秒集滿。一般鳥事全部清掉，Boss 扣 45% 血並暈 2 秒。</p><p class=\"bkTip\"><b>什麼時候用：</b>留給 Boss，或真的守不住時，別一集滿就按。</p></div></article>"+
       '<article class="bkCard">'+bkScene("保安把所有鳥事掃回入口",'<image data-p="guard" x="208" y="-10" width="150" height="180"/>'+bkFoe("shiitake",60,{flip:1})+bkFoe("cutter",112,{flip:1})+bkFoe("cherry",164,{flip:1})+bkGo(196,34,98,"#e5483a")+bkTxt(110,66,"全部重新排隊","#b3312c",17))+'<div class="bkIn"><h4>👮 保安保安</h4><p>扣 8 點理智，全場鳥事回入口重新排隊，血量不變。理智大於 9 才能叫，每局 3 次。</p><p class="bkTip"><b>什麼時候用：</b>一群快衝進來、漏掉會扣超過 8 點時。Boss 打到半血時叫也很划算。</p></div></article>'+
       '<article class="bkCard">'+bkScene("點名集火：點一下鳥事，大家優先打牠",bkImg("red",70,102,58)+bkImg("cup",270,102,58)+bkFoe("umeboshi",170,{h:52})+'<g class="bkP" fill="none" stroke="#e5322d" stroke-width="4"><circle cx="170" cy="126" r="34"/><path d="M170 84v18M170 150v18M128 126h18M194 126h18"/></g>'+bkArc(92,62,140,112,8,"#ff5a2c",1)+bkArc(250,62,202,112,8,"#f27ca8",1)+bkTxt(170,74,"先處理牠","#b3312c",16))+'<div class="bkIn"><h4>🎯 點名集火</h4><p>點一下鳥事，打得到的員工會優先打牠，再點一次取消。</p><p class="bkTip"><b>什麼時候用：</b>補件印章、評鑑資料夾，或躲在小弟後面的大老闆。不要整場一直點著 Boss，前面的小隻會漏掉。</p></div></article></div>';}],
+  ot:["加班模式",function(){
+    var P=function(k){var p=PERK[k];return '<div class="bkFate"><i>'+p.i+"</i><p><b>"+p.n+"</b>"+p.t+(p.max?"<span>最多 "+p.max+" 層</span>":"")+"</p></div>";},all=Object.keys(PERK);
+    return '<h3>第 15 班之後才是重頭戲</h3><p>按「再幫一下」就進入加班。鳥事會越來越硬，你們也會越來越誇張：拿福利、升主任、集滿就全院爆肝。最後一定有極限，看這次能撐到第幾班。</p><div class="bkGrid">'+
+      '<article class="bkCard">'+bkScene("三位滿級的同職務員工合成一位主任",bkImg("red",48,96,50)+bkImg("red",96,96,50)+bkImg("red",144,96,50)+bkGo(172,206,68,"#b97d05")+'<ellipse cx="262" cy="104" rx="44" ry="13" fill="#ff8a1f" fill-opacity=".35" stroke="#ffcf3f" stroke-width="4"/>'+bkImg("red",262,106,92)+'<rect x="236" y="100" width="52" height="20" rx="7" fill="#ffd34d" stroke="#6b4a08" stroke-width="2.4"/><text x="262" y="115" font-size="14" font-weight="900" fill="#5a2c00" text-anchor="middle">主任</text>'+bkFoe("shiitake",60)+bkFoe("chili",130)+bkTxt(96,24,"Lv.3 ×3","#22314f",15))+'<div class="bkIn"><h4>👔 三合一升職</h4><p>湊滿 3 位同職務的 Lv.3，頭上會跳出領帶。點他就能升主任，二選一專長，並空出兩個位置。</p><p class="bkTip"><b>主任還能加薪：</b>「特別加給」每次傷害 +25%，沒有上限，多的咖啡都丟這裡。</p></div></article>'+
+      '<article class="bkCard">'+bkScene("每守住一班，三張福利選一張",[["💪","#38a392","#f1faf6"],["🎆","#d99a00","#fff0b8"],["🔌","#38a392","#f1faf6"]].map(function(q,i){return '<rect x="'+(34+i*96)+'" y="20" width="80" height="112" rx="12" fill="'+q[2]+'" stroke="'+q[1]+'" stroke-width="4"/><text x="'+(74+i*96)+'" y="88" font-size="40" text-anchor="middle">'+q[0]+"</text>";}).join("")+bkTxt(170,22,"金卡 ×2","#b3312c",14))+'<div class="bkIn"><h4>🎁 福利三選一</h4><p>每守住一班選一張，可以重複拿、一直疊。金卡一次給兩層，打贏 Boss 必出一張。</p><p class="bkTip"><b>咖啡的用處：</b>可以換一批，也可以加碼多選一張。</p></div></article>'+
+      '<article class="bkCard">'+bkScene("連續處理鳥事，全院一起爆肝",'<rect width="340" height="176" fill="#ff8a1f" opacity=".28"/>'+bkImg("yellow",70,102,58)+bkImg("rock",270,102,58)+bkImg("cup",170,102,58)+bkTxt(170,34,"全院爆肝！","#b3312c",27)+bkFoe("shiitake",60,{rot:70,op:.6})+bkFoe("chili",130,{rot:80,op:.6})+bkFoe("cherry",220,{rot:75,op:.6})+bkStar(170,146))+'<div class="bkIn"><h4>🔥 全院爆肝</h4><p>鳥事一隻接一隻倒下，不中斷，連續 '+OT.comboNeed+" 件就會自動觸發：全隊攻速 +60%，"+OT.rageSec+' 秒。</p></div></article></div>'+
+      '<h3>五班一個循環</h3><ol class="bkSteps"><li><b>💰 發薪日：</b>鳥事比較弱，咖啡加倍，趁機補人和升職。</li><li><b>三個主題班：</b>'+OT_THEME.map(function(t){return t.i+" "+t.n;}).join("、")+'輪流來，一班比一班硬。畫面上方會寫下一班是什麼。</li><li><b>👹 Boss 巡房：</b>打贏必出金卡。</li></ol><p>越後面，鳥事越不容易被暈住，別只靠控場。</p>'+
+      '<h3>主任專長</h3><div class="bkGrid">'+Object.keys(CHIEF).map(function(k){return '<article class="bkCard"><div class="bkIn"><h4>'+esc(TOWERS[k].name)+'</h4><div class="bkTwo bkChief"><img data-p="'+k+'" alt=""><ul><li><b>'+CHIEF[k][0][0]+"：</b>"+CHIEF[k][0][1]+"</li><li><b>"+CHIEF[k][1][0]+"：</b>"+CHIEF[k][1][1]+"</li></ul></div></div></article>";}).join("")+"</div>"+
+      '<h3>好用的連動</h3><ul class="bkList"><li><b>整層通電：</b>水漬永遠不乾＋延長線接延長線，走道一直是濕的，電擊一次連一整排。</li><li><b>燒掉一整排：</b>感控的酒精＋肝火會傳染，燃燒先加倍，再一隻傳一隻。</li><li><b>骨牌效應：</b>鳥事連環爆＋直接結案，炸到剩一點血的直接結案，又引發下一次爆炸。</li><li><b>碎冰連鎖：</b>液氮潑灑＋溶血重抽，凍住一群，倒一隻碎一片。</li></ul>'+
+      '<h3>全部福利</h3><div class="bkFates">'+all.map(P).join("")+"</div>";}],
   more:["輪盤與地圖",function(){
     var row=function(o){return Object.keys(o).map(function(k){var c=o[k];return '<div class="bkFate'+(c.bad?" bad":"")+'"><i>'+c.i+"</i><p><b>"+c.n+"</b>"+c.t+(c.g?'<span>↳ '+c.g+"</span>":"")+"</p></div>";}).join("");};
     return '<h3>🎡 機會命運</h3><p>每守住 3 班轉一次。指到<b>機會</b>可以三選一；指到<b>命運</b>直接生效，壞事一定附補償。每局有 1 包綠色乖乖，可以擋掉一張壞的。不想玩可以在開頭畫面關掉。</p><h4>機會</h4><div class="bkFates">'+row(CHANCE)+"</div><h4>命運</h4><div class=\"bkFates\">"+row(FATE)+'</div><h3>八張地圖</h3><div class="bkGrid">'+Object.keys(MAPS).map(function(m){return '<article class="bkCard"><img class="bkMap" data-map="'+m+'" alt="'+esc(MAPS[m].name)+'的走道"><div class="bkIn"><h4>'+MAPS[m].icon+" "+esc(MAPS[m].name)+"</h4><p>"+{garden:"新手首選，中段轉角是黃金位置。",river:"積水旁的水灘時間加倍，優先放護理＋電擊。",sakura:"路最長，但能站的格子最少，靠加薪不靠人多。",farm:"路很長，燃燒和酒精有時間慢慢扣。",eight:"站在十字路口旁，一格顧兩段路。",twin:"兩個入口會合，火力集中在會合點後面。",pincer:"左右都要有人打飛行，別只顧一邊。",ring:"在分岔前或會合後佈防，別拆成兩隊。"}[m]+"</p></div></article>";}).join("")+"</div>"+
@@ -4627,6 +5071,7 @@ function waveCompRaw(n){
   else if(n===14){add("shiitake",14);add("chili",11);add("cherry",7);add("natto",6);add("tempura",9);add("fugu",7);add("umeboshi",5);add("steak",4);}
   else if(n===15){add("shiitake",12);add("chili",10);add("cherry",6);add("natto",5);add("tempura",8);
                    add("fugu",6);add("umeboshi",4);add("steak",4);add("boss",1);}
+  else if(otOn(n))otWave(n,c);
   else{
     /* 無盡：以第 14 班混編為底，數量與血量持續成長，每5波評鑑大魔王再臨 */
     var base={shiitake:14,chili:11,natto:6,fugu:7,cherry:7,tempura:9,umeboshi:5,steak:4};
@@ -4674,6 +5119,7 @@ function waveComp(n){
   return c;
 }
 function hpScale(n,type){
+  if(otOn(n))return otHp(n,type);
   var mul=MAPS[currentMap].hpMul;
   if(FOES[type]&&FOES[type].boss){
     var growth=n>15?1+(n-15)*0.16:1; /* 無盡 Boss 血量持續成長 */
@@ -4691,7 +5137,7 @@ function spawnInterval(n,type){
   if(FOES[type]&&FOES[type].boss)return 1.8;
   var base=Math.max(0.42,0.95-(n-1)*0.035); /* 出怪間隔逐波縮短 */
   if(type==="chili"||type==="cherrySmall")base*=0.55;
-  return base*PARAMS.enemies.spawnIntervalMul*(ddaActive()?S.dda.intervalMul:1);
+  return base*(otOn(n)?OT.spawn:1)*PARAMS.enemies.spawnIntervalMul*(ddaActive()?S.dda.intervalMul:1);
 }
 var THREAT_MUL={shiitake:1,chili:1.15,natto:1.3,fugu:1.25,cherry:1.2,
   tempura:1.4,umeboshi:1.6,steak:1.7,bossMini:1.35,bossMid:1.5,boss:1.65,cutter:1.3,iso:1.3,wokfling:1.3,toady:1.5,wokhero:1.5,ceo:1.5,tycoon:1.9};
@@ -5005,13 +5451,13 @@ function canPlace(c,r,type){
 function towerStats(tw){
   var prm=PARAMS.towers[tw.type], lv=tw.level;
   if(tw.type==="oatchi")return {dmg:0,dmgMul:1,range:1,rangeCells:0,rate:999,aps:0}; /* 不攻擊、無射程 */
-  var dmgMul=(1+PARAMS.economy.upgradeDmgPct/100*(lv-1))*teamDmgMul();
+  var dmgMul=(1+PARAMS.economy.upgradeDmgPct/100*(lv-1))*teamDmgMul()*otDmg(tw);
   var baseRate=tw.type==="purple"||tw.type==="pink"?prm.interval:1/Math.max(0.01,prm.aps);
-  var rate=baseRate*Math.pow(1-PARAMS.economy.upgradeSpeedPct/100,lv-1);
+  var rate=baseRate*Math.pow(1-PARAMS.economy.upgradeSpeedPct/100,lv-1)/otSpd(tw);
   return {
     dmg:(prm.dmg||0)*dmgMul, dmgMul:dmgMul,
-    range:prm.rangeCells*CELL*(1+PARAMS.economy.upgradeRangePct/100*(lv-1)),
-    rangeCells:prm.rangeCells*(1+PARAMS.economy.upgradeRangePct/100*(lv-1)),
+    range:otRange(tw)*prm.rangeCells*CELL*(1+PARAMS.economy.upgradeRangePct/100*(lv-1)),
+    rangeCells:otRange(tw)*prm.rangeCells*(1+PARAMS.economy.upgradeRangePct/100*(lv-1)),
     rate:rate, aps:1/rate
   };
 }
@@ -5040,7 +5486,7 @@ function spawnFoe(type,atDist,route){
   var hp=b.hp*hpScale(n,type)*(ddaActive()?S.dda.hpMul:1);
   var e={type:type,hp:hp,maxHp:hp,dist:atDist||0,route:(route||0)%ROUTES.length,
     speed:b.speed*speedScale(n)*PARAMS.enemies.speedMul*(b.boss?PARAMS.boss.speedMul:1),
-    reward:Math.max(1,Math.round(b.reward*0.70*(1+(n-1)*0.04)*PARAMS.economy.killRewardMul
+    reward:Math.max(1,Math.round(b.reward*0.70*(1+(n-1)*0.04)*PARAMS.economy.killRewardMul*otReward(n)
       *(ddaActive()?S.dda.rewardMul:1))),
     dmg:b.dmg,fly:!!b.fly,
     armor:type==="steak"?PARAMS.enemies.armorPct/100:0,
@@ -5076,7 +5522,7 @@ function damage(e,amount,opts){
     var effArmor=e.armorBreakT>0?e.armor/2:e.armor; /* 破甲：護甲減半 */
     dealt*=1-effArmor;
   }
-  dealt=potShare(e,dealt);mvpHit(e,dealt);e.hp-=dealt;
+  dealt=potShare(e,dealt);mvpHit(e,dealt);e.hp-=dealt;otAfter(e);
   if(opts.crit)addFloat(e.pos.x,e.pos.y,"會心!","#f59e0b",17,foeHeight(e)+0.55);
   if(e.hp<=0&&!e.dead){
     e.dead=true;S.kills++;foeBye(e);
@@ -5282,7 +5728,7 @@ function updateBoss(e,dt){
    發射後冷卻 45 秒，冷卻期間不累積。只在上班中（phase==="running"）
    累積與冷卻倒數：暫停/開窗凍結，波間未按開始不計時；
    加速時 update 多跑，累積與冷卻同倍率。 */
-function nukeChargeRate(){return 100/PARAMS.castle.nukeChargeSec;}
+function nukeChargeRate(){return (1+.6*perkN("shut"))*100/PARAMS.castle.nukeChargeSec;}
 function nukeEtaSec(){ /* 預估還要幾秒集滿（含冷卻剩餘） */
   if(S.nukeCd<=0&&S.castleEnergy>=100)return 0;
   return Math.ceil(S.nukeCd+(100-S.castleEnergy)/100*PARAMS.castle.nukeChargeSec);
@@ -5378,10 +5824,10 @@ var nukeFxShown=false;
 
 /* burst / addFloat：邏輯座標 px + 高度（世界單位） */
 function burst(x,y,color,n,spd,h){
-  spawnParticles(wx(fin(x)),fin(h!==undefined?h:0.5),wz(fin(y)),color,n,((spd||110)/60));
+  spawnParticles(wx(fin(x)),fin(h!==undefined?h:0.5),wz(fin(y)),color,otBits(n),((spd||110)/60));
 }
 function addFloat(x,y,text,color,size,h){
-  storyHear(text);
+  storyHear(text);if(otCalm(size))return;
   S.floats.push({x:wx(fin(x)),y:fin(h!==undefined?h:0.9),z:wz(fin(y)),text:text,color:color,size:size||14,t:0,poolItem:null});
 }
 function inPuddle(e){
@@ -5410,10 +5856,11 @@ function applyKnock(e,dur){
 function addPuddle(x,y){
   var base=PARAMS.towers.blue.puddleSec;
   var dur=nearRiver(x,y)?base*2:base; /* 河畔雙彎特色：積水旁水灘持續加倍 */
-  var pd={x:x,y:y,r:PARAMS.towers.blue.puddleRadius*CELL,t:dur,max:dur,zapT:0,mesh:null};
+  if(S.ot)dur=otPudT(dur);
+  var pd={x:x,y:y,r:otPudR()*PARAMS.towers.blue.puddleRadius*CELL,t:dur,max:dur,zapT:0,mesh:null};
   if(dur>base)addFloat(x,y,"積水旁水灘加倍!","#1c7fc4",13,0.9);
   S.puddles.push(pd);
-  if(S.puddles.length>26){
+  if(S.puddles.length>(S.ot?60:26)){
     var old=S.puddles.shift();
     if(old.mesh&&scene)scene.remove(old.mesh);
   }
@@ -5422,7 +5869,7 @@ function addPuddle(x,y){
 function yellowChain(tw,first,st){
   var puddle=inPuddle(first);
   var conducted=!!puddle;
-  var maxHit=PARAMS.towers.yellow.chainCount+(conducted?PARAMS.towers.yellow.conductedBonus:0);
+  var maxHit=otChain(tw)+PARAMS.towers.yellow.chainCount+(conducted?PARAMS.towers.yellow.conductedBonus:0);
   var jumpR=(conducted?1.8:1.2)*CELL;
   var decay=conducted?1:0.8;
   var hit=[first],cur=first,dmg=st.dmg;
@@ -5432,7 +5879,7 @@ function yellowChain(tw,first,st){
     t:0,ttl:0.18,color:"#ffe14d",w:0.04,poolItem:null});
   function zap(e,d){
     hitIs("yellow",conducted?"cond":"");
-    damage(e,d);
+    damage(e,d);otZap(tw,e);
     applySlow(e,1-PARAMS.towers.yellow.chainSlowPct/100,PARAMS.towers.yellow.chainSlowSec);
     if(conducted)applyStun(e,PARAMS.towers.yellow.conductedStunSec); /* 食鹽水導電麻痺（Boss 減半） */
     burst(e.pos.x,e.pos.y,"#ffe14d",7,90,foeHeight(e));
@@ -5460,7 +5907,8 @@ function yellowChain(tw,first,st){
   attackSfx("yellow"); /* 電擊聲 */
   return hit.length;
 }
-function applyHit(tw,e,st){
+function applyHit(tw,e,st){otTw=tw;applyHit0(tw,e,st);otHit(tw,e,st);otTw=null;}
+function applyHit0(tw,e,st){
   var type=tw.type;hitIs(type);
   if(type==="ice"){
     damage(e,st.dmg);
@@ -5519,7 +5967,7 @@ function applyHit(tw,e,st){
     attackSfx("blue"); /* 水聲（水花潑濺） */
   }else if(type==="white"){
     /* 酒精範圍：目標周圍全中（只打地面） */
-    var cx=e.pos.x,cy=e.pos.y,wr=PARAMS.towers.white.radius*CELL;
+    var cx=e.pos.x,cy=e.pos.y,wr=PARAMS.towers.white.radius*CELL*(1+.15*perkN("acid"))*(tw.chief==="a"?1.6:1);
     S.rings.push({x:cx,y:cy,r:10,max:wr,t:0,color:"#8fd95f",poolItem:null});
     S.enemies.slice().forEach(function(o){
       if(o.dead||o.fly)return;
@@ -5530,7 +5978,7 @@ function applyHit(tw,e,st){
             if(Math.random()<0.5)addFloat(o.pos.x,o.pos.y,"免疫酒精","#5a9e2c",12,foeHeight(o)+0.5);
           }else{
             o.poisonT=PARAMS.towers.white.poisonSec;
-            o.poisonDps=Math.max(o.poisonDps,PARAMS.towers.white.poisonDps*st.dmgMul);
+            o.poisonDps=Math.max(o.poisonDps,PARAMS.towers.white.poisonDps*st.dmgMul*Math.pow(1.45,perkN("acid"))*(tw.chief==="b"?3:1));
           }
         }
       }
@@ -5540,7 +5988,7 @@ function applyHit(tw,e,st){
     attackSfx("white"); /* 酒精嘶聲 */
   }else if(type==="rock"){
     /* 骨科濺射；破甲（護甲減半、增傷參數） */
-    var rx=e.pos.x,ry=e.pos.y,rr2=PARAMS.towers.rock.splashRadius*CELL;
+    var rx=e.pos.x,ry=e.pos.y,rr2=PARAMS.towers.rock.splashRadius*CELL*(tw.chief==="a"?1.7:1);
     S.rings.push({x:rx,y:ry,r:8,max:rr2,t:0,color:"#8d99ae",poolItem:null});
     S.enemies.slice().forEach(function(o){
       if(o.dead||o.fly)return;
@@ -5561,7 +6009,7 @@ function applyHit(tw,e,st){
   }
 }
 function pearlExplode(tw,x,y,st){
-  var dmg=PARAMS.towers.cup.pearlDmg*st.dmgMul;
+  var dmg=PARAMS.towers.cup.pearlDmg*st.dmgMul*Math.pow(1.35,perkN("pill"));
   var pr=PARAMS.towers.cup.pearlRadius*CELL;hitIs("cup");
   var inWater=S.puddles.some(function(pd){
     return Math.hypot(pd.x-x,pd.y-y)<=pd.r+pr*0.5;});
@@ -5581,6 +6029,7 @@ function pearlExplode(tw,x,y,st){
   burst(x,y,"#ffb03a",20,150,0.65);
   addFloat(x,y,"發泡錠炸彈!","#8a4a10",17,1.25);
   S.shake=Math.max(S.shake,0.22);
+  otPearl(tw,x,y,st);
   attackSfx("pearl"); /* 發泡錠炸彈低沉爆聲 */
 }
 function jaggedPts(x1,h1,z1,x2,h2,z2){
@@ -5672,7 +6121,7 @@ function purpleImpact(tw){
     if(o.dead)return;
     damage(o,ch.dmg);
     if(o.dead)return;
-    applyKnock(o,PARAMS.towers.purple.knockSec);
+    applyKnock(o,PARAMS.towers.purple.knockSec);otCart(tw,o);
     var dx=o.pos.x-tw.x,dy=o.pos.y-tw.y,d=Math.hypot(dx,dy);
     var ux=d>4?dx/d:Math.cos(iAng),uy=d>4?dy/d:Math.sin(iAng);
     var kb=o.boss?6:15; /* 視覺擊退，不改變路徑進度 */
@@ -5915,7 +6364,7 @@ function fireTower(tw,dt){
   if(tw.type==="cup"){
     tw.pearlT-=dt*sf;
     if(tw.pearlT<=0){
-      tw.pearlT=PARAMS.towers.cup.pearlInterval*(0.85+Math.random()*0.3);
+      tw.pearlT=Math.max(.3,Math.pow(.8,perkN("pill")))*PARAMS.towers.cup.pearlInterval*(0.85+Math.random()*0.3);
       tw.recoil=1.4;
       S.projs.push({x:tw.x,y:tw.y,sx:tw.x,sy:tw.y,sh:headH+0.25,
         destX:target.pos.x,destY:target.pos.y,
@@ -5983,14 +6432,14 @@ function update(dt){
     if(!Number.isFinite(e.kbY))e.kbY=0;
     if(e.kbX||e.kbY){var kd=Math.max(0,1-dt*6.5);e.kbX*=kd;e.kbY*=kd;
       if(Math.abs(e.kbX)<0.1&&Math.abs(e.kbY)<0.1){e.kbX=0;e.kbY=0;}}
-    e.freezeT-=dt;e.stunT-=dt;
+    var td=otTough(dt);e.freezeT-=dt;e.stunT-=td;
     if(e.grabCd>0)e.grabCd-=dt;
-    if(e.loveT>0)e.loveT-=dt;
-    if(e.scareT>0)e.scareT-=dt;
+    if(e.loveT>0)e.loveT-=td;
+    if(e.scareT>0)e.scareT-=td;
     if(e.iceT>0){e.iceT-=dt;if(e.iceT<=0)e.iceStack=0;}
     if(e.armorBreakT>0)e.armorBreakT-=dt;
     if(e.knockT>0){
-      e.knockT-=dt;
+      e.knockT-=td;
       if(e.knockT<=0)applySlow(e,1-PARAMS.towers.purple.postSlowPct/100,PARAMS.towers.purple.postSlowSec);
     }
     var f=1;
@@ -6136,6 +6585,7 @@ function waveCleared(){
 function startWave(){
   if(S.phase!=="idle")return;
   if(!S.towers.length){showTip("還沒有人上班！先在診間空位放幾位員工。");beep(240,0.15,"square",0.04);return;}
+  if(S.ot&&S.ot.due){openPerk();return;}
   if(S.wheelDue){openWheel();return;}
   S.queue=fateQueue(buildQueue(S.wave));fateWaveStart();
   if(musicEls&&bgmEffectiveSource()==="file")musicEls.boss.decode(); /* 先備妥 Boss 曲，登場時立即切換 */
@@ -6770,7 +7220,7 @@ function draw2D(){
         var pTy=pose?ty:tw.y+Math.sin(tw.ang)*atk*2.5;
         if(tw.type==="pink")pTy-=7+(REDUCED?0:Math.sin(t*2.6+tw.phase)*4); /* 會飛，懸浮上下飄 */
         var pSh=1+((GUARDIAN_PNG_SCALE[tw.type]||1)-1)*0.5;
-        ell(tx,tw.y+26,19*pSh*(pose?pose.sx:1),5.5*pSh,"rgba(40,50,80,.34)");
+        otRing(g,tw,t);ell(tx,tw.y+26,19*pSh*(pose?pose.sx:1),5.5*pSh,"rgba(40,50,80,.34)");
         ell(tx,tw.y+26,12*pSh,3.6*pSh,"rgba(40,50,80,.30)");
         var pFlip=Math.cos(pose?pose.ang:tw.ang)<0;
         var pLean=REDUCED?0:(pose?Math.cos(pose.ang)*pose.lean
@@ -6783,7 +7233,7 @@ function draw2D(){
             g.globalAlpha=0.20-0.05*gi2;
             drawGuardianPng(g,tw.type,
               pTx-Math.cos(pose.ang)*gi2*16,
-              pTy+29-pBob-Math.sin(pose.ang)*gi2*16,56,56,pFlip,pLean,pSx,pSy);
+              pTy+29-pBob-Math.sin(pose.ang)*gi2*16,otBox(tw),otBox(tw),pFlip,pLean,pSx,pSy);
           }
           g.globalAlpha=1;
           g.strokeStyle="rgba(255,255,255,.75)";g.lineWidth=2.5;g.lineCap="round";
@@ -6794,7 +7244,7 @@ function draw2D(){
             g.lineTo(sx0-Math.cos(pose.ang)*30,sy0-Math.sin(pose.ang)*30);g.stroke();
           }
         }
-        drawGuardianPng(g,tw.type,pTx,pTy+29-pBob,56,56,pFlip,pLean,pSx,pSy);
+        drawGuardianPng(g,tw.type,pTx,pTy+29-pBob,otBox(tw),otBox(tw),pFlip,pLean,pSx,pSy);
       }else{
         var ts=52;
         var squash=pose?pose.sy:1-tw.recoil*0.10
@@ -6811,7 +7261,8 @@ function draw2D(){
         }
         g.drawImage(charSprite(tw.type),tx-tw2/2,ty+ts/2-bob-th2,tw2,th2);
       }
-      if(tw.level>1){ /* 等級標記縮小放在格子右下角 */
+      if(tw.chief)otBadge(g,tw);
+      else if(tw.level>1){ /* 等級標記縮小放在格子右下角 */
         circ(tw.x+20,tw.y+20,9,"#f59b23");
         g.fillStyle="#ffffff";g.font="900 11px 'Noto Sans TC',sans-serif";
         g.textAlign="center";g.textBaseline="middle";
@@ -7165,7 +7616,7 @@ function modalClosed(name){
 function showModal(html,onClose){
   $("overlay").style.zIndex=settingsOpen?90:70;
   $("modalBox").innerHTML=html;
-  $("modalBox").classList.remove("dexModal","mapModal","wheelModal","wheelDone","endModal","bookModal");
+  $("modalBox").classList.remove("dexModal","mapModal","wheelModal","wheelDone","endModal","bookModal","perkModal");
   $("overlay").classList.add("show");
   modalOnClose=onClose||null;
   modalOpened("generic");
@@ -7173,7 +7624,7 @@ function showModal(html,onClose){
 function hideModal(){
   if(!$("overlay").classList.contains("show"))return;
   $("overlay").classList.remove("show");
-  $("modalBox").classList.remove("dexModal","mapModal","wheelModal","wheelDone","endModal","bookModal");
+  $("modalBox").classList.remove("dexModal","mapModal","wheelModal","wheelDone","endModal","bookModal","perkModal");
   var cb=modalOnClose;modalOnClose=null;
   modalClosed("generic");
   if(cb)cb();
@@ -7201,7 +7652,7 @@ function updateHUD(){
   $("hudNectar").textContent=S.nectar;
   $("hudLives").textContent=S.lives;
   $("hudWave").textContent=shiftName(S.wave,layoutMode==="portrait");
-  $("hudWaveSub").textContent=S.endless?"加班模式":S.wave+" / 15";
+  $("hudWaveSub").textContent=S.endless&&OT_ON&&S.wave>15?otTheme(S.wave).i+" "+otTheme(S.wave).n:S.endless?"加班模式":S.wave+" / 15";
   $("hudFoes").textContent=S.queue.length+S.enemies.length;
   var btn=$("btnWave");
   var narrow=layoutMode!=="desk";
@@ -7215,7 +7666,8 @@ function updateHUD(){
     btn.textContent=narrow?shiftName(S.wave,true)+"上班中":"上班中…";
   }
   else{btn.disabled=true;btn.textContent=S.phase==="won"?"準時下班！":"理智線斷了";}
-  if(S.wheelDue&&S.phase==="idle")btn.textContent=layoutMode==="desk"?"🎡 轉輪盤":"🎡 輪盤";
+  if(S.ot&&S.ot.due&&S.phase==="idle")btn.textContent=layoutMode==="desk"?"🎁 選福利":"🎁 福利";
+  else if(S.wheelDue&&S.phase==="idle")btn.textContent=layoutMode==="desk"?"🎡 轉輪盤":"🎡 輪盤";
   timeUI();if(fateChipS!==S){fateChipS=S;updateFateChips();} /* 重新開局：清掉上一局的效果標籤 */
   $("btnPause").textContent=S.paused?"▶":"⏸";
   $("btnSpeed").textContent=S.speed+"×";
@@ -7263,7 +7715,7 @@ function detailHTMLString(){
       (up!==null
         ? '<button class="btn primary" id="btnUpgrade" '+(S.nectar<up?"disabled":"")+">⬆ 加薪 ☕"+up+"</button>"
         : '<button class="btn" disabled>已滿級 ★★★</button>')+
-      '<button class="btn sell" id="btnSell">調單位 +☕'+sell+"</button></div>";
+      '<button class="btn sell" id="btnSell">調單位 +☕'+sell+"</button></div>"+otChiefHTML(tw);
   }
   if(!S.selCard) /* 傳送大哥放定／手動取消後無選取，不可解引用空卡片 */
     return '<p class="desc">尚未選擇角色。關閉視窗後，點下方選角列挑一位，再點地圖格子部署（傳送大哥只能放在走道上）。</p>';
@@ -7304,6 +7756,7 @@ function renderDetail(){
     setMsg(b.name+"升到 Lv."+tw.level+"，攻擊與射程都提升了！");
     updateHUD();renderDetail();
   });
+  otBindDetail(tw,box);
   var sellBtn=$("btnSell");
   if(sellBtn)sellBtn.addEventListener("click",function(){
     var sell=Math.floor(tw.invested*PARAMS.economy.sellRefundPct/100);
@@ -7797,7 +8250,7 @@ window.HospitalGame={state:function(){return S;},place:placeTower,start:startWav
 /* ================= 版本號 =================
    規則：ver.年月日.英文字母。每次更新都要改這一行；
    同一天第 1 版用 A，之後依序 B、C…Z，換日後從 A 重新開始。 */
-var APP_VERSION="ver.20261226.A";
+var APP_VERSION="ver.20261227.B";
 $("appVersion").textContent=APP_VERSION;
 /* ================= 開頭畫面 ================= */
 (function buildTitle(){

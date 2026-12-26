@@ -1211,7 +1211,7 @@ function resolvePick(us){var p=C.pick;if(!p)return;C.pick=null;var s=p.list.filt
 /* ============================================================
    一輪流程：地圖、獎勵、超商、事件用的工具
    ============================================================ */
-var VER="ver.20261227.C";
+var VER="ver.20261227.D";
 function newRun(cls,asc,seed){
   G={ver:VER,seed:seed,rng:seed|0,uid:0,cls:cls,asc:asc,hp:0,max:PV["hp."+cls]-(asc>=9?6:0),gold:PV.gStart,deck:[],charms:[CLS[cls].charm],act:0,row:-1,col:0,branch:asc>=2?1:0,next:{},steps:0,pts:0,fresh:0,photo:0,dels:0,seen:[],lastEnc:"",
     st:{turns:0,cards:0,done:0,kills:0,junk:0,work:0,mypc:0,branch:0,maxHit:0,lost:0,fights:0,ms:0},yr:0,remote:0,vip:0,scene:{t:"checkin",s:0},custom:Object.keys(PV).some(function(k){return PIDX[k].tab!=="feel"&&PIDX[k].tab!=="bgm"&&PV[k]!==PIDX[k].def;})};
@@ -2041,9 +2041,10 @@ function rec(k,x){if(!G||!G.rid)return;var L=G.log=G.log||[];if(L.length<260)L.p
 function netPost(it){return fetch(NET.url+"/rest/v1/"+it.t,{method:"POST",keepalive:JSON.stringify(it.d).length<18000,headers:{apikey:NET.key,"Content-Type":"application/json",Prefer:"return=minimal"},body:JSON.stringify(it.d)});}
 function netBox(){var b=lsG(NETK.box);return Array.isArray(b)?b:[];}
 function netAdd(t,d){if(!NET)return;var b=netBox();b.push({id:netId(),t:t,d:d});lsS(NETK.box,b.slice(-60));netFlush();}
-/* 一筆一筆送；失敗就留著，下次開遊戲或恢復連線再送 */
-function netFlush(){if(!NET||netS.busy)return;var it=netBox()[0];if(!it){netUI();return;}netS.busy=1;
-  netPost(it).then(function(r){netS.busy=0;/* 409：這筆先前已經存過，視為成功 */if(!r.ok&&r.status!==409){netS.err="資料庫拒絕（"+r.status+"）";netUI();return;}netS.ok++;netS.err="";lsS(NETK.box,netBox().filter(function(x){return x.id!==it.id;}));netFlush();},function(){netS.busy=0;netS.err="連不上資料庫";netUI();});}
+/* 一筆一筆送；某一筆失敗就先跳過，不擋後面的，留著下次開遊戲或恢復連線再送 */
+function netFlush(skip){if(!NET||netS.busy)return;skip=Array.isArray(skip)?skip:[];if(!skip.length)netS.err="";var it=netBox().filter(function(x){return skip.indexOf(x.id)<0;})[0];if(!it){netUI();return;}netS.busy=1;
+  var next=function(e){netS.busy=0;if(e){netS.err=e;skip.push(it.id);}else{netS.ok++;lsS(NETK.box,netBox().filter(function(x){return x.id!==it.id;}));}netUI();netFlush(skip);};
+  netPost(it).then(function(r){/* 409：這筆先前已經存過，視為成功 */next(r.ok||r.status===409?"":r.status===404?"資料庫少了次數函式，請先執行設定 SQL":"資料庫拒絕（"+r.status+"）");},function(){netS.busy=0;netS.err="連不上資料庫";netUI();});}
 function netText(){var n=netBox().length;return netS.err?netS.err+"，"+n+" 筆先存在這台裝置，下次開啟會補送":n?"傳送中，還有 "+n+" 筆":netS.ok?"正常，這次已存 "+netS.ok+" 筆":"已開啟";}
 function netUI(){var x=$("netT");if(x)x.textContent=netText();}
 /* 整理一輪的上班狀況 */
@@ -2056,20 +2057,20 @@ function report(status){var s=G.st,cnt={},n=floorNo();G.deck.forEach(function(c)
     stats:{fights:s.fights,turns:s.turns,cardsPlayed:s.cards,foesDone:s.kills,workDone:s.done,maxHit:s.maxHit,crits:s.crit||0,dodges:s.dodge||0,sanityLost:s.lost,junkReceived:s.junk,othersWork:s.work,myPcIsFine:s.mypc,newBranches:s.branch,liverBooms:s.boom||0,auntieHelped:s.aunt||0},
     charms:G.charms.map(function(k){return CHARMS[k].n;}),deck:cnt,log:L};}
 function netSave(status){if(!NET||!G||!G.rid)return;netAdd("gamedata",{gameid:NET.game,playerid:nickNow()||"無名氏",playerdata:report(status)});}
-/* 上班：記一筆次數 */
-function netStart(){if(!NET)return;G.rid=netId();G.t0=Date.now();G.log=[];netAdd("gamecount",{game_id:NET.game,count:1});}
+/* 上班：次數加一。由資料庫函式 add_play 處理：已有這個 game_id 就 count+1，沒有才新增 */
+function netStart(){if(!NET)return;G.rid=netId();G.t0=Date.now();G.log=[];netAdd("rpc/add_play",{p_game_id:NET.game});}
 /* 離開：真的關閉或離開頁面才存；進度沒變就不重複存 */
 function playing(){return !!(NET&&G&&G.rid&&G.scene&&G.scene.t!=="over"&&!$("title").classList.contains("on")&&!$("pick").classList.contains("on"));}
 function netLeave(){if(!playing())return;var sig=G.rid+"|"+(G.log||[]).length+"|"+G.st.cards+"|"+G.scene.t;if(G.lv===sig)return;G.lv=sig;var r=lsG(KEY.run);if(r&&r.rid===G.rid){r.lv=sig;lsS(KEY.run,r);}lsS(NETK.leave,null);netSave("離開");}
 if(NET){
   /* 手機切到別的 App 常常直接被系統關掉：先打草稿，回來就撕掉；沒回來，下次開啟時補送 */
   document.addEventListener("visibilitychange",function(){if(document.visibilityState==="hidden"){if(playing()&&G.lv!==G.rid+"|"+(G.log||[]).length+"|"+G.st.cards+"|"+G.scene.t)lsS(NETK.leave,{gameid:NET.game,playerid:nickNow()||"無名氏",playerdata:report("離開")});}else lsS(NETK.leave,null);});
-  addEventListener("pagehide",netLeave);addEventListener("online",netFlush);
+  addEventListener("pagehide",netLeave);addEventListener("online",function(){netFlush();});
   /* 過程紀錄掛在既有函式上，規則引擎不必知道有這件事 */
   var add0=addCard;addCard=function(id,up){add0(id,up);rec("得到牌",{card:CARDS[id].n+(up?"+":"")});};
   var charm0=giveCharm;giveCharm=function(k){var n=G.charms.length,r=charm0(k);if(G.charms.length>n)rec("護班符",{name:CHARMS[G.charms[n]].n});return r;};
   /* 舊版留下的待送資料補上遊戲代號 */
-  lsS(NETK.box,netBox().map(function(x){if(x.t==="gamecount")x.d.game_id=NET.game;else x.d.gameid=NET.game;return x;}));
+  lsS(NETK.box,netBox().map(function(x){if(x.t==="gamecount"||x.t==="rpc/add_play")return {id:x.id,t:"rpc/add_play",d:{p_game_id:NET.game}};x.d.gameid=NET.game;return x;}));
   setTimeout(function(){var d=lsG(NETK.leave);if(d){lsS(NETK.leave,null);d.gameid=NET.game;netAdd("gamedata",d);}else netFlush();},600);}
 
 </script></body></html>

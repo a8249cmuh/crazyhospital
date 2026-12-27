@@ -2416,7 +2416,7 @@ function updateTycoon(e,dt){
 /* 被處理掉時的最後一句 */
 function foeBye(e){
   otKill(e);
-  if(e.boss)storyNote("down_"+e.type);else if(e.type==="ceo"||e.type==="wokfling"||e.type==="greentea")storyNote("met_"+e.type);
+  if(e.boss)storyNote("down_"+e.type);else if(e.type==="ceo"||e.type==="wokfling"||e.type==="greentea"||e.type==="toady"||e.type==="wokhero")storyNote("met_"+e.type);
   if(e.type==="cutter")addFloat(e.pos.x,e.pos.y,"好啦，我去排隊…","#c2571a",14,1.3);
   else if(e.type==="iso")addFloat(e.pos.x,e.pos.y,"缺失已改善 ✔","#2f5fa0",14,1.3);
   else if(e.type==="ceo")addFloat(e.pos.x,e.pos.y,"我們下一季再檢討…","#2f5fa0",15,1.5);
@@ -2715,7 +2715,7 @@ var PASS_MAP={garden:"ask",river:"rain",sakura:"dog",farm:"lost",eight:"late",tw
 /* ================= 營養師 × 資訊大學長：日常鬥嘴與宵夜 =================
    鬥嘴只有飄字，不影響數值。宵夜：小夜／大夜兩人都在場時，有機會吃到一次火鍋或鹹酥雞配啤酒。 */
 var DU={gap:19,chance:.2,sec:8,her:1.6,him:1.25};             /* 鬥嘴間隔、每個夜班吃到宵夜的機率、秒數、她／他的攻速 */
-var BANTER=[["叫學姐。","學姐好！"],["你很笨耶","好的學姐"],["不要跟著我啦","我剛好順路"],["飲料呢？","半糖去冰，在這"],["多的，給你吃","（珍藏起來）"],["你今天很吵","我還沒講話啊"],
+var BANTER=[["叫學姐。","學姐好！"],["你很笨耶","好的學姐"],["不要跟著我啦","我剛好順路"],["飲料呢？","珍奶，在這"],["多的，給你吃","（珍藏起來）"],["你今天很吵","我還沒講話啊"],
   ["誰准你熬夜的？","學姐准我才睡"],["走太慢了啦！","來了來了"],["下班後我就自由囉！","那我可以跟嗎？"],["手伸出來","（被塞了一顆糖）"],["笨蛋專用。","那是我的位子"],["…辛苦了啦","學姐妳發燒了嗎？"]];
 function duoNight(w){return (w-1+shift0())%3!==0;}
 function duoTick(dt){
@@ -2877,7 +2877,7 @@ var CHIEF={
   cup:[["一次吃三顆","發泡錠一次炸三處"],["藥丸機關槍","射速 ×2"]],
   ice:[["急速冷凍","35% 機率整隻凍住 0.9 秒"],["液氮潑灑","範圍攻擊，一次凍一整群"]],
   pink:[["一次請十位","一次多退 6 件"],["黑名單","退件後受傷再 +70%，維持 8 秒"]],
-  diet:[["全糖全冰","珍珠改成 360 度噴射"],["老虎常駐","更常吼叫，而且吼叫會造成大量傷害"]],
+  diet:[["料加到滿","珍珠改成 360 度噴射"],["老虎常駐","更常吼叫，而且吼叫會造成大量傷害"]],
   it:[["無窮迴圈","程式碼往八個方向射"],["刪庫跑路","程式碼變粗，血量低於 15% 的直接刪除"]]
 };
 var CHIEF_SAY={red:"升主任了，火氣也升級！",yellow:"全院的電，歸我管！",rock:"現在整間都歸我喬。",purple:"借過，主任推床！",white:"今後全院，一律先消毒。",blue:"主任的宅配，可以報公帳嗎？",cup:"主任開的藥，不准剩。",
@@ -3828,7 +3828,7 @@ function extraWaveEnd(){
   vipWaveEnd();
 }
 /* ================= 故事支線（世界觀） =================
-   五條人物支線各有四幕與結局，每局抽一條當主線，其他當副線穿插；再加上四位反派的橋段。
+   人物支線各有四幕與結局（這裡五條，tales.js 再六條），每局抽一條當主線，其他當副線穿插；再加上反派的橋段。
    只在結束後組字，不影響戰鬥，也不使用 Math.random。同一局的種子固定，所以同一局的故事每次打開都一樣。
    寫法：每行「代號:台詞」是對話，其餘是旁白；會開口的人都在場才會選到。
    on＝這一章發生過該事件時優先採用；time＝只在該班別使用（「夜」＝小夜或大夜）；h＝這一段專用的章名；q＝旁白提到的人也必須在場。
@@ -3837,7 +3837,7 @@ var NV_SNACK=["海苔脆片","草莓夾心酥","鱈魚香絲","蔓越莓牛軋�
 var NV_SPOT={garden:"大廳的柱子旁",river:"積水最深的轉角",sakura:"花圃旁的長椅邊",farm:"那個怎麼走都會繞回來的轉角",eight:"十字路口正中央",twin:"兩扇大門中間",pincer:"連接東西兩棟的空橋上",ring:"健檢報到處旁"};
 /* 支線：m 主角、h 四幕章名、b 四幕（每幕多種寫法）、win／lose 結局、t 書名 */
 var NV_ARC={
- signal:{m:["it","diet"],t:["訊號滿格的位置","半糖，去冰","大家都沒有說的那件事","叫學姐","一個願打，一個願挨","營養師下班後就自由囉","笨蛋專用","最後一塊鹹酥雞"],h:["大家都看到了","嘴巴很硬的人","沒有人說破","只差一句話"],b:[
+ signal:{m:["it","diet"],t:["訊號滿格的位置","有試用版嗎","大家都沒有說的那件事","叫學姐","一個願打，一個願挨","營養師下班後就自由囉","笨蛋專用","最後一塊鹹酥雞"],h:["大家都看到了","嘴巴很硬的人","沒有人說破","只差一句話"],b:[
   [
    {h:"叫學姐",t:["論年紀，資訊大學長比較大。論年資，也是他比較久。","diet:叫學姐。","it:學姐。","他連一秒都沒有猶豫。有人小聲問他為什麼，他說系統預設就是這樣。"]},
    {h:"叫學姐",t:["新人搞不清楚狀況，跟著喊了營養師一聲學姐。","diet:你叫我名字就好。","資訊大學長在旁邊舉手，問他可不可以也叫名字。","diet:你不行。","他看起來很滿意這個答案。"]},
@@ -3858,7 +3858,7 @@ var NV_ARC={
    {h:"善變是有規律的",t:["營養師一天會變三次主意。早上說不喝甜的，中午說只喝一口，下午說那杯怎麼這麼小。","資訊大學長寫了一支小程式來預測，準確率百分之九十八。","it:剩下的百分之二，是她故意的。"]},
    {h:"專屬鈴聲",t:["資訊大學長的手機有一個專屬鈴聲。響一次代表她肚子餓，響兩次代表她很無聊，響三次代表他又做錯事了。","這天響了三次。","it:學姐，我這次做錯什麼？","diet:還沒想到，你先過來。"]},
    ["營養師一個早上送了四張報修單：滑鼠不動、螢幕太亮、鍵盤有點寂寞、沒事了。","資訊大學長四張都親自到場。其他單位的單子，還排在上週三。","最後一張的處理結果寫著：已陪同觀察。"],
-   ["營養師宣布今天戒糖。十分鐘後，全院忽然連不上手搖飲的外送網站。","diet:誰封的？","it:資安政策。","又過了十分鐘，網站恢復了，櫃台多了一杯半糖去冰。全院只有一個人這樣喝。"],
+   ["營養師宣布今天戒糖。十分鐘後，全院忽然連不上手搖飲的外送網站。","diet:誰封的？","it:資安政策。","又過了十分鐘，網站恢復了，櫃台多了一杯珍奶，料加得特別滿。全院只有一個人喝飲料是用嚼的。"],
    {on:"off",t:["營養師下班的那一秒，珍珠正掃過整條走道。資訊大學長站在{spot}，默默把一根備用吸管放進口袋。","有人問他帶那個做什麼。","it:備援。系統都要有備援。"]},
    {on:"roar",t:["老虎出來的時候，所有人都往後退，只有資訊大學長往前站了半步。","it:她只是還沒吃飯。","他從背包裡拿出一個飯糰。大家看著那個飯糰，又看看彼此，沒有人說話。"]}],
   [
@@ -3867,10 +3867,10 @@ var NV_ARC={
    {h:"滑鼠又不見了",t:["營養師一整個早上都沒有欺負資訊大學長。他開始坐立不安，最後把自己的滑鼠藏了起來。","it:學姐，我的滑鼠不見了。","diet:……你自己藏的吧。","她還是站起來，陪他找了。"]},
    {h:"很好吃",t:["有人投訴營養師的菜太淡。她嘴上說沒關係，那天的笑容少了一半。","下午，投訴系統就壞了，不管輸入什麼，送出去都變成「很好吃」。","diet:是你弄的嗎？","it:系統自己覺得的。","diet:……笨蛋。","這次的「笨蛋」，聽起來跟平常不太一樣。"]},
    {h:"衛教單",t:["同樣一個問題，別人問營養師，她說：「看衛教單。」","資訊大學長問，她說：「手伸出來，我看看你有沒有變瘦。」","旁邊的人把衛教單舉高了一點，剛好擋住自己的臉。"]},
-   {h:"重大節日",t:["資訊大學長的系統每年只有一天會自動停機維護，理由寫著「重大節日」。","人事室查了行事曆，那天什麼節日也不是。只是員工資料裡，營養師的生日剛好是那天。","沒有人回報這個問題。"]},
+   {h:"重大節日",t:["資訊大學長的系統每年只有一天會自動停機維護，理由寫著「重大節日」。","人事室查了行事曆，那天什麼節日也不是。問他，他說是例行性的。","營養師在旁邊喝珍奶，那天特別安靜。"]},
    ["新來的實習生問：「資訊大學長和營養師在一起多久了？」","整條走道忽然都很忙。有人翻病歷，有人數棉花棒，有人盯著一台沒開機的螢幕。","「誰在一起？」大家異口同聲。實習生那天學到的第一件事，跟醫學沒有關係。"],
    ["資訊大學長和營養師不知道為了什麼冷戰了。她的菜單只剩水煮花椰菜，他的回覆只剩「收到」。","那幾個小時，全院的網路慢得像用走的。","後來花椰菜上多了一匙起司醬，網路就通了。沒有人問，大家只是鬆了一口氣。"],
-   {on:"love",t:["那顆粉紅色的愛心又飛了出去，這次大得連{spot}都擠不過。","護理站裡的人一起抬頭看天花板，看得非常認真。","「天花板該擦了。」有人說。「對，該擦了。」其他人說。"]},
+   {on:"love",t:["那顆粉紅色的愛心又飛了出去，這次大得連{spot}都擠不過。","護理站裡的人一起抬頭看天花板，看得非常認真。","「那片天花板有點歪。」有人說。「對，有點歪。」其他人說。"]},
    ["茶水間的群組忽然跳出一則訊息：「所以網管和營養師到底……」","三秒後訊息被收回。沒有人承認看過，但那天每個人經過{spot}，都特地繞遠了一點，因為那兩個人正好都在。"]],
   [
    {h:"雞皮最多的那一包",time:"夜",t:["資訊大學長提著一袋鹹酥雞和兩罐啤酒回來，雞皮最多的那一包放在最上面。","diet:你怎麼知道我想吃？","it:學姐一個小時內看了窗外三次。","她把第一塊塞進他嘴裡，說是試毒。那天晚上的鳥事，她處理得特別開心。"]},
@@ -3881,7 +3881,7 @@ var NV_ARC={
    {h:"復原鍵",t:["鳥事告一段落，營養師忽然問起一個跟上班無關的問題。","diet:如果可以按復原鍵，你想回到哪一天？","it:不用復原。按了，學姐就要從頭再欺負我一次，太累了。","營養師轉過頭去，說這裡的空調太熱。那台空調早就壞了，吹出來的是冷風。"]},
    ["走道的燈閃了一下，暗了三秒。燈再亮起來的時候，資訊大學長擋在營養師前面，手裡舉著一支鍵盤。","it:我在測鍵盤耐不耐撞。","diet:喔。那你測久一點。"],
    {time:"大夜",t:["大夜最安靜的那十分鐘，資訊大學長和營養師並肩坐在{spot}，中間隔著一碗分成兩份的湯。","diet:你怎麼還不去睡？","it:在更新。","他的螢幕是黑的。那碗湯喝了很久，更新一直停在百分之九十九。"]},
-   ["系統要求全員更換密碼。資訊大學長打字的時候，剛好有人站在他後面。","新密碼是營養師的員工編號，後面接著「半糖去冰」。","看見的人立刻閉上眼睛。這間醫院別的不行，保密這件事，大家做得很好。"]]],
+   ["系統要求全員更換密碼。資訊大學長打字的時候，剛好有人站在他後面。","新密碼是營養師的員工編號，後面接著「學姐早安」。","看見的人立刻閉上眼睛。這間醫院別的不行，保密這件事，大家做得很好。"]]],
   win:[["「營養師下班後就自由囉！」營養師第一個衝出大門，回頭看見資訊大學長還在關電腦。","diet:火鍋店十點就不收人了，你要我等多久？","嘴上在催，腳一步也沒有動。"],
    ["營養師和資訊大學長坐在便利商店門口，中間放著一袋鹹酥雞，一人一罐啤酒。","diet:你今天表現普通。","it:謝謝學姐。","她把最後一塊推到他那邊。她最愛吃的，就是最後那一塊。"],
    ["走出大門前，營養師忽然轉過身。","diet:明天也要叫我學姐。","it:後天呢？","diet:……看你表現。","資訊大學長的行事曆上多了一個提醒，重複頻率選的是：永遠。"],
@@ -3896,14 +3896,14 @@ var NV_ARC={
   [["有位家屬看看藥師，又看看資訊大學長，很有把握地說：「你兒子長得真像你。」","藥師正要解釋，一隻手已經搭上他的肩膀。","it:對，我兒子。今天限定。","cup:……爸，你藥還沒吃。"],
    ["訪客登記簿的關係欄上，不知道被誰在藥師的名字旁邊寫了「資訊大學長之子」。","it:改資料要送單，要跑三天。","cup:所以我今天是你兒子？","it:今天是。"],
    ["來送便當的外送員把兩份餐一起交給藥師：「你爸已經付了。」","藥師回頭，看見資訊大學長在{spot}對他點了點頭，表情非常慈祥。","cup:他只大我四歲。","外送員拍拍他：「不要這樣跟爸爸說話。」"]],
-  [["當了爸爸之後，資訊大學長忽然很關心教育。","it:作業寫完了沒？","cup:我三十一歲了。","it:那備份做了沒？","藥師想了一下，去做了備份。"],
+  [["當了爸爸之後，資訊大學長忽然很關心教育。","it:作業寫完了沒？","cup:我二十三歲了。","it:那備份做了沒？","藥師想了一下，去做了備份。"],
    ["藥師伸出手：「爸，零用錢。」","資訊大學長翻遍口袋，掏出一條網路線、兩顆螺絲，和一張過期的咖啡券。","cup:這個家是不是有困難？"],
    {on:"bomb",t:["藥師丟出一顆特大號的發泡錠，半條走道都是泡泡。資訊大學長拿起手機，連拍了十二張。","it:我兒子，第一次炸這麼大。","cup:你不要傳到群組。","已經傳了。底下有二十三個讚。"]},
    ["有隻鳥事朝藥師撲過去，整條走道的螢幕同時跳出視窗。","it:動我兒子之前，先看完使用條款。","那隻鳥事真的停下來看了，看到第四條的時候被處理掉了。"]],
   [["消息傳到營養師耳裡。她端著餐盤走過來，看看藥師，又看看資訊大學長。","diet:兒子都這麼大了，怎麼沒人跟我說？","it:妳聽我解釋。","她多夾了一塊雞胸肉到藥師碗裡。藥師後來說，那一刻他真的有點想留下來。"],
    ["廣播響起：「資訊大學長的家屬，請到藥局領藥。」","藥師隔著窗口叫了號，又走到窗外領了藥，最後替自己簽了名。","cup:家屬簽好了，請問還有什麼事？"],
    {q:["pink"],t:["掛號櫃檯替他們辦了一張親子卡，印得很正式，還蓋了章。","pink:效期到今天為止。","藥師看著那張卡，翻過來，又翻回去，最後把它收進了識別證後面。"]},
-   ["資訊大學長教了藥師一件事：遇到不會的問題，先問對方有沒有重開機。","藥師下一位病人說頭暈。","cup:請問您有重開機過了嗎？","病人想了想，說昨晚沒睡好。藥師點點頭，覺得爸爸說得有道理。"]],
+   ["資訊大學長教了藥師一件事：遇到不會的問題，先問對方有沒有重開機。","沒多久，有位先生說自己的手機不會動了。","cup:請問您有重開機過了嗎？","那位先生照做，手機真的會動了。藥師點點頭，覺得爸爸說得有道理。"]],
   [["限定的時間快到了。藥師忽然說，他今天的藥還沒數完。","it:我陪你數。","那瓶藥其實只有二十顆，他們數了三遍，每次都數出不同的數字。"],
    ["有人好心提醒藥師和資訊大學長，家屬早就走了，不用再演了。","資訊大學長說喔，藥師也說喔。","然後他照樣把手搭在藥師肩膀上，藥師也照樣讓他搭著。"],
    {time:"大夜",t:["大夜的燈很暗，藥師趴在桌上睡著了。醒來的時候，身上多了一件連帽外套，口袋裡有一條網路線。","it:那是公物，明天要還。","外套他沒說是公物。"]}]],
@@ -4010,17 +4010,29 @@ var NV_LOSE=[["{w}，理智線斷了。{leak}護理站炸成一團灰，招牌�
 
 /* 綠茶翻面後的圖（清新那張就是她的鳥事圖 greentea） */
 var TEA_IMG={tea1:new Image()};TEA_IMG.tea1.src="data:image/webp;base64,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";
+/* 特殊日子：當天的故事會多一段小插曲，只寫大家覺得今天有點不一樣，不說明原因。
+   日期用玩家裝置的日期；網址加 ?day=0422 可以預覽。每一天的最後一段不點名，相關的人不在場時使用 */
+var NV_DAY={"0422":[{"h":"來都來了","t":["資訊大學長今天在門口站了很久，好像在等什麼，又好像隨時準備逃走。","diet:站在這裡幹嘛？","it:來都來了，想說見一面。","diet:我們每天都見面。","it:對啊，好險。","營養師歪著頭笑了出來。後面有人要借過，他說不好意思，腳麻了，走不掉。"]},{"h":"永久保留","t":["有人來找營養師，結果找錯了人，找到一個同名同姓的。","diet:有些人啊，連找人都會找錯。","資訊大學長在旁邊，忽然站得很直。","it:學姐，這張單子可以結案了嗎？","diet:不行，永久保留。","沒有人聽得懂他們在說什麼。"]},{"h":"鉛筆畫的圈","t":["茶水間的月曆上，今天那一格被人用鉛筆畫了一個很小的圈。","有人問是不是要開會，有人問是不是要評鑑。大家查了半天，什麼都不是。","下班前，圈的旁邊多了一個笑臉。筆跡不一樣，是另一個人畫的。"]}],
+  "0723":[{"h":"也是吃飯","t":["中午，資訊大學長換了一件燙過的襯衫。全院都看見了，沒有人敢問。","diet:你今天要開會？","it:沒有，吃飯。","diet:員工餐廳而已。","it:那也是吃飯。","她說無聊，卻把盤子裡最好看的那一塊夾給了他。那天中午，她難得沒有嫌菜，他難得沒有講話。"]},{"h":"嘴支付","t":["吃完飯，營養師把帳單推到資訊大學長面前。","it:學姐，上次妳說這餐換妳付。","diet:我有說要付啊。","it:妳那個叫嘴支付。","她伸出手掌，叫他掃描。掌心什麼都沒有，他還是很認真地掃了三次。"]},{"h":"鉛筆畫的圈","t":["茶水間的月曆上，今天那一格被人用鉛筆畫了一個很小的圈。","有人問是不是要開會，有人問是不是要評鑑。大家查了半天，什麼都不是。","下班前，圈的旁邊多了一個笑臉。筆跡不一樣，是另一個人畫的。"]}],
+  "1201":[{"h":"今天又限定","q":["cup"],
+  "t":["藥師一早就收到一個便當，袋子上寫著：「記得吃飯。爸。」","cup:……學長，不是說一日限定嗎？","it:對啊，今天。","藥師嘆了一口氣，把便當吃完，傳了一張空盒子的照片回去。"]},{"h":"爸爸的氣質","q":["cup"],
+  "t":["資訊大學長今天講話特別慢，走路還把手背在後面。","diet:你在幹嘛？","it:培養氣質。","藥師剛好經過，停下來，很自然地伸出手。","cup:爸，零用錢。","diet:……還真的有。"]},{"h":"你爸今天沒來","t":["有位病人在藥局窗口等藥，看了看四周，忽然問：「今天你爸沒來喔？」","窗口裡面安靜了一秒。有人低頭數藥，數到一半，自己笑了出來，只好從頭再數。"]}]};
+function storyDay(){var q=null;try{q=/[?&]day=(\d{4})/.exec(location.search);}catch(err){}var d=new Date();return q?q[1]:("0"+(d.getMonth()+1)).slice(-2)+("0"+d.getDate()).slice(-2);}
 /* ---------- 挑選與編排 ---------- */
 function nvHash(s){for(var h=2166136261,i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619);}h^=h>>>13;h=Math.imul(h,1540483477);return ((h^h>>>15)>>>0)/4294967296;}
+var NV_KEEP=1100;                                              /* 記住最近用過幾則橋段，大約 12～15 局；越久以前的越先放回來 */
+/* 橋段的分數：沒看過的看種子（再加上貼合戰況、天氣的加分）；看過的一律排在後面，越久沒看到的越先回來 */
+function nvScore(at,rnd,plus){return at<0?rnd+(plus||0):-20+at*10/NV_KEEP+rnd*.3;}
+var NV_FRESH=170;                                              /* 大約兩局之內看過的，可有可無的段落寧可不寫 */
 function nvOne(t){return typeof t==="string"?[t]:t;}
 function nvSeed(L){                                            /* 開局時決定種子，並記下最近幾局用過的橋段 */
-  if(L.seed)return;L.wx=wxCurrent();var a=new Uint32Array(1);crypto.getRandomValues(a);L.seed=a[0]||1;
-  try{L.old=JSON.parse(localStorage.getItem("kaobeiNovel")||"[]").slice(0,260);}catch(err){L.old=[];}
+  if(L.seed)return;L.wx=wxCurrent();L.day=storyDay();var a=new Uint32Array(1);crypto.getRandomValues(a);L.seed=a[0]||1;
+  try{L.old=JSON.parse(localStorage.getItem("kaobeiNovel")||"[]").slice(0,NV_KEEP);}catch(err){L.old=[];}
 }
 /* 記住這局用過的橋段，下次優先換別的。只在結束後寫入；同一局重複呼叫結果相同 */
 function nvSave(nv,more){
   if(S.phase!=="won"&&S.phase!=="lost")return;var u=nv.used.concat(more);
-  try{localStorage.setItem("kaobeiNovel",JSON.stringify(u.concat(nv.old.filter(function(k){return u.indexOf(k)<0;})).slice(0,260)));}catch(err){}
+  try{localStorage.setItem("kaobeiNovel",JSON.stringify(u.concat(nv.old.filter(function(k){return u.indexOf(k)<0;})).slice(0,NV_KEEP)));}catch(err){}
 }
 /* last＝最後一班、size＝一章幾班、N＝幾章。回傳書名、開場、每章的橋段與結尾 */
 function novelPlan(L,last,size,N,win){
@@ -4030,7 +4042,9 @@ function novelPlan(L,last,size,N,win){
   for(w=1;w<=last;w++)Object.keys(L.w[w]||{}).forEach(function(k){if(k.indexOf("hire_")===0&&!join[k.slice(5)])join[k.slice(5)]=w;});
   var end=function(i){return Math.min(last,(i+1)*size);},start=function(i){return i*size+1;};
   function hit(i,k){for(var x=start(i);x<=end(i);x++)if((L.w[x]||{})[k])return true;return false;}
+  function line(id,L){var p=pick(id,L.map(nvOne),-1,0);return p?p.t[0]:L[Math.floor(rnd(id)*L.length)];}
   function kind(x){return x>15?"加班":["白班","小夜","大夜"][(x-1+shift0())%3];}
+  var FREE=/^(re_|ms_|foe_|tr_|out_|map_|open|time_|sc)/;                     /* 這些段落沒有也讀得通 */
   /* 從幾種寫法挑一種：符合戰況的優先，最近幾局用過的排後面，其餘看種子 */
   function pick(id,V,i,z){
     var best=null;V.forEach(function(v,n){
@@ -4041,24 +4055,29 @@ function novelPlan(L,last,size,N,win){
       if(v.time){var ok=false;for(var x=start(i);x<=end(i);x++)if(kind(x).indexOf(v.time)>=0)ok=true;if(!ok)return;}
       t.forEach(function(s){var m=/^(\w+):/.exec(s);if(m)who.push(m[1]);});
       if(!who.every(function(k){return has(k,z);}))return;
-      var at=old.indexOf(key),s=rnd(key)+(v.on?.9:v.time?.4:0)+(v.wx&&wx?.6:0)+(v.mo?.9:0)+(v.p?9:0)-(at<0?0:3-at/60);
-      if(!best||s>best.s)best={s:s,t:t,key:key,time:v.time,f:v.f,h:v.h};});
+      var at=old.indexOf(key),s=nvScore(at,rnd(key),(v.on?.9:v.time?.4:0)+(v.wx&&wx?.6:0)+(v.mo?.9:0))+(v.p?40:0);
+      if(!best||s>best.s)best={s:s,t:t,key:key,at:at,time:v.time,f:v.f,h:v.h};});
+    if(best&&FREE.test(id)&&best.at>=0&&best.at<NV_FRESH)return null;
     if(best)used.push(best.key);return best;
   }
-  /* 決定主線與副線 */
+  /* 決定主線與副線；最近幾局當過主線、出場過的支線往後排 */
+  function lru(pre,at){return old.filter(function(x,n){return n<at&&x.indexOf(pre)===0;}).length;}
   var A=Object.keys(NV_ARC).map(function(k){var from=-1;for(var i=0;i<N;i++)if(NV_ARC[k].m.every(function(q){return has(q,end(i));})){from=i;break;}
-      var at=old.indexOf("lead_"+k);return {k:k,from:from,s:rnd("lead"+k)-(at<0?0:[1.3,.5,.2][old.filter(function(x,n){return n<at&&x.indexOf("lead_")===0;}).length]||0)-(from>N/2?1:0)+(k==="signal"?.4:0)+(mood&&MOOD_LEAD[mood][k]||0)};}).filter(function(a){return a.from>=0;}).sort(function(a,b){return b.s-a.s;});
+      var at=old.indexOf("lead_"+k);return {k:k,from:from,s:rnd("lead"+k)-(at<0?0:[1.9,1.4,1,.7,.5,.3][lru("lead_",at)]||0)-(from>N/2?1:0)+(k==="signal"?.4:0)+(mood&&MOOD_LEAD[mood][k]||0),
+        z:rnd("side"+k)-(old.indexOf("arc_"+k)<0?0:[1.5,1.3,1.1,.9,.6,.4,.2][lru("arc_",old.indexOf("arc_"+k))]||0)};}).filter(function(a){return a.from>=0;}).sort(function(a,b){return b.s-a.s;});
   var lead1="",ch=[],i;for(i=0;i<N;i++)ch.push({s:[],foe:null});
   function place(a,beats,cap){                                 /* 依序放進各章，順序不會顛倒 */
     var free=[];for(var i=a.from;i<N;i++)if(ch[i].s.length<cap)free.push(i);
     if(free.length<beats.length){beats=beats.slice(0,free.length);}
     beats.forEach(function(b,n){var at=beats.length<2?0:Math.round(n*(free.length-1)/(beats.length-1)),i=free[at],arc=NV_ARC[a.k],p=pick(a.k+b+"_",arc.b[b],i,end(i));
-      if(p){ch[i].s.push({h:p.h||arc.h[b],t:p.t,arc:a.k,time:p.time});a.n=(a.n||0)+1;}});
+      if(p){ch[i].s.push({h:p.h||arc.h[b],t:p.t,arc:a.k,time:p.time});a.n=(a.n||0)+1;if(a.n===1)used.push("arc_"+a.k);}});
   }
-  A=A.slice(0,1).concat(A.slice(1).sort(function(p,q){return (q.k==="signal")-(p.k==="signal");}));   /* 當副線時也排最前面 */
+  A=A.slice(0,1).concat(A.slice(1).sort(function(p,q){return (q.k==="signal")-(p.k==="signal")||q.z-p.z;}));   /* 當副線時也排最前面 */
   /* 天氣定起點、戰況來推動：漏得夠多，主線那一對就吵架再和好。心情越差越容易吵，心情好則要漏更多 */
   var leak=0;for(w=1;w<=last;w++)leak+=((L.w[w]||{}).leak||{n:0}).n;
   if(A[0]&&N-A[0].from>=3&&/^(signal|spark|bed)$/.test(A[0].k)&&leak>=({edgy:2,spark:2,wild:2,close:7,bright:7,idle:5,daze:5}[mood]||4))path=rnd("path")<.5?"fight1":"fight2";
+  /* 盤整期：沒有吵架，學姐只是忽然安靜下來（世界觀設定，平均兩個月一次，所以機率不高） */
+  if(!path&&A[0]&&A[0].k==="signal"&&N-A[0].from>=3&&rnd("calm")<.18)path=rnd("path")<.5?"calm1":"calm2";
   A.forEach(function(a,n){
     if(n)path="";
     if(!n){var keep=path,c=N-a.from;place(a,c>=4?[0,1,2,3]:c===3?(path?[0,2,3]:[0,1,3]):c===2?[0,2]:[0],1);used.push("lead_"+a.k);lead1=keep;return;}
@@ -4068,8 +4087,8 @@ function novelPlan(L,last,size,N,win){
   if(duo&&N-duo.from>=3){var free=[];for(i=duo.from;i<N;i++)if(!ch[i].s.some(function(q){return q.arc==="signal";}))free.push(i);
     if(free.length){i=free[Math.floor(rnd("duo")*free.length)];var db=Math.floor(rnd("duob")*3),dp=pick("signal"+db+"_",NV_ARC.signal.b[db],i,end(i));if(dp)ch[i].s.push({h:dp.h||NV_ARC.signal.h[db],t:dp.t,arc:"signal",time:dp.time});}}
   /* 反派：出現過才寫；綠茶另外會客串，補在沒有反派的章節（她還沒登場的前幾班也可能出現） */
-  var SEE={tea:["met_greentea","lk_greentea","teapity","teaflip"],wok:["met_wokfling","lk_wokfling","wokfling"],ceo:["met_ceo","lk_ceo","ceo","kpiwin","kpifail"],branch:["boss_tycoon"]},cnt={};
-  function foe(k,i){var p=pick("foe_"+k,NV_FOE[k].v,i,end(i));if(p){ch[i].foe={h:NV_FOE[k].h,t:p.t,k:k,pic:k==="tea"?"tea"+(p.f||0):{wok:"wokfling",ceo:"ceo",branch:"tycoon"}[k]};cnt[k]=(cnt[k]||0)+1;}}
+  var SEE={tea:["met_greentea","lk_greentea","teapity","teaflip"],wok:["met_wokfling","lk_wokfling","wokfling"],ceo:["met_ceo","lk_ceo","ceo","kpiwin","kpifail"],branch:["boss_tycoon"],toady:["met_toady","lk_toady","toady"],wokhero:["met_wokhero","lk_wokhero","wokhero"]},cnt={};
+  function foe(k,i){var p=pick("foe_"+k,NV_FOE[k].v,i,end(i));if(p){ch[i].foe={h:NV_FOE[k].h,t:p.t,k:k,pic:k==="tea"?"tea"+(p.f||0):{wok:"wokfling",ceo:"ceo",branch:"tycoon",toady:"toady",wokhero:"wokhero"}[k]};cnt[k]=(cnt[k]||0)+1;}}
   for(i=0;i<N;i++){var c=Object.keys(SEE).filter(function(k){return SEE[k].some(function(q){return hit(i,q);})&&(cnt[k]||0)<2;}).sort(function(p,q){return (cnt[p]||0)-(cnt[q]||0)||(q==="branch")-(p==="branch")||rnd(p+i)-rnd(q+i);});if(c.length)foe(c[0],i);}
   var gap=[];for(i=0;i<N;i++)if(!ch[i].foe)gap.push(i);
   gap.sort(function(p,q){return (hit(q,"met_greentea")-hit(p,"met_greentea"))||(hit(q,"toady")-hit(p,"toady"))||rnd("tea"+p)-rnd("tea"+q);}).slice(0,Math.max(0,(N>4?2:1)-(cnt.tea||0))).forEach(function(i){if(N>1||rnd("tea")<.5)foe("tea",i);});
@@ -4080,16 +4099,26 @@ function novelPlan(L,last,size,N,win){
     var re=function(i,n){for(var o=[],p;n-->0&&(p=pick("re_"+mood,MOOD_REACT[mood],-1,end(i)));)o=o.concat(p.t);return o;};
     ch[0].open=ch[0].open.concat(re(0,2));if(N>2)ch[N>>1].open=ch[N>>1].open.concat(re(N>>1,1));
     if(N>1){var mi=1+Math.floor(rnd("mood")*(N-1)),ms=pick("ms_"+mood,MOOD_SCENE[mood],-1,end(mi));if(ms)ch[mi].s.push({h:ms.h,t:ms.t});}
-    var ti1=N>1?Math.max(0,N-2):0,bad=0;for(w=start(ti1);w<=end(ti1);w++)bad+=((L.w[w]||{}).leak||{n:0}).n;ch[ti1].late=[MOOD_TREND[mood][bad?1:0]];
+    var ti1=N>1?Math.max(0,N-2):0,bad=0;for(w=start(ti1);w<=end(ti1);w++)bad+=((L.w[w]||{}).leak||{n:0}).n;var tr=pick("tr_"+mood+(bad?"B":"A"),MOOD_TREND[mood][bad?1:0].map(nvOne),-1,0);ch[ti1].late=tr?tr.t:null;
   }
+  /* 特殊日子：放在相關的人都到齊的第一章；湊不齊就用不點名的那一段 */
+  var DV=NV_DAY[L.day];if(DV){var dn=DV.length-1,dq=null;for(i=0;i<N&&!dq;i++){dq=pick("day"+L.day+"_",DV.slice(0,dn),-1,end(i));if(dq)ch[i].s.unshift({h:dq.h,t:dq.t});}
+    if(!dq)ch[0].s.unshift({h:DV[dn].h,t:DV[dn].t});}
+  /* 值班碎片：每局一到三則，前後兩半各自輪替，組合很多，不容易一樣 */
+  ch.map(function(c,i){return i;}).sort(function(p,q){return rnd("sc"+p)-rnd("sc"+q);}).slice(0,N>4?3:N>2?2:1).forEach(function(i){
+    var y=pick("scT",NV_SCRAP.map(function(q){return [q.f];}),-1,0),n=y&&+y.key.slice(3),Q=y&&NV_SCRAP[n];if(!Q)return;
+    var a=pick("sc"+n+"a",Q.a.map(nvOne),-1,0),b=pick("sc"+n+"b",Q.b.map(nvOne),-1,0);if(a&&b)ch[i].scrap=[Q.f.replace("{a}",a.t[0]).replace("{b}",b.t[0])];});
+  /* 序幕與最後一句話 */
+  var mp=NV_MAP[currentMap]&&pick("map_"+currentMap+"_",NV_MAP[currentMap].map(nvOne),-1,0),cw=pick("crew",NV_CREW.map(nvOne),-1,0),say={},bye=pick("bye"+(win?"W":"L"),NV_BYE[win?0:1].map(nvOne),-1,0);
+  ORDER.filter(function(k){return join[k]===1;}).slice(0,3).forEach(function(k){var p=pick("say_"+k,[QUOTES[k]].concat(NV_SAY[k]||[]).map(nvOne),-1,0);if(p)say[k]=p.t[0];});
   /* 結尾：主線一定寫，副線最多再兩條，反派一位 */
   var tail=[];A.filter(function(a){return a.n;}).slice(0,3).forEach(function(a){path=a===A[0]?lead1:"";var p=pick(a.k+(win?"W":"L"),NV_ARC[a.k][win?"win":"lose"],-1,last);if(p)tail.push(p.t);});
   var F=Object.keys(cnt).sort(function(p,q){return rnd("out"+p)-rnd("out"+q);})[0],fo=F&&pick("out_"+F,NV_FOE[F].out.map(nvOne),-1,last);
   var op=pick("open",NV_OPEN.map(nvOne),-1,0),fin=pick(win?"fw":"fl",win?NV_WIN:NV_LOSE,-1,0),lead=A[0]&&A[0].n?NV_ARC[A[0].k].t:null,ti=lead&&pick("title_"+A[0].k,lead.map(nvOne),-1,0);
   /* 天氣的開場與結尾各一句 */
-  var W=spec.length&&rnd("spec")<.8?spec[Math.floor(rnd("wx")*spec.length)]:tags[Math.floor(rnd("wx")*tags.length)],w1=W&&pick("wx_"+W,NV_WX[W].map(nvOne),-1,0),w2=W?[NV_WXEND[W][win?0:1]]:[];
+  var W=spec.length&&rnd("spec")<.8?spec[Math.floor(rnd("wx")*spec.length)]:tags[Math.floor(rnd("wx")*tags.length)],w1=W&&pick("wx_"+W,NV_WX[W].map(nvOne),-1,0),w2=W&&pick("wxE_"+W+(win?"W":"L"),[].concat(NV_WXEND[W][win?0:1]).map(nvOne),-1,0);
   if(mood&&rnd("mt")<.45)ti=pick("mt_"+mood,MOOD_TITLE[mood].map(nvOne),-1,0)||ti;
-  return {mood:mood,path:lead1,wx1:w1?w1.t:[],wx2:w2,rnd:rnd,old:old,used:used,pr:pr,open:op?op.t:[],ch:ch,tail:tail,foe:fo?fo.t:[],fin:fin.t,title:ti?ti.t[0].replace(/\{snack\}/g,pr.snack):""};
+  return {line:line,mood:mood,path:lead1,wx1:w1?w1.t:[],wx2:w2?w2.t:[],map:mp?mp.t:[],crew:cw?cw.t[0]:NV_CREW[0],say:say,bye:bye?bye.t[0]:"明天見。",rnd:rnd,old:old,used:used,pr:pr,open:op?op.t:[],ch:ch,tail:tail,foe:fo?fo.t:[],fin:fin.t,title:ti?ti.t[0].replace(/\{snack\}/g,pr.snack):""};
 }
 /* ================= 當地天氣 =================
    第一次按「打卡上班」時抓一次：瀏覽器定位 → Open-Meteo（免金鑰，非商業用途免費，需標示來源）。
@@ -4172,11 +4201,11 @@ var NV_WXEND={
  wind:["風從背後推了一把，像是也在催大家快點回家。","一陣大風吹過，把還沒簽的公文全部吹走了。沒有人去追。"]};
 (function(){
   function a(arc,beat,wx,h,t){NV_ARC[arc].b[beat].push({wx:wx,h:h,t:t});}
-  a("signal",0,"rain storm","共用一把傘",["外面下著雨。資訊大學長走進來的時候，右邊的肩膀全濕了，左邊的肩膀是乾的。","營養師跟在他後面，身上一滴水也沒有。","diet:他自己傘拿不好。","it:對，是我傘拿不好。"]);
+  a("signal",0,"rain storm","共用一把傘",["外面下著雨。資訊大學長走進來的時候，左邊的肩膀全濕了，右邊的肩膀是乾的。","走在他右邊的營養師，身上一滴水也沒有。","diet:他自己傘拿不好。","it:對，是我傘拿不好。"]);
   a("signal",0,"clear","很適合出去走走",["今天天氣很好。營養師從門口回來，說很適合出去走走。","diet:不是說要跟你去喔。","it:我知道。","diet:……你怎麼都不多問一句？"]);
-  a("signal",1,"hot","買一送一",["外面 {t} 度，資訊大學長走路去買了一杯半糖去冰。","diet:這麼熱還出去，你是笨蛋嗎？","it:買一送一，剛好順便。","那家店今天沒有買一送一。她罵完，把桌上的小風扇轉向他那一邊。"]);
+  a("signal",1,"hot","買一送一",["外面 {t} 度，資訊大學長走路去買了一杯珍奶，還特地交代不要冰的。","diet:這麼熱還出去，你是笨蛋嗎？","it:買一送一，剛好順便。","那家店今天沒有買一送一。她罵完，把桌上的小風扇轉向他那一邊。"]);
   a("signal",1,"cold","多煮的",["今天只有 {t} 度。營養師端了一碗薑湯進機房，說是多煮的。","it:學姐，全院好像只煮了這一碗。","diet:所以才說是多的啊。","他想了一下這個邏輯，決定不要除錯。"]);
-  a("signal",2,"storm","打雷的時候",["一聲雷打下來，營養師抓住了離她最近的東西。那個東西，是資訊大學長的袖子。","diet:我是怕你嚇到。","it:有，我嚇到了。","雷聲早就停了，袖子過了很久才被放開。"]);
+  a("signal",2,"storm","打雷的時候",["一聲雷打下來，營養師抓住了離她最近的東西。那個東西，是資訊大學長右邊的袖子。","diet:我是怕你嚇到。","it:有，我嚇到了。","雷聲早就停了，袖子過了很久才被放開。"]);
   a("signal",3,"cold","火鍋天",["氣溫 {t} 度。營養師看著手機上的數字，眼睛亮了起來。","diet:這是火鍋天。","it:報告學姐，已經訂好了。","diet:……我又沒說要跟你去。","it:訂兩位，也可以改成一位。","diet:不准改。"]);
   a("signal",3,"rain storm wind","只有一把傘",["快下班了，外面的雨還沒有停。資訊大學長的背包裡明明有兩把傘，他只拿出一把。","diet:另一把呢？","it:壞了。","營養師看了一眼背包裡露出來的傘柄，沒有拆穿他。","diet:……那就擠一下吧，笨蛋。"]);
   a("bed",1,"rain storm","小心地滑",["雨水被帶進走道，地板滑得能照出人影。推床滑了出去，骨科醫師伸手，一把擋住。","rock:地滑，慢一點。","purple:有慢啊。它自己想滑到你這裡。"]);
@@ -4223,7 +4252,7 @@ var MOOD_TITLE={close:["適合靠近的氣溫","往中間擠一點"],edgy:["冷�
 
 Object.assign(NV_WX,{
  snow:["外面竟然下雪了，{t} 度。全院衝到門口拍照，拍完才想起來，自己是在上班。"],
- muggy:["外面 {t} 度，體感又再熱了好幾度。空氣像一條沒擰乾的毛巾，正披在每個人的肩膀上。","悶熱，{t} 度。明明沒有下雨，大家的制服卻全濕了，看起來像剛被急救過。"],
+ muggy:["外面 {t} 度，體感又再熱了好幾度。空氣像一條沒擰乾的毛巾，正披在每個人的肩膀上。","悶熱，{t} 度。明明沒有下雨，大家的制服卻全濕了，看起來像剛從洗衣機裡拿出來。"],
  wetcold:["外面又濕又冷，{t} 度。溫度計說不算太低，每個人的膝蓋都說溫度計在說謊。","濕冷，{t} 度。外套不會乾，襪子不會乾，待辦事項也做不完。"],
  chill:["寒流來了，只剩 {t} 度。全院都穿得像要去爬山，結果只是從走道這一頭走到那一頭。","今天 {t} 度。新聞提醒大家注意保暖，院方也提醒大家：暖氣用電，請節約。"],
  plum:["梅雨季，{t} 度，雨下到沒有人記得上一次看見太陽是什麼時候。公布欄的角落，好像長出了什麼東西。"],
@@ -4333,6 +4362,387 @@ function moodTick(dt){
   e("tea","close",["天氣冷，綠茶說人家手冰冰，把手伸進主管的口袋。","拿出來的時候，手上多了一張已經簽好的假單。"],0);
   e("branch","wild",["風把分院的招牌吹走了，飛過三條街，落在一塊空地上。","大老闆看著手機裡的照片，非常感動：「這是天意。」"]);
 })();
+/* ================= 故事擴充包 =================
+   novel.js 是骨架，這裡只放內容：六條新支線、舊支線的新橋段、盤整期路線、值班碎片與各種開場收尾。
+   寫法同 novel.js，為了好讀改成一段一個字串，用「|」分行。依據世界觀文件，【待定】的設定不寫。
+   保潔阿姨與肝膽科女醫師在塔防只是故事配角，沒有上場，所以她們的話用「」寫在旁白裡。 */
+function nvAdd(arc,beat,h,t,o){var x=Object.assign({t:t.split("|")},o||{});if(h)x.h=h;(typeof beat==="number"?NV_ARC[arc].b[beat]:NV_ARC[arc][beat]).push(x);}
+function nvArc(k,m,t,h){NV_ARC[k]={m:m,t:t.split("|"),h:h.split("|"),b:[[],[],[],[]],win:[],lose:[]};}
+
+/* ---------- 新支線一：護理師的第一間房子 ---------- */
+nvArc("home",["blue"],"三十年|備用的那一把|口袋裡的三支筆","每月十號|門把與磁磚|兩把鑰匙|回家的路");
+nvAdd("home",0,"","護理師的手機每個月十號會響一次。不是宅配，也不是誰找她，是銀行。|blue:我的房子餓了。|她說完就把袖子捲起來，便當只吃了一半，先去接下一位。");
+nvAdd("home",0,"三十年的理由","有人問護理師，怎麼從來不遲到。|blue:我有三十年的理由。|問的人以為是信仰。旁邊的人用兩隻手比了一個屋頂。");
+nvAdd("home",0,"這裡是客廳","護理師買下了人生第一間房子。她把照片拿給大家看，裡面什麼家具都沒有。|blue:這裡是客廳，這裡是陽台，這裡是……我還沒想到。|大家看得比自己的薪水單還認真。");
+nvAdd("home",0,"三支筆","護理師的口袋裡有三支筆，沒有一支是自己的。|blue:借的。|筆上分別印著：骨科、資訊室，和一間她沒有去過的旅行社。");
+nvAdd("home",1,"","護理師現在算什麼都用同一套單位。一杯手搖飲是一塊磁磚，一次宅配是一扇紗窗。|有人問她，那這一班呢？|blue:一個門把。今天努力一點的話，有兩個。");
+nvAdd("home",1,"幫忙試一口","護理師說這個月要省錢，午餐只帶了一顆茶葉蛋。|半小時後，她的桌上有滷味、蔥油餅，還有半盒壽司。|blue:我只是每個人都幫忙試一口。|大家都知道，那些「一口」，本來就是買兩份的。");
+nvAdd("home",1,"第二杯茶","有人說這張請款單要挑院長心情好的時候送。護理師頭也沒抬。|blue:他喝完第二杯茶最好講話，下午三點。|全場安靜，這才想起來，她以前跟過院長的診。|blue:不要問，我什麼都不記得。");
+nvAdd("home",1,"腳自己會動","護理師剛坐下來要喝水，遠遠的叫人鈴響了一聲。|blue:不是我這一區的。|話是這樣說，她的腳已經站起來走了三步。水還在桌上，連蓋子都沒打開。");
+nvAdd("home",2,"","護理師打了兩把鑰匙。一把掛在識別證上，一把收在抽屜裡，貼著「備用」。|有人問備用是什麼意思。|blue:備用就是備用。|她答得太快了，大家決定不要再問。");
+nvAdd("home",2,"哪一種白","護理師拿著三張色卡，問大家哪一種白比較好看。|走道上的人圍過來看了五分鐘，沒有人看得出差別。|blue:這張比較像家。|大家再看一次，忽然都覺得看得出來了。");
+nvAdd("home",2,"沒有人敲門","護理師忙到一半，忽然停下來。|blue:我家有洗手間。|「每個人家都有。」|blue:不是，我是說，我家的洗手間，不會有人在外面敲門。|走道上好幾個人，露出了羨慕的表情。");
+nvAdd("home",3,"四個插座","電擊技術員去護理師的新家檢查線路。總共四個插座，他檢查了兩個小時。|blue:有問題嗎？|yellow:沒有。……我再看一次。",{q:["yellow"]});
+nvAdd("home",3,"會說辛苦了的燈","護理師在新家的玄關裝了一盞感應小夜燈，人一到就會亮。|blue:這樣大夜回家，就有人跟我說辛苦了。|隔天，護理站門口也多了一盞一樣的。沒有人承認是誰裝的。");
+nvAdd("home",3,"最後一期","護理師翻到行事曆的最後面，寫下：三十年後，十號，最後一期。|blue:到時候請大家吃飯。|每個人都認真地把這件事記了下來，還設了提醒。");
+nvAdd("home","win","","離家還有半小時，護理師就先把鑰匙拿在手上了。|blue:我要回家了。|這句話她以前也常說，今天聽起來不太一樣。");
+nvAdd("home","win","","有人問護理師要不要一起去吃宵夜。她算了算，今天剛好賺到一個門把。|blue:走吧，門把明天再裝。");
+nvAdd("home","win","","路過一間房屋仲介，護理師停下來看了很久，滿意地點點頭。|blue:還是我家比較好。");
+nvAdd("home","lose","","灰塵還在飄，護理師先摸了摸口袋。鑰匙還在。|blue:這裡垮了沒關係，我家還在。今天都來我家。|她家只有一張椅子，那天晚上大家輪流坐。");
+nvAdd("home","lose","","護理師走到還站著的那面牆前面，很認真地敲了敲。|blue:這個隔間不行，我家的比較厚。|大家都笑了出來。她現在看什麼，都像在看房子。");
+nvAdd("home","lose","","瓦礫堆裡有手機在響，是護理師的，銀行打來的。|blue:有，有，會準時扣。|她掛掉電話，拍拍身上的灰，問大家明天幾點上班。");
+
+/* ---------- 新支線二：急診醫師的字 ---------- */
+nvArc("ink",["red"],"沒有人看得懂的字|喝完，我在這裡看|今日肝火：中","看不懂的字|嘴很兇的人|有人看懂了|簽名的地方");
+nvAdd("ink",0,"","急診醫師開了一張單子。藥局看不懂，檢驗科看不懂，拿回來問他，他自己也看了很久。|red:……反正就是那個意思。|大家照「那個意思」辦了，結果全部正確。");
+nvAdd("ink",0,"這是一座山","有人把急診醫師的字拿去做文字辨識。系統想了三分鐘，回覆：這是一座山。|red:那是我的名字。");
+nvAdd("ink",0,"我現在很溫柔","急診醫師說他沒有在兇，他天生聲音比較大。|red:我現在很溫柔！|候診區的盆栽抖了一下。");
+nvAdd("ink",1,"我在這裡看妳喝","肝膽科的女醫師路過，聲音小小的，說她只是有點累。急診醫師倒了一杯水，放在她面前。|red:喝完，我在這裡看妳喝。|她喝完了。他把空杯收走，臉色看起來比誰都兇。");
+nvAdd("ink",1,"餓著聽不進去","急診醫師唸了新人五分鐘，從手套唸到鞋帶。唸完，丟過去一個飯糰。|red:吃完再來，餓著聽不進去。|新人咬了一口，還是熱的。");
+nvAdd("ink",1,"今日肝火","護理站的小白板寫著「今日肝火：中」。急診醫師看了一眼，拿起筆，改成「小」。|十分鐘後，有人來問抽血可不可以不要用針。|急診醫師走回來，自己把字改成了「大」。");
+nvAdd("ink",1,"降火茶","急診醫師的桌上多了一盒降火茶，沒有署名。|red:誰說我有火！|茶包在他手上慢慢變溫了。他看了看，決定趁熱喝。");
+nvAdd("ink",2,"","有位阿嬤拿著急診醫師寫的單子，看了兩秒，點點頭就去辦了。|大家追過去，問她怎麼看得懂。|「我孫子的字也長這樣啊，」她說，「他幼稚園。」");
+nvAdd("ink",2,"寫得最清楚的一張","大家發現，急診醫師只有一種字寫得很清楚。|冰箱上的便條，一筆一畫寫著：裡面有粥，誰沒吃飯誰拿去。|red:看什麼？那是印的。");
+nvAdd("ink",2,"第幾杯","販賣機前，兩隻手同時按了黑咖啡。一隻是急診醫師的，一隻是肝膽科女醫師的。|red:妳今天第幾杯了？|她想了想，改按了一瓶水。他把瓶蓋轉鬆，才遞回去。");
+nvAdd("ink",3,"","急診醫師在交班本上寫了滿滿一頁。接班的人研究了半小時，翻譯出第一句：大家都很努力。|後面還有十八句，沒有人敢去跟他確認。|red:寫了什麼，你們自己看不懂嗎！");
+nvAdd("ink",3,"椅子太硬","大夜三點，急診醫師忽然不生氣了。所有人都很緊張。|red:……沒事，我只是沒力氣了。|有人推來椅子，有人遞來毯子。三分鐘後，他罵了一句椅子太硬，大家才放下心來。",{time:"大夜"});
+nvAdd("ink",3,"誰來罵你們","有人問急診醫師，每天這麼生氣，怎麼還不走。|red:走了誰來罵你們？|他轉過身，耳朵有一點紅。那不是肝火。");
+nvAdd("ink","win","","急診醫師在簽到簿上簽了名。這次寫得特別慢，每個人都看懂了，還有人拍照留念。|red:拍什麼拍，回家！");
+nvAdd("ink","win","","走出大門，急診醫師深深吸了一口氣，準備罵人。|他想了半天，發現沒有東西可以罵。|red:……今天風不錯。");
+nvAdd("ink","win","","急診醫師寫了一張紙條貼在休診的門上。路過的人看了，有人說是「明天見」，有人說是「不要吵」。|red:兩個都是。");
+nvAdd("ink","lose","","灰塵落下來，急診醫師第一個站起來，一個一個檢查過去，一邊檢查一邊罵。|red:手給我看！頭轉過來！誰叫你擋在前面的！|罵到最後一個，他的聲音啞了。大家都沒事。");
+nvAdd("ink","lose","","急診醫師在剩下的半面牆上寫了一行字。有人說是「重新開始」，有人說是「還我加班費」。|red:都對。");
+nvAdd("ink","lose","","急診醫師看著一地瓦礫，張開嘴，又閉上。|red:……有人餓了嗎？|他從白袍口袋裡掏出五個飯糰。沒有人知道那個口袋是怎麼裝得下的。");
+
+/* ---------- 新支線三：感控的手 ---------- */
+nvArc("wash",["white"],"第五十八次洗手|手擦一擦再吃|看不見的同事","先洗手|看不見的東西|裂開的手|乾淨的手");
+nvAdd("wash",0,"","感控一天要洗手五十七次。有人問，這樣不會累嗎？|white:不會累，會乾。|說完，又去洗了第五十八次。");
+nvAdd("wash",0,"請先搓二十秒","新來的同事伸出手，想跟感控握個手。感控看了看，遞過去一瓶酒精。|white:你好，請先搓二十秒。|那二十秒很長，長到兩個人連星座都聊完了。");
+nvAdd("wash",0,"門把的心聲","感控在每個門把上貼了一張小紙條：「它今天被摸過四百次。」|那天，全院的人都學會了用手肘開門。");
+nvAdd("wash",1,"","有隻鳥事衝進走道，被感控一把攔下來。|white:口罩，洗手，量體溫。|牠乖乖照做。全部做完之後，忘了自己是來幹嘛的。");
+nvAdd("wash",1,"抹布的真面目","感控把茶水間的抹布拿去培養，結果做成彩色海報，貼在冰箱上。|那一週，沒有人敢擦桌子。再下一週，每個人都自己帶了抹布。");
+nvAdd("wash",1,"不是我的手肘","有人打了一個噴嚏。感控從走道另一頭出現，前後不到三秒。|white:用手肘。下次對著手肘。|「好的。」|white:不是我的手肘。");
+nvAdd("wash",2,"","感控的手裂了好幾道，是洗出來的。有人悄悄在洗手台旁放了一條護手霜。|white:誰的？有沒有寫開封日期？|沒有人承認。感控唸完，還是擦了，擦得很仔細。");
+nvAdd("wash",2,"很熱鬧","有人問感控，整天想著細菌，不會害怕嗎？|white:不會，牠們比人好相處。|感控看著空無一人的走道，輕輕點了點頭，像在打招呼。");
+nvAdd("wash",2,"內外夾弓大立腕","感控把洗手七字訣寫成書法，貼在牆上：「內外夾弓大立腕」。|隔天，有人在下面接了一句：「急件公文加班完」。|white:押韻是押韻，手洗了沒？");
+nvAdd("wash",3,"","忙到最後，每個人手上什麼都有：油墨、石膏、咖啡。感控拿著酒精，一個一個噴過去。|white:手伸出來。|噴到最後一個，剛好用完。感控自己的手，是大家分著幫忙擦的。");
+nvAdd("wash",3,"第四遍","大夜的洗手台前，感控教新人洗手，洗了三遍。|white:洗手不是怕髒，是等一下你要扶的那個人會安心。|新人沒有說話，自己又洗了第四遍。",{time:"大夜"});
+nvAdd("wash",3,"可以抱怨一分鐘","感控在{spot}貼了一塊牌子：此處已消毒，可以安心抱怨。|一整班下來，那個角落沒有空過。|white:每人限一分鐘，講完記得洗手。");
+nvAdd("wash","win","","下班後，感控走到路邊攤坐下，拿起筷子看了看，直接開始吃。大家都停了下來。|white:看什麼？下班了。……好啦，我擦過了。");
+nvAdd("wash","win","","走出大門，有人提議一起擊掌。大家慢慢轉頭，看向感控。|white:……來吧。|啪的一聲，很響。感控等大家都走遠了，才拿出酒精。");
+nvAdd("wash","lose","","灰塵落了一地。感控看著這一切，沉默了很久。|white:這個，要擦三天。|大家捲起袖子。沒有人問，為什麼要擦一座已經倒掉的護理站。");
+nvAdd("wash","lose","","瓦礫堆裡，唯一完好的是一瓶酒精。感控給每個人的手都噴了一下。|white:好了，可以抱了。|大家就抱在一起了。");
+
+/* ---------- 新支線四：醫檢師的參考值 ---------- */
+nvArc("data",["ice"],"參考值以外|報告還沒出來|零下一百九十六度","參考值|冷靜的人|數字不會說謊|異常");
+nvAdd("data",0,"","醫檢師說話只說數字。有人問今天忙不忙。|ice:比昨天多百分之三十七。|「那就是很忙。」|ice:那是你的解讀。");
+nvAdd("data",0,"已經不是汽水了","有人在醫檢師的液氮桶裡放了一罐汽水，想讓它快點變冰。|ice:裡面是零下一百九十六度。|大家看著那罐汽水。它已經不是汽水了，是擺飾。");
+nvAdd("data",0,"等報告的地方","走道吵成一團，只有醫檢師的座位旁邊特別安靜，連鳥事經過都會放輕腳步。|ice:這裡在等報告。|其實那份報告，早就出來了。");
+nvAdd("data",1,"","醫檢師做了一張圖表：全院嘆氣次數，依時段統計。|早上最高，傍晚最低，下午兩點有一個不明的高峰。|ice:那是主管會議。");
+nvAdd("data",1,"有條碼","有人問，檢體會不會弄錯。|ice:不會。|「萬一呢？」|ice:沒有萬一，有條碼。|醫檢師說完，在自己的便當上也貼了一張。");
+nvAdd("data",1,"咖啡的檢驗報告","醫檢師把一份報告放在肝膽科女醫師的桌上，上面用筆圈了一行：該休息了。|她看了很久，問這是誰的檢體。|ice:妳的咖啡。我驗過了，濃度超出參考值。");
+nvAdd("data",2,"","大家私下打賭，看誰能讓醫檢師笑。講笑話的、扮鬼臉的，全部失敗。|最後有人把試管蓋的顏色排錯了一格，醫檢師的嘴角動了一下。|ice:那不是笑，那是難過。");
+nvAdd("data",2,"報告上沒有寫","醫檢師看著一張完全正常的報告，忽然說了一句不像數據的話。|ice:這個人今天心情不好。|「報告上寫的？」|ice:沒有寫。他來的時候，沒有問會不會痛。");
+nvAdd("data",2,"布丁的指紋","冰箱裡的布丁寫了名字，還是不見了。醫檢師戴上手套，採了指紋。|ice:結果三天後出來。|還不到一個小時，冰箱裡就多了六個布丁。");
+nvAdd("data",3,"","醫檢師交出一份報告，標題是「本班」。疲勞偏高，睡眠偏低，主要熱量來源為餅乾。|最下面還有一項，是手寫的。|ice:默契，超過可測範圍。");
+nvAdd("data",3,"恆溫需要","大夜很冷。醫檢師把液氮桶的蓋子關緊，又拿出一條毯子，放在離走道最近的椅子上。|ice:實驗室恆溫需要。|那條毯子，從來沒有進過實驗室。",{time:"大夜"});
+nvAdd("data",3,"樣本數不足","有人問醫檢師，這樣撐下去，會不會有好結果。|ice:樣本數不足，無法判斷。|過了一會兒，又補了一句。|ice:所以要繼續收集。明天見。");
+nvAdd("data","win","","下班前，醫檢師替自己量了心跳，記了一筆：每分鐘九十八下。|ice:偏快。|「是累嗎？」|ice:不是。是門開了。");
+nvAdd("data","win","","有人問醫檢師，今天算不算順利。|ice:在參考值之內。|大家一陣歡呼。這是醫檢師說過最熱情的一句話。");
+nvAdd("data","lose","","灰塵裡，醫檢師拿著一支試管站著，裡面裝了一點灰。|ice:檢驗結果：百分之四十是牆，百分之六十是表單。|大家都覺得很準。");
+nvAdd("data","lose","","儀器都停了，沒有數字可以看。醫檢師伸出手，一個一個摸了大家的額頭。|ice:……都正常。|這是第一次，沒有附上參考值。");
+
+/* ---------- 新支線五：護理長 ---------- */
+nvArc("chief",["oatchi"],"坐著，九床我去|護理長的抽屜|她說了算","巡房的腳步聲|關起來的那扇門|抽屜裡的東西|她去");
+nvAdd("chief",0,"","護理長的腳步聲有一種特別的節奏。聽見的人會自動收好桌面、藏好零食、調好表情。|oatchi:不用收，我五分鐘前就看過了。");
+nvAdd("chief",0,"三分鐘規則","護理長開會只有一條規則：講超過三分鐘的人，負責做。|那天的會議，兩分鐘就結束了。");
+nvAdd("chief",0,"那您來上我的班","主管說，這個月還可以再精簡一個人。護理長翻了翻班表，把筆遞過去。|oatchi:好，從我開始。您來上我的班。|主管說，這件事可以再討論。");
+nvAdd("chief",1,"","護理長罵人的時候，門是開著的。別人來罵她的人，她會先把門關上。|門縫裡傳出一句很輕的話。|oatchi:我的人，我自己會罵。");
+nvAdd("chief",1,"最難上的三格","排班表一貼出來，每個人都在抱怨。護理長說可以，請寫成書面，一式三份。|沒有人寫。後來大家才發現，最難上的那三格，寫的全是她自己。");
+nvAdd("chief",1,"坐著","叫人鈴響了。剛坐下的人正要起身，肩膀被輕輕按住。|oatchi:坐著，九床我去。|她的腳步比誰都快。九床後來說，他只是想問現在幾點。");
+nvAdd("chief",2,"","護理長的抽屜裡有一本小冊子，記著誰怕黑、誰不吃牛、誰家的小孩禮拜三比較早放學。|新人不小心看到，問這是什麼。|oatchi:排班用的。不要告訴別人我有在看。");
+nvAdd("chief",2,"沙發的血壓","新人第一次出錯，一個人躲在樓梯間。護理長走過來坐下，遞了一顆糖。|oatchi:我第一年，把血壓計綁在沙發扶手上，還量得到數字。|新人笑了出來。她說，笑完就回去。");
+nvAdd("chief",2,"嚴禁過勞","護理長貼了一張公告：即日起，嚴禁過勞。下面留了一欄給大家簽名。|第一個簽的是她自己，時間寫著凌晨四點。");
+nvAdd("chief",3,"三分鐘","大夜快交班的時候，護理長說她只閉眼三分鐘。大家把電話轉成震動，連鳥事都被請到隔壁處理。|她睡了二十分鐘。醒來看看錶，又看看大家。|oatchi:……下不為例。",{time:"大夜"});
+nvAdd("chief",3,"哭完還是要去","有人問護理長，年輕的時候也這麼兇嗎？|oatchi:沒有，以前我會哭。後來發現，哭完還是要去九床。|她把袖子捲起來，往九床走過去。");
+nvAdd("chief",3,"沒有寫名字的假","假單只剩一天的額度，三個人都說讓給別人。護理長把單子收走，沒有說話。|下班前，三個人都收到了核准通知。她自己的那一欄，畫了一條橫線。");
+nvAdd("chief","win","","護理長最後一個走。她把燈一盞一盞關掉，只留下一盞。|oatchi:給下一班的。|走了幾步，又回頭把椅子靠好。");
+nvAdd("chief","win","","打卡鐘前面站了一排人，沒有人敢先打。護理長走過來，第一個打了卡。|oatchi:還站著幹嘛？這是命令，回家。");
+nvAdd("chief","lose","","護理長坐在瓦礫上，拿出點名簿，一個一個唸。每唸一個，就有人喊一聲「有」。|唸完，她闔上簿子，過了一會兒才開口。|oatchi:到齊。其他的，都可以重買。");
+nvAdd("chief","lose","","有人低著頭說，是他沒有守好。護理長看了他一眼。|oatchi:報告我來寫，你去把臉洗一洗。|那份報告，後來只有一句話：責任在我。");
+
+/* ---------- 新支線六：保潔阿姨（不需要任何人在場，人少的時候也寫得出來；不提她的名字） ---------- */
+nvArc("aunt",[],"剛拖好的地板|反著戴的名牌|老娘不幹了","剛拖好的地板|阿姨看得最清楚|蓋子上的膠帶|明天還是會來");
+nvAdd("aunt",0,"","「我剛拖好！腳抬起來！」保潔阿姨一聲令下，整條走道的人同時抬起了腳。|有隻鳥事沒有聽見，踩了上去。後來再也沒有人看過牠。");
+nvAdd("aunt",0,"十二層樓","保潔阿姨在這裡十一年了，每天要拖十二層樓。|有人問她怎麼記得哪一層拖過。「不用記，」她說，「最快又髒掉的那一層，就是剛拖好的。」");
+nvAdd("aunt",0,"地板不認識你","有位長官帶著貴賓走過來。保潔阿姨把拖把一橫：「地板沒乾。」|「我是院長室的。」|「地板不認識你。」|貴賓們排成一排，貼著牆壁走了過去。");
+nvAdd("aunt",0,"會反光","保潔阿姨的名牌永遠反著戴，沒有人看過正面。|「會反光，刺眼。」她說。|那塊名牌是霧面的。大家點點頭，都說對，很刺眼。");
+nvAdd("aunt",1,"你們又在開會喔","會議室的燈又亮著。保潔阿姨推著水桶經過，探頭進去：「你們又在開會喔？」|「在討論怎麼提高效率。」|她沒有說話，只是把同一塊地拖了三遍，拖到他們散會為止。");
+nvAdd("aunt",1,"三樓那個","保潔阿姨看著資訊大學長，很誠懇地說：「三樓那個比你帥。」|資訊大學長愣了一下，營養師頭也沒抬。|diet:那他會講笑話嗎？|「不會，悶得很。」|diet:那就沒什麼好比的。|資訊大學長一整天走路都在飄。阿姨說，地板剛拖好，麻煩飄高一點。",{q:["it","diet"]});
+nvAdd("aunt",1,"垃圾自己會走路","有件鳥事躲進了清潔推車，以為沒有人發現。|保潔阿姨推著車走了三層樓，打開子母車，一口氣倒了進去。「現在的垃圾，還會自己走路。」");
+nvAdd("aunt",1,"鞋底","保潔阿姨說她看人只看鞋底。走得急的磨前面，站得久的磨後面。|「你們的，」她看了一圈，「前面後面都磨平了。」|隔天，護理站的地上多了一塊軟墊，不知道是誰鋪的。");
+nvAdd("aunt",2,"","忙到下午三點，每個人都忘了吃飯。微波爐上擺著一排便當，蓋子的膠帶上寫的不是名字。|「愛生氣的」「講話很小聲的」「一直說順路的」。每個人都拿對了自己的那一個。");
+nvAdd("aunt",2,"手電筒","樓梯間的燈壞了很久，下樓的人都要摸著牆走。|從某一天開始，每層轉角的欄杆上都綁了一支小手電筒。打結的方式，和拖把上的繩子一模一樣。");
+nvAdd("aunt",2,"這一階最難拖","有位新人坐在樓梯間，眼睛紅紅的。保潔阿姨剛好拖到那裡，就停了下來。|「這一階最難拖，」她說，「我要拖很久。」|她拖了半個小時，一句話也沒有問。那一階，亮得可以照鏡子。");
+nvAdd("aunt",3,"","「老娘不幹了！」保潔阿姨把拖把往水桶裡一放，水花濺得很高。|沒有人攔她，因為大家都看過她的置物櫃，裡面放著明天要穿的鞋子。");
+nvAdd("aunt",3,"又要重拖了","鳥事堵得最兇的時候，一支拖把從旁邊橫掃過來，整排應聲倒下。|「沒有我你們怎麼辦喔！」保潔阿姨說完，低頭看了一眼，「啊，又要重拖了。」");
+nvAdd("aunt",3,"留一盞燈","走道的燈到了時間會自動關掉，只有{spot}那一盞還亮著。|「壞掉了，關不起來。」保潔阿姨說。|開關上面貼著一小塊膠帶，剛好把它卡在「開」的位置。");
+nvAdd("aunt","win","","大家走出大門，地板上留下一整排腳印。「才剛掃過，又髒了！」保潔阿姨在後面喊。|沒有人回頭，每個人都在笑。那排腳印，她留到隔天早上才拖。");
+nvAdd("aunt","win","","保潔阿姨提著包包站在門口，對大家揮手：「老娘明天不來了！」|「阿姨明天見！」所有人一起說。");
+nvAdd("aunt","lose","","護理站倒了。保潔阿姨拿著掃把看了一圈，嘆了很長的一口氣：「我剛拖好的。」|然後她開始掃。掃到一半，後面多了好幾支掃把。");
+nvAdd("aunt","lose","","灰塵很大，走道盡頭卻還留著一盞燈。|「都出來啦？」保潔阿姨站在燈下，手上提著一壺熱茶，「那就好。其他的，我明天再掃。」");
+
+/* ---------- 主線：營養師與資訊大學長的新橋段 ---------- */
+nvAdd("signal",0,"左邊","資訊大學長不管從哪個方向走過來，最後都會站在營養師的左邊。|diet:你就不能換一邊嗎？|it:左邊離心臟比較近。|她講不過他，順手打了一下。離她最近的，剛好是他的右臂。");
+nvAdd("signal",0,"付費解鎖","難得有三分鐘的空檔。|it:學姐假日都在做什麼？|diet:想知道？付費解鎖。|it:有沒有試用版？|diet:有，剛剛那句就是。");
+nvAdd("signal",0,"客戶回饋","資訊大學長的桌面上有一個資料夾，叫做「客戶回饋」，裡面有四百一十二筆。|實習生好奇點開，第一筆寫著「你很笨耶」，第二筆寫著「走太慢了啦」。|it:都是同一位客戶，非常忠實。");
+nvAdd("signal",0,"老虎的打招呼","資訊大學長的手機亮了一下，訊息只有四個字母：Roar。|他立刻坐直，回了一句：學姐早。|旁邊的人問，這是什麼通關密語。|it:打招呼啊。老虎都是這樣打招呼的。");
+nvAdd("signal",0,"會走路的椅子","營養師的椅子每天早上都會被調回她最習慣的高度。|diet:誰動過我的椅子？|it:可能是例行性校正。|全院只有那一張椅子，有例行性校正。");
+nvAdd("signal",1,"GG Pay","資訊大學長幫營養師跑腿買了午餐，把收據放在她桌上。|diet:用 GG Pay。|it:餘額還有多少？|diet:GG 了。|it:……交易成功。|那一筆，他記在自己的帳本裡，科目寫的是「投資」。");
+nvAdd("signal",1,"兩百八十八萬","營養師對著資訊大學長伸出手掌。|diet:兩百八十八萬，拿來。|it:學姐，可以分期嗎？|diet:幾期？|it:一天還一杯珍珠奶茶的話，大概要一百年。|她算了一下，說那利息先欠著。");
+nvAdd("signal",1,"我只是看它","營養師養了一排多肉，說這種植物最好，不用管它。她每天管它六次。|it:學姐，標籤寫兩週澆一次水。|diet:我沒有澆，我只是看它。|過了幾天，資訊大學長的主機旁邊也多了一盆。");
+nvAdd("signal",1,"第二盒","營養師帶了自己做的菜，說是做太多。她對自己的手藝，一向很有自信。|diet:說實話，好不好吃？|it:學姐，有沒有第二盒？|diet:我問你好不好吃。|it:所以我才問有沒有第二盒。");
+nvAdd("signal",1,"能動就不要改","營養師說菜單系統的按鈕太醜，叫資訊大學長改。|it:學姐，程式能動就不要改。|diet:喔，那算了。|她才走了兩步，按鈕已經變成了圓角，旁邊還多了一片小葉子。");
+nvAdd("signal",1,"自在一點","午餐輪到資訊大學長決定。他想了很久，點的全是營養師愛吃的。|diet:你自己呢？自在一點，做你自己。|it:我現在就很自在啊。|diet:……那你把青椒夾過來，今天放過你。");
+nvAdd("signal",1,"只剩兩張票","員工電影票只剩兩張，資訊大學長說他剛好有事，叫營養師找朋友去。|diet:你有什麼事？|it:……要修印表機。|diet:印表機我修好了。|那台印表機，被她拔掉插頭放在桌子底下。");
+nvAdd("signal",2,"腳麻了","營養師講到一半，歪著頭笑了。資訊大學長本來要走，忽然停在原地。|diet:你不是要去機房？|it:腳麻了，走不掉。|旁邊的人看了看他的腳。他站得很直，一點也不像麻掉的樣子。");
+nvAdd("signal",2,"妳按這裡","營養師試了三次，那台機器還是不理她。|diet:算了，不弄了。|她說放棄的時候，一向很乾脆。資訊大學長沒有說話，蹲下來陪她看第四次。|it:妳按這裡。|機器亮了。其實他五分鐘前就修好了，在等她自己按。");
+nvAdd("signal",2,"坦率的人","茶水間聊到欣賞什麼樣的人。|diet:坦率的人。|全場安靜了一下，大家慢慢轉頭看她。|diet:看什麼？我很坦率啊。|it:學姐說得對。|那天，她說了六次「多的，本來要丟掉」。");
+nvAdd("signal",2,"報修請填單","候診區有三位小姐在排隊，等著問資訊大學長有沒有女朋友。|it:報修請填單。|「我們不是要報修。」|it:那這邊沒有可以處理的單子。|營養師在旁邊低頭切菜，那天的紅蘿蔔，每一塊都切得一樣大。");
+nvAdd("signal",2,"最會找人","失物招領處請資訊大學長幫忙找失主。|diet:找他？他最會找人了，每次都找錯。|it:學姐，那件事不是結案了嗎？|diet:沒有，還在上訴。|沒有人知道是哪一件事，只看見資訊大學長的耳朵紅了。");
+nvAdd("signal",3,"後來就還好","有人問資訊大學長，這份工作又累又不討好，怎麼做得下去？|it:以前也做不下去啊。|他看了一眼{spot}。營養師正站在那裡，罵一台體重計。|it:後來就還好。");
+nvAdd("signal",3,"海苔多的那一邊","便利商店的架上只剩一個飯糰。營養師說她不餓，資訊大學長也說他不餓。|兩個人的肚子同時叫了一聲。|diet:……一人一半。你吃海苔多的那一邊。|it:學姐不是最愛海苔？|diet:你今天很吵。",{time:"夜"});
+nvAdd("signal",3,"六十分","資訊大學長拿著一張滿意度調查表走過來。|it:學姐，請替今天的服務打分數。|diet:六十。|it:滿分多少？|diet:六十。……不要笑啦，笨蛋。");
+nvAdd("signal",3,"沒見過面的網友","資訊大學長在整理舊的通話紀錄。最早的一筆，是營養師打來罵系統很慢。|it:那時候我們還沒見過面，只聽過聲音。|diet:我那時候就覺得這個人很吵。|it:我那天明明只說了「您好」。|diet:對，很吵。|那一筆紀錄，他一直沒有清掉。");
+nvAdd("signal","win","","走出大門，營養師忽然停下來，看著馬路對面的火鍋店。|diet:我今天不想吃火鍋。|it:好，那吃什麼？|diet:火鍋。|資訊大學長早就把號碼牌抽好了。");
+nvAdd("signal","win","","打完卡，營養師往右走，資訊大學長也往右走。|diet:你家不是在左邊？|it:對啊，所以我走妳左邊。|她想了三秒，決定不要跟他計較方向。");
+nvAdd("signal","win","","下班後的鹹酥雞攤前面，營養師點了九樣。|diet:分量剛好，一個人吃。|老闆很自然地放了兩支竹籤。");
+nvAdd("signal","lose","","灰塵散開，資訊大學長站在營養師的左邊，跟平常一樣。|diet:都倒成這樣了，你還挑位置？|it:習慣了。|她往他的右臂打了一下，打完就沒有把手收回來。");
+nvAdd("signal","lose","","瓦礫堆裡，營養師的多肉還活著，只是盆子裂了。|diet:算了，不養了。|資訊大學長把它種進自己的馬克杯，放回她手上。|it:學姐，它說它還想養妳。");
+/* 盤整期路線：學姐忽然安靜下來，學長不追問，把事情默默做好。第三、四幕成對，不在故事裡解釋原因 */
+nvAdd("signal",2,"今天沒有人罵他","營養師今天走路都繞遠路。她看見資訊大學長在{spot}，轉身走了另一邊。|他傳了三則訊息，收到一個「嗯」。|有人問他是不是惹學姐生氣了。|it:沒有，她只是需要安靜。|他把自己的椅子，搬遠了一點點。",{p:"calm1"});
+nvAdd("signal",3,"餅乾算什麼午餐","體重計修好了，印表機的紙加滿了，冰箱裡多了一包豆皮。沒有人說是誰弄的。|營養師在機房門口站了很久。|diet:……你是不是又沒吃午餐？|it:有，吃了餅乾。|diet:餅乾算什麼午餐，笨蛋！|整條走道的人，都鬆了一口氣。",{p:"calm1"});
+nvAdd("signal",2,"一樣多的青椒","全院都發現了：今天資訊大學長的便當，青椒跟別人一樣多。這比多一倍還嚴重。|大家說話的聲音都小了。他照常換線、修電腦，把單子一張一張做完，只是每隔十分鐘，會看一眼手機。",{p:"calm2"});
+nvAdd("signal",3,"四個字母","快交班的時候，資訊大學長的手機亮了一下，只有四個字母：Roar。|他看了很久，才開口。|it:學姐，歡迎回來。|diet:我又沒有去哪裡。|她說完，往他的右臂打了一下，不輕不重，跟以前一樣。",{p:"calm2"});
+["calm1","calm2"].forEach(function(p){
+  nvAdd("signal","win","","營養師走在前面，走得不快。資訊大學長隔了兩步，沒有跟太近。|diet:你走那麼遠幹嘛？|it:怕學姐想靜一靜。|diet:靜完了啦。|兩步變成一步，再變成並肩。他站在左邊。",{p:p});
+  nvAdd("signal","lose","","灰塵裡，營養師喊的第一個名字，是資訊大學長的。喊完，她自己愣了一下。|it:學姐，我在這裡。|diet:……我只是在點名。|她點名，只點了一個。",{p:p});});
+
+/* ---------- 其他舊支線的新橋段 ---------- */
+nvAdd("son",0,"父子裝","新來的志工看見兩件一樣的連帽外套，就在表格上寫了「父子裝」。|cup:這是團購的。|it:團購的父子裝。");
+nvAdd("son",0,"保養得宜","有位阿嬤拉著資訊大學長的手，說他看起來好年輕，兒子都當藥師了。|it:有在保養。|cup:他沒有生過。|「哎呀，」阿嬤拍拍藥師，「不要這樣講，你爸會難過。」");
+nvAdd("son",1,"找我爸好了","藥局來了一位很難纏的客人，堅持要找主管。|cup:找我爸好了。|資訊大學長走過來，雙手抱胸，一句話也沒說。其實他只是在等電腦開機。|客人說沒事了。");
+nvAdd("son",1,"聯絡簿","藥局窗口多了一本聯絡簿，家長簽名那一欄，資訊大學長已經簽好了。|評語寫著：今天很棒，發泡錠丟得很準。|cup:……這個可以不要貼在公布欄嗎？");
+nvAdd("son",2,"他教過我什麼","有人問藥師，資訊大學長到底教過他什麼。|cup:程式能動就不要改，藥沒數清楚就不要給。|他說完才發現，自己好像真的有在聽。");
+nvAdd("son",2,"字越來越像","藥師在便條紙上練習簽名。旁邊的人說，他的字越來越像資訊大學長。|cup:哪裡像？|「都看不懂。」|資訊大學長把那張紙要走了，說要存檔。");
+nvAdd("son",3,"嗯？怎麼了？","限定快結束的時候，藥師忽然改了口。|cup:學長。|資訊大學長沒有聽見，還在看螢幕。|cup:……爸。|it:嗯？怎麼了？");
+nvAdd("son",3,"最大的那一顆","藥師整理抽屜，挑出一顆最大的發泡錠，放在資訊大學長的桌上。|it:這是什麼？|cup:多的。你不是都不喝水。|那顆發泡錠，他一直沒有捨得泡。");
+nvAdd("son","win","","下班的路上，有人在後面喊了一聲「爸爸」。資訊大學長和藥師同時回頭。|喊的是一個走丟的小朋友，找的不是他們。兩個人陪他等到爸爸來，才各自回家。");
+nvAdd("son","lose","","灰塵散開，資訊大學長和藥師從走道的兩頭跑過來。|it:有沒有受傷？|cup:沒有，爸你呢？|旁邊的人說，限定不是早就過了嗎。兩個人都假裝沒有聽見。");
+nvAdd("snack",0,"腹語術","櫃台小妹練出了一種本事：嘴巴完全不動，也能把{snack}吃完。|pink:請問有預約嗎？|這句話說得很清楚，只是有一點{snack}的味道。");
+nvAdd("snack",0,"麥克風沒有關","櫃台小妹趁著空檔咬了一口{snack}。喀嚓一聲，傳遍了整個候診區。|麥克風沒有關。|pink:……請二十三號，到，到二診。");
+nvAdd("snack",1,"迴紋針好不好","櫃台小妹把{snack}裝進空的釘書針盒子，誰也看不出來。|十分鐘後，有人來借釘書針。|pink:……用迴紋針好不好？");
+nvAdd("snack",2,"要補貨","櫃台小妹發現{snack}旁邊多了一張字條：「我只拿一片，抱歉，今天太累了。」|她想了想，在抽屜外面貼上兩個字：補貨。|隔天，抽屜滿到關不起來。");
+nvAdd("snack",2,"點了三次頭","廣播請櫃台小妹接電話，她嘴裡剛好有一整片{snack}。|全場屏住呼吸，看著她拿起話筒，慢慢點了三次頭。|電話那頭說：「好的，那我了解了。」");
+nvAdd("snack",3,"原來這麼大聲","大夜三點，候診區一個人也沒有。櫃台小妹把{snack}拿到桌面上，光明正大地拆開。|第一口咬下去，聲音太清脆，把她自己嚇了一跳。|pink:……原來這麼大聲喔。",{time:"大夜"});
+nvAdd("snack",3,"它們也算參與過","櫃台小妹替每一包過期的{snack}寫了一張小卡，寫著它們錯過的是哪一天。|「評鑑那週」「系統當機那天」「說好要早退那天」。|pink:它們也算有參與到。");
+nvAdd("snack","win","","大門外面，櫃台小妹替自己抽了一張號碼牌，上面印著 001。|pink:下一位，我。");
+nvAdd("snack","lose","","抽屜被震開了，過期的零食撒了一地。櫃台小妹蹲下來一包一包撿，撿到一半，旁邊多了好幾雙手。|pink:撿到的可以吃……喔不行，都過期了。");
+nvAdd("spark",0,"你不用憋氣","護理師的識別證吸在電擊技術員的袖子上，怎麼拿都拿不下來。|yellow:靜電啦。|blue:那你不要動。|yellow:我沒有動啊。|blue:……你也不用憋氣。");
+nvAdd("spark",0,"燈泡都知道","護理師走過去，走道的燈一盞一盞亮起來。她走回來，又亮了一次。|blue:換感應燈了喔？|yellow:……對，感應燈。|那排燈，三年前就壞了。");
+nvAdd("spark",1,"測試負載","護理師說想喝點熱的。三分鐘後，走道上所有的插座都插著熱水壺，電擊技術員站在正中間。|blue:你在幹嘛？|yellow:測試負載。|然後就跳電了。他說，你看，果然需要測試。");
+nvAdd("spark",1,"順路","電擊技術員下班總說順路。有人查了地圖，他家在反方向，搭車要四十分鐘。|yellow:我喜歡坐車。|blue:喔，那等下一班好了，這班人太多。|那班車上，總共三個人。");
+nvAdd("spark",2,"最近比較忙","有人要替護理師介紹對象。電擊技術員正在換燈泡，燈泡忽然全亮了，包括還沒裝上去的那幾顆。|blue:不用啦，我最近比較忙。|燈慢慢暗了下來，暗成一種很舒服的亮度。");
+nvAdd("spark",2,"硬幣不肯倒","電擊技術員和護理師同時開口，又同時停下來。|blue:你先。|yellow:妳先。|旁邊的人受不了，拿出一枚硬幣幫他們決定。硬幣立在桌上，誰也不肯先倒。");
+nvAdd("spark",3,"借一支筆","電擊技術員把開場白寫在手心，練了一整天。真的要開口的時候，手心都是汗，字糊成一片。|yellow:妳……可不可以……借我一支筆？|blue:三支都給你。|護理師口袋裡的筆，這還是第一次借出去。");
+nvAdd("spark",3,"說明書第一頁","護理師送給電擊技術員一本二手的電器說明書，說是整理東西翻到的。|第一頁有一行用鉛筆寫的字：先接地，再開口。|yellow:這是什麼意思？|blue:就是字面上的意思啊。");
+nvAdd("spark","win","","電擊技術員送護理師到路口，說他剛好順路。|blue:你家不是在那邊嗎？|yellow:今天那邊在施工。|傳送大哥在後面聽見了，覺得這個理由有點耳熟。",{q:["purple"]});
+nvAdd("spark","lose","","燈全暗了。護理師數了數人，少一個。|blue:……電擊的？你在哪裡？|角落亮起一小點光。|yellow:這裡。我一直都在妳後面。");
+nvAdd("bed",0,"地上的膠帶","傳送大哥第一次去骨科，走錯了三次。骨科醫師在地上貼了一條膠帶，從電梯一路貼到診間。|rock:跟著走。|後來路早就熟了，膠帶掉了又會被貼回去，也不知道是誰貼的。");
+nvAdd("bed",1,"今天講得特別多","骨科醫師一天說不到二十個字，其中有五個是留給傳送大哥的。|rock:到了？|purple:到了。|rock:嗯。慢走。|旁邊的人數了數，說今天講得特別多。");
+nvAdd("bed",1,"石膏水壺","傳送大哥的水壺是石膏做的，厚得可以敲釘子。|purple:醫師做的，他說外面賣的不牢。|水壺有一點重，他每天都帶著。");
+nvAdd("bed",2,"太安靜","上次傳送大哥請假，來了一位代班的，推床一點聲音也沒有。|rock:這張床壞了。|「沒有壞啊，很順。」|rock:太安靜。|今天那陣吱吱聲又回來了。骨科醫師一早上，看診都特別快。");
+nvAdd("bed",3,"財產編號","骨科醫師拿起鎚子，在推床的側邊輕輕敲出一個小記號。|purple:這是什麼？|rock:財產編號。|那個記號，和他識別證背面的那一個，一模一樣。");
+nvAdd("bed",3,"最重的那扇門","傳送大哥說，全院每一扇門他都推過。|rock:哪一扇最重？|purple:你這扇。|過了一會兒，骨科的門就被拆了下來，靠在牆邊。骨科醫師說，通風比較好。");
+nvAdd("bed","win","","骨科醫師收好鎚子，在門口等了七分鐘。|purple:醫師，你在等車？|rock:在等床。|傳送大哥兩手空空，今天沒有推床。他們就這樣走回去了。");
+nvAdd("bed","lose","","灰塵裡傳來吱、吱、吱的聲音。骨科醫師放下手上的磚頭，往聲音的方向走。|rock:在那邊。|沒有人問他怎麼知道。");
+
+/* ---------- 反派的新橋段 ---------- */
+(function(){
+  function f(k,t,o){NV_FOE[k].v.push(Object.assign({t:t.split("|")},o||{}));}
+  f("tea","綠茶端著一杯溫水走到主管面前：「主管你都沒有喝水，人家好心疼喔～」|那杯水，是她從別人桌上拿的。",{f:0});
+  f("tea","「人家不敢坐電梯，可以陪人家嗎？」綠茶抱著主管的大腿，標籤閃著「清新」。|電梯門一關，她按了頂樓，接著對鏡子補了一下標籤。",{f:0});
+  f("tea","綠茶在群組裡打了三個字又收回，再打三個字又收回。|主管看見了，立刻找大家開會，想知道是誰欺負她。|她收回的那三個字是：「好無聊」。",{f:1});
+  f("tea","有人問綠茶，標籤背面是不是寫著「心機」。|「哪有，」她把標籤按住，「那是保存期限啦～」|這句話倒是真的。",{f:1});
+  f("wok","甩鍋怪建了一個新群組，名字叫「效率」。這是這個月的第十四個。|第一則訊息是：「大家記得回覆收到。」第二則是：「怎麼還有三個人沒有回？」|那三個人，正在做事。");
+  f("wok","甩鍋怪的行事曆排得很滿，從早到晚都是會議。有人問她，那工作什麼時候做？|「你們做的時候。」她說。");
+  f("wok","甩鍋怪拿著一個空鍋子走過{spot}，問大家：「這是誰的？」|沒有人敢說話。她點點頭：「好，那就是大家的。」");
+  f("wok","專案準時完成了。慶功宴的蛋糕上，寫著甩鍋怪的名字。|切開蛋糕，裡面是空的。她說這叫做留給團隊的發揮空間。");
+  f("ceo","白袍CEO巡視的時候，看見有人坐著，立刻關心：「你是不是哪裡不舒服？」|「沒有，我在吃飯。」|「那就好，」他說，「吃飯不用兩隻手。」");
+  f("ceo","白袍CEO發明了一種新的假，叫做「榮譽假」。|使用方式是：榮譽歸你，假歸公司。");
+  f("ceo","員工餐廳漲價了。白袍CEO說，這是為了讓大家更有分量。|「我們以員工為重，」他看著體重計，「你看，數字會說話。」");
+  f("ceo","白袍CEO收到一封匿名信，裡面只有四個字：真的很累。|他非常感動，把信裱起來掛在走道上，標題寫著：員工對工作的熱情。");
+  f("branch","大老闆說，分院要有家的感覺，所以沒有給預算買椅子。|「我們是一家人，」他說，「一家人站著就好，不用客氣。」");
+  f("branch","有人發現分院的班表，是把本院的班表影印之後，換掉標題。|「這叫做標準化，」大老闆說，「人也一樣，先標準化，再帶過去。」");
+  f("branch","大老闆請大家吃飯，一桌十道菜，全是分院開幕剩下來的蛋糕。|「甜嗎？」他問。|大家點點頭。加班費沒有，蛋糕倒是很甜。");
+  f("branch","分院打電話來求救，說一個病人都沒有。|大老闆想了想，從本院調了兩個員工過去：「你們去排隊，看起來比較熱鬧。」");
+  NV_FOE.toady={h:"您說得對",v:[],out:["後來馬屁精誇錯了人，對著飲水機講了十分鐘。飲水機很受用，那天的水特別燙。","後來長官問馬屁精有沒有建議，他想了很久，說：「您問得真好。」"]};
+  f("toady","馬屁精站在長官旁邊，不管聽到什麼都說：「您說得對！」|長官打了一個噴嚏。|「您說得對！」");
+  f("toady","馬屁精隨身帶著一本小冊子，記著每位長官喜歡聽的話。|有人翻到自己那一頁，上面寫著：尚無需要。");
+  f("toady","會議開到一半，燈忽然暗了。馬屁精在黑暗裡鼓起掌來：「長官這個氣氛營造得真好！」|是跳電。");
+  NV_FOE.wokhero={h:"算我的",v:[],out:["後來黑鍋俠請了人生第一天假。那天出了三件事，沒有人知道該怪誰，只好自己解決了。","後來大家約好，黑鍋俠每說一次「算我的」，就要被請喝一杯飲料。他很快就學會了閉嘴。"]};
+  f("wokhero","影印機壞了，黑鍋俠說算他的。電梯停了，他說算他的。外面下雨，他也說算他的。|「下雨怎麼會是你的？」|他愣了一下，說習慣了。");
+  f("wokhero","黑鍋俠的置物櫃裡，整整齊齊疊著一排鍋子，每一口都貼了日期。|他自己的那一口，還是空的，連標籤都沒有拆。");
+  f("wokhero","有新人第一次出錯，嚇得說不出話。黑鍋俠走過來，把鍋子接過去。|「這次算我的，」他說，「下次算你會了。」");
+})();
+
+/* ---------- 事件的新寫法 ---------- */
+var NV_EVX={
+  love:["資訊大學長說他在想程式。可是那顆粉紅色的愛心從他頭上冒出來，飛得又慢又大。|diet:你在想哪一段程式？|it:……迴圈。|就是一直繞著同一個地方轉的那一種。"],
+  plate:["菜單明明是固定的，資訊大學長每次都還是會問一句。|it:學姐，這隻要上什麼菜？|diet:看牠長得像什麼。|菜盤飛出去，炸得很有擺盤的概念。"],
+  gossip:["藥師說他只講一次。電擊技術員說他不會說出去。骨科醫師什麼都沒說，只是把椅子拉近了一點。|cup:就是那個誰，跟那個誰……|三秒之後，連走道盡頭的鳥事都知道了。"],
+  flip:["護理師舉起左腳那一隻，感控舉起右腳那一隻，剛好一雙。|blue:先打再洗，還是先洗再打？|white:打完一起洗。"],
+  cond:["護理師的食鹽水打翻了，這次真的是不小心。|blue:啊。|yellow:收到！|她還沒說等一下，電已經到了。事後兩個人一致對外宣稱：這是計畫。"],
+  boil:["感控開瓶蓋的聲音很輕，急診醫師的耳朵很尖。|red:在哪裡？|white:我還沒決定要不要給你。|火已經過去了。"],
+  shock:["溫差大到鳥事不知道該先發抖，還是先流汗。|ice:現在幾度？|red:很生氣的度數。|牠考慮了一下，最後選擇裂開。"],
+  steam:["走道起了一陣白霧。鳥事以為到了溫泉，舒服地閉上眼睛。|red:誰准牠們泡湯的！|blue:水溫剛剛好耶。"],
+  splash:["藥師今天丟得特別大方，丟一顆，送一整條走道。|cup:這樣算買一送一。|blue:那拖地的錢算誰的？"],
+  plaster:["骨科醫師說，這一隻不用照片子。|rock:聽聲音就知道，空心的。|他敲了一下。果然，裡面全是會議紀錄。"],
+  pkg:["護理師才說這個月要省錢，就簽收了今天的第二個箱子。|blue:這是上個月買的，不算。|箱子上寫著「家用品」。她放得很輕，回頭打鳥事倒是很用力。"],
+  off:["營養師換了一支特別粗的吸管，瞇起一隻眼睛試角度。|diet:以下行為，與我上班時的立場無關。|說完，整條走道都是珍珠。"],
+  roar:["有隻鳥事說牠今天想吃炸的。走道的燈閃了一下。|diet:你、說、什、麼？|老虎還沒出來，牠已經自己走回候診區，重新抽了一張號碼牌。"],
+  bomb:["藥師把發泡錠放在掌心，認真地唸了一次說明書。|cup:可能會有冒泡、打嗝、飛出去等現象。|這次，大部分是第三種。"],
+  cart:["推床今天多裝了一個喇叭。|purple:倒車請注意！|他是往前衝的。鳥事們全都回頭看後面，然後就倒了。"],
+  back:["鳥事總算擠到了櫃台前面，把一疊資料推過去。|pink:證件、影本、印章，還有您的耐心。|牠帶了前三樣。櫃台小妹請牠回去找第四樣。"],
+  cutin:["「我是你們主管的朋友。」插號的病人說。|pink:這麼巧，您的朋友也在排隊喔。|他順著手指看過去，隊伍的最後面，剛好有一個空位。"],
+  cut:["「{x}」愛插號的病人話說得很有禮貌，腳步卻很沒禮貌。|一陣風吹過，隊伍最前面就多了一個人。"],
+  iso:["「{x}」委員問得很仔細，連釘書針的方向都看。|被問到的人一邊回答，一邊用腳把一隻鳥事擋在門外。紀錄上寫著：人員沉著。"],
+  wokfling:["「{x}」黑鍋飛過來，前排的人很有默契地一起蹲下，鍋子落在後面那位的頭上。|他摸了摸鍋子，說沒關係，剛好可以擋冷氣。"],
+  teapity:["「{x}」綠茶說完，眨了兩下眼睛。|有人的火力小了，有人的聲音也小了。只有走道的日光燈不為所動，照樣閃。"],
+  teaflip:["標籤一翻，綠茶連走路的姿勢都變了，從小碎步變成大步。|「剛剛那個是職場版。」她說。"],
+  teatell:["「{x}」綠茶傳完截圖，還附了一張自己的側臉。|主管回了她一個讚，也回了別人一張約談單。","「{x}」快門聲才剛響，被拍的那位同事立刻站直，整理了一下領子。|他說反正要被告狀，至少要好看一點。"],
+  teapink:["「人家只問一下下～」綠茶趴在櫃台上說。|pink:一下下也是一號。|她看著手上的號碼牌，標籤慢慢從「清新」轉到「心機」，最後停在中間，兩個字都看不清楚。"],
+  teafull:["綠茶連拍了三十張，按下傳送，圈圈轉了很久。|it:檔案太大，建議刪除內心戲。|她抬起頭，第一次接不上話。"],
+  toady:["「{x}」馬屁精一路誇過去，誇到最後一位，發現是自己的影子。|他也誇了。"],
+  wokhero:["黑鍋俠說：「沒關係，算我的。」這次有人蹲下來，問他到底是哪一件。|他想了很久，說他也不知道。|大家把鍋子一口一口拿下來，排在地上。原來沒有一口是他的。"],
+  rage:["時間好像變慢了，只有大家的手是快的。{x} 件鳥事排著隊來，排著隊走。|結束的時候，桌上那杯咖啡還是熱的。這件事後來沒有人相信。"],
+  perk:["公告寫著：為慰勞同仁，特別發放「{x}」。|有人馬上拍照存證，怕它下一秒就被撤掉。"],
+  kpiwin:["「達標率多少？」白袍CEO問。有人把計算機轉過去給他看。|他看了三秒，說一定是計算機壞了。|計算機沒有壞。壞掉的是他準備好的那段訓話。"],
+  kpifail:["KPI 差了一點點。白袍CEO說沒關係，然後講了四十分鐘的「沒關係」。"],
+  hackwin:["駭客輸入密碼，錯了三次。資訊大學長坐了下來，把椅子往前拉。|it:好，換我了。|駭客的螢幕出現一行字：權限不足，請填寫申請單，一式三份。|據說他到現在還在填。"],
+  hack:["螢幕上跳出倒數計時。大家看了一眼，拿出紙和筆。|「以前不都這樣嗎？」老鳥說。|那十秒，全院的字都變漂亮了。"],
+  pit:["有人建議把坑填起來。工務組說，要先挖另一個坑，才有土可以填。|鳥事們沒有意見。牠們正在坑底，前後 {n} 次。"],
+  poach:["大老闆遞出一張名片：「分院就缺你這樣的人。」|名片翻過來，背面印著：其他的也都缺。"],
+  open:["「{x}」開幕了，門口擺了兩排花籃，裡面坐著零位員工。|第一個走進去的病人，後來被請去幫忙掛號。"],
+  ipo:["大老闆敲了一下鑼，宣布上市。|那聲鑼傳到員工耳朵裡，聽起來很像上課鐘。"],
+  crack:["{w}，櫃台又多了一條裂縫。|有人拿了一張公告貼上去，剛好遮住。公告寫著：本院結構安全。"],
+  broken:["{w}，櫃台倒了，上面的公告還在空中晃了兩下，才慢慢掉下來。|「叫到幾號了？」|「不要管幾號了，先坐下，我幫你包。」"],
+  buff:["護理長敲了敲桌面，全場的背都挺直了。|oatchi:{x}|話不多，剛剛好夠用。"],
+  focus:["你的手指到哪裡，大家的眼睛就跟到哪裡。|被指到的那隻鳥事還回頭看了一下，以為是在叫別人。"],
+  max:["{X}升到最高級了。|@x:請問升級之後，椅子會換嗎？|「椅子不會換，」主管說，「不過你也沒有時間坐了。」"],
+  bonus:["有個光頭路人坐下來休息，站起來的時候，椅子也跟著起來了。|「這椅子會夾屁股，我簽字換掉！」|大家這才知道他可以簽字。他是董事長，順手又簽了 800 杯咖啡。"],
+  dirgone:["一位光頭路人問了三次哪裡可以坐，沒有人有空回答。|隔天公布欄多了一張公告：本院將添購座椅。署名是董事長。"],
+  drunk:["一位醉漢站在走道中間，對著點滴架講了十分鐘的心事。|點滴架沒有打斷他。他說，這是今天對他最好的人。"],
+  drunkbye:["醉漢被送到門口，來接他的家人一直道謝。|「掰掰～下次再喝！」他對著飲水機揮手。"],
+  shark:["魚缸的水忽然靜了下來，摸魚的人也靜了下來。|牠從水裡看著他，他從水面看著牠。兩邊都在想，到底誰才是在上班。"],
+  web:["牆角的蜘蛛織好了網，還掛上一塊小牌子：招租。|有人打了一個噴嚏，全員醒來。蜘蛛收起牌子，說下次再約。"],
+  fish:["有人說上班不可以摸魚。|說這句話的人，手還在水裡。","魚缸裡的魚被摸得很習慣了，看到有人走過來，會自己游到固定的位置。|牠的出勤狀況，全院最好。"],
+  tease:["營養師說資訊大學長今天的頭髮很好笑，看了三次，笑了三次。|it:那我明天也這樣梳。|diet:隨便你，誰管你。|她又看了第四次。","營養師彈了一下手指，資訊大學長從走道另一頭探出頭。|it:學姐找我？|diet:沒有，我在練習。|她又彈了一下。他又探出來一次。"],
+  chief:["三張名牌換成了一張，上面寫著「{X}主任」。|抽屜還是原來那三個，待辦也還是原來那三疊。|@x:只有薪水是一個人的，對吧？"]};
+var BOSS_X={bossMini:[["印表機說碳粉不足。換了碳粉，它說碳粉太多。","大家看著它，它也看著大家，然後它站了起來。"],["離下班只剩十分鐘，印表機忽然醒了，把三個月前的檔案全部印了出來。","「它一直都記得。」有人小聲說。"]],
+  bossMid:[["當機主機的螢幕上寫著：正在收集錯誤資訊，百分之零。","過了很久，還是百分之零。因為錯誤太多，它不知道要從哪一件開始。"],["有人對當機主機說了一句「請重新開機」。","它真的關掉了。三秒後再打開，它比剛才更大一台。"]],
+  tycoon:[["大老闆張開雙手走進來：「我們是一家人。」","大家往後退了一步。這句話後面，通常會接著一張借調單。"],["大老闆拿著捲尺把走道量了一遍，又按了幾下計算機。","「這裡，」他說，「可以再塞一間。」"]],
+  boss:[["「請問你們的 SOP 在哪裡？」評鑑大魔王說。","有人把 SOP 遞過去。他翻了翻：「那這份 SOP 的 SOP 呢？」"],["評鑑大魔王走過的地方，連灰塵都自己排成一直線。","oatchi:站好，不要慌，他只是紙比較多。"]]};
+
+/* ---------- 開場、時段、地圖、收尾 ---------- */
+NV_OPEN.push("{w}。{me}走進來的時候，每個人都說「早」，沒有一個人的聲音是早上的聲音。","{w}，公布欄上的「人力補充中」已經貼了三年，連膠帶都換過兩次。","{w}。有人在茶水間說今天的雲很漂亮，大家立刻請他不要再說下去。","{w}，電梯到了，門打開，裡面站滿了便利貼。{me}決定走樓梯。","{w}。值班表換了新的格式，看起來比較美，班一格也沒有少。",
+  "{w}，有人帶了鳳梨酥來請客。護理站安靜了三秒，然後那盒鳳梨酥被用最快的速度請了出去。","{w}。飲水機旁邊貼著「節約用水」，影印機旁邊貼著「節約用紙」，只有人的旁邊什麼都沒有貼。","{w}，{me}把識別證別好，深呼吸了一次。第二次還沒吸完，電話就響了。","{w}。廣播說：「今天也請多多指教。」說完停了兩秒，像是還有話要說，但沒有說。");
+(function(){
+  var M={garden:["大廳的電視永遠停在健康頻道。看電視的人，都還沒有吃午餐。","大廳的地板擦得很亮，亮到可以看見自己今天的表情。大家都盡量不往下看。"],river:["地下街的漏水有固定的節奏，老鳥們說，聽久了可以當節拍器。","地下街的店家在水桶之間擺了踏腳石，還貼心地標上了步行方向。"],sakura:["中庭的花開了，看見的人都說好漂亮，說完就快步走過去了。","中庭的長椅上放著一本忘了帶走的雜誌，翻到「如何放鬆」的那一頁，書角已經泛黃。"],
+    farm:["有人在迷路動線撒了一路的迴紋針當記號，後來發現，前面早就有人撒過了。","這裡的地圖寫著「您在這裡」，箭頭指向三個不同的地方。"],eight:["十字長廊有四個方向，每一個方向都有人在喊「不好意思，借過」。","站在十字長廊的正中央，可以同時聽見四種叫號聲，沒有一個是叫你。"],twin:["兩扇大門的感應器一直在吵架，一扇開，另一扇就關。","兩扇大門各有一位志工，兩邊指的方向都是對方那一扇。"],
+    pincer:["東棟說西棟比較忙，西棟說東棟比較忙，中間的空橋一句話也沒有說，因為它最忙。","空橋的窗戶可以看見停車場。每個經過的人，都會看一眼自己的車還在不在。"],ring:["健檢的路線圖畫得像捷運，只差沒有末班車。","有人沿著健檢動線走了兩圈，拿到兩份問卷，還多了一頂帽子。"]};
+  Object.keys(M).forEach(function(k){NV_MAP[k]=[NV_MAP[k]].concat(M[k]);});
+})();
+NV_TIME["白班"].push("早上九點，叫號機醒了，打了一個呵欠，吐出第一張號碼牌。","白班的走道很亮，亮到黑眼圈沒有地方躲。","有人在量血壓，有人在找停車票，有人兩件事一起做，數字都很高。","早餐放在桌上，從熱的變成溫的，再變成午餐。","新的公文到了，舊的公文還沒有走，兩疊站在一起，像是在交接。","有位先生問了七個人同一個問題，得到七個方向。最後他自己找到了。","櫃台的筆又少了一支。繩子還在。","有人說今天的隊伍好像比較短。大家回頭一看，是因為轉彎了。");
+NV_TIME["小夜"].push("傍晚的走道有一種便當的味道，每一間聞起來都是雞腿。","天黑了，影子變長，待辦也是。","下班的人和上班的人在門口擦肩而過，互相投以同情的眼神。","外面的人在找餐廳，裡面的人在找印章。","小夜的電話聲音特別大，因為白天的人把音量調到最高就走了。","有人把百葉窗拉開一條縫，看了一眼夕陽，趕快又拉上，怕自己走出去。","這個時間來的人，第一句話都是「還有看嗎」，第二句都是「我只問一下」。");
+NV_TIME["大夜"].push("大夜的電梯會自己停在每一層，門開了又關，好像也在巡房。","走道的盡頭有腳步聲，走近才發現，是自己的回音。","時鐘走得很慢。有人懷疑它也在硬撐。","半夜的冰箱特別受歡迎，每個人都打開看一下，又關起來，裡面從來沒有變過。","有人在白板上畫了一隻羊，下一個經過的人多畫了一隻。天亮的時候，總共一百零四隻。","大夜的咖啡不是用喝的，是用握的。","天快亮的那半小時最長，長到可以把一整年的事都想過一遍。");
+NV_TIME["加班"].push("時鐘走過了十二，沒有人抬頭，因為抬頭也沒有用。","便利商店的店員已經認得每一個人，連要不要加熱都不用問。","打掃的燈亮了，營業的燈沒有關，兩種光混在一起，誰的臉色都不好看。","有人問今天是星期幾，三個人給了三個答案。","加班單用完了。有人拿出背面，繼續寫。","這個時間，連自動門都不想自動了。","有人把外套穿上，又脫下來，說只是想念一下那個感覺。");
+NV_WIN.push(["第十五班的鐘聲響了。電話剛好也響了一聲，大家一起屏住呼吸。","它只響了那一聲。後來有人說，那是電話在跟大家說再見。"],["交班的人站在門口，手上提著咖啡。「你們怎麼還在？」","「正要走。」這句話大家說過很多次，只有這一次是真的。"],["鐘響了，沒有人歡呼。大家只是慢慢地，把椅子靠好，把燈關到剩一盞。","走出去的時候，風吹過來，聞起來不像酒精。"],["第十五班結束。{me}把識別證拿下來，掛繩在脖子上留了一圈淡淡的印子。","外面的紅綠燈剛好變成綠色。整條路，好像都在等他們下班。"],["有人小聲數著：「三、二、一。」打卡鐘跳了過去，準時，一分不差。","人事系統立刻跳出一個視窗：偵測到異常，請確認是否真的下班。所有人一起按了「是」。"]);
+NV_LOSE.push(["{w}，理智線斷了。{leak}斷掉的聲音很清楚，像是有人終於把訂書機闔上。","護理站倒下來的時候很慢，慢到每個人都來得及拿走自己的馬克杯。"],["{w}，最後一根理智線撐了很久，還是斷了。{leak}","煙塵裡傳來一句「要不要先吃飯」。沒有人反對，這是今天第一個全數通過的提案。"],["{w}，理智線斷了。{leak}護理站垮下來的那一刻，牆上的「本月安全日數」剛好歸零。","有人撿起粉筆，在旁邊加了一行：人都在，不算零。"],["{w}，那條線斷了。{leak}全院的電話同時安靜下來，靜得讓人不太習慣。","過了一會兒，有人笑了一聲，接著第二個人也笑了。大家笑到最後，眼睛都有一點紅。"],["{w}，理智線斷了。{leak}打卡鐘從牆上掉下來，螢幕還亮著，寫著：您辛苦了。","{me}把它撿起來，擦乾淨，放進背包裡。總要留一個證據。"]);
+/* 第一批人報到的說法，與每個人的開場台詞（第一句是遊戲裡部署時的台詞） */
+var NV_CREW=["第一批站上崗位的是{c}。","先到的是{c}。誰也沒有說話，先把袖子捲了起來。","今天的第一組人馬：{c}。名單很短，所以唸起來很快。","{c}已經就位。椅子還沒坐熱，就先站起來了。","簽到簿的第一行是{c}，字跡都還有一點睡意。","{c}互相看了一眼，那個眼神的意思是：又是你。"];
+var NV_SAY={red:["今天誰惹我生氣，我就先謝謝他。","字醜沒關係，藥對就好。","下一位！走快一點！"],yellow:["我只是剛好順路。","別碰我，有電。","今天的頭髮，還算聽話。"],blue:["不會痛，一下下就好。","叫人鈴不要當服務鈴按。","上次去洗手間，是上一班的事。"],purple:["借過借過，床很大，心也很大。","近的那條路在施工。","上來，我推你。"],white:["先洗手，再說話。","門把不要用手開。","戴好口罩，露出微笑也沒關係，看不到。"],
+  cup:["飯後吃，不是「反正會吃」。","我數到二十，不要跟我講話。","今天又被問是不是工讀生。"],pink:["請稍候，前面還有四十二位。","我在撿筆。","號碼牌在您後面。"],ice:["報告三十分鐘後出來。急也一樣。","冷靜，這是專業。","數字不會生氣，人會。"],rock:["嗯。","放心，只是喬一下。","石膏很貴，不要亂踢。"],diet:["看衛教單。","今天是健康的一天，到下班為止。","蔬菜在看著你。"],it:["有重開機過了嗎？","在我電腦是好的呀。","今天不更新，今天平安。"],oatchi:["站好，深呼吸，開始。","九床我去。","手機收起來，心也收起來。"]};
+/* 最後一句話：[贏,輸]，由在場的一位來說 */
+var NV_BYE=[["辛苦了。明天……明天再說。","到家報個平安。","今天誰都不准回頭看手機。","走了走了，趁電話還沒響。","明天見。先說好，是明天，不是等一下。","今天沒有人欠誰，除了睡眠。"],["辛苦了。明天見。","沒關係，椅子還在，人也還在。","先吃飯，其他的明天再倒一次。","今天已經很好了，真的。","下次換我先站前面。","我們守的又不是牆。"]];
+
+/* ---------- 天氣與心情的加量 ---------- */
+(function(){
+  function a(o,k,L){o[k]=o[k].concat(L);}
+  a(NV_WX,"rain",["雨天，{t} 度。候診區的地板貼了「小心地滑」，那塊牌子自己滑倒了兩次。"]);a(NV_WX,"clear",["晴天，{t} 度。有人說陽光很好，應該曬一下公文，說不定會自己消失。"]);
+  a(NV_WX,"cloud",["陰天，{t} 度。天空的顏色，和三年沒洗的會議室窗簾很接近。","多雲，{t} 度。氣象預報說局部有雨，護理站說局部有急件。"]);a(NV_WX,"hot",["外面 {t} 度。停車場的機車坐墊燙得像剛出爐，沒有人想第一個下班，除了每一個人。"]);
+  a(NV_WX,"cold",["氣溫 {t} 度。每個人說話都有一點白煙，看起來很像在生氣，其實只是在說早安。"]);a(NV_WX,"muggy",["{t} 度，悶得連病歷都捲了起來。電風扇轉得很努力，吹出來的還是同一團空氣。"]);
+  a(NV_WX,"wind",["風很大，{t} 度。便利貼貼不住，待辦事項飛得到處都是，可惜還是會飛回來。"]);a(NV_WX,"storm",["打雷了，{t} 度。全院最有威嚴的聲音，今天終於不是廣播。"]);
+  a(NV_WX,"fog",["起霧了，{t} 度。有人在門口說看不清楚前面的路，旁邊的人拍拍他，說那是工作三年都會有的症狀。"]);a(NV_WX,"plum",["梅雨下到第幾天了，沒有人記得。氣溫 {t} 度，影印紙軟得像抹布，印出來的字都有一點憂鬱。"]);
+  a(NV_WX,"wetcold",["濕冷的 {t} 度，冷是從鞋底開始的。大家不約而同，把便當抱在懷裡。"]);a(NV_WX,"pm",["{t} 度，太陽還在，雨就倒下來了。中庭曬的那排拖把，一排都沒有收。"]);a(NV_WX,"fine",["{t} 度，舒服得不像話。有人把椅子搬到靠窗的位置，才想起來這裡沒有窗。"]);
+  var E={rain:["雨小了一點。大家站在屋簷下，誰也不急著撐傘。","雨水從屋頂的洞滴進咖啡壺，有人說，這樣剛好不用加水。"],storm:["雷走遠了，留下一條很乾淨的街。","最後一聲雷打完，燈也沒了。黑暗裡有人說：「有存檔嗎？」"],clear:["陽光落在每個人的肩膀上，這是今天唯一沒有附加條件的東西。","天空藍得很過分。大家坐在瓦礫上，像是在一場沒有預約的野餐。"],cloud:["天空還是灰的，但灰得很溫柔。","雲慢慢飄過去，完全沒有要停下來幫忙的意思。"],
+    fog:["霧還沒有散，大家一個牽著一個的背包，慢慢走出去。","霧太大了，連瓦礫都看不清楚。有人說，那就當作沒有倒。"],hot:["外面還是很熱。有人買了一大袋冰棒，沒有人問口味，一人一支。","熱風從缺口吹進來，把大家的瀏海吹成同一個方向。"],cold:["大家把手插進口袋，摸到了早上忘記吃的那顆糖。","冷得手指都不太靈活。有人打開保溫瓶，一口一口輪流喝。"],wind:["風把號碼牌吹得滿街都是，沒有人回頭撿。","風吹過沒有屋頂的護理站，聲音聽起來像有人在嘆氣。大家也跟著嘆了一口。"],
+    muggy:["空氣還是黏的，但腳步是輕的。","悶了一整天，屋頂掀開的那一刻，居然有一點涼快。"],wetcold:["又濕又冷，但便利商店的關東煮在冒煙。這樣就夠了。","冷雨打在瓦礫上。有人撐開唯一的一把傘，底下擠了七個人。"],chill:["冷得大家走路都縮成一團，遠遠看去，像一群剛下班的企鵝。","冷風灌進來，暖暖包一個傳一個，傳到最後還是熱的。"],plum:["雨還沒有停，但聞得到一點太陽的味道。","到處都在滴水。有人拿出那十四個水桶，一個也沒有浪費。"],
+    pm:["雨停了，路邊的水窪裡，有一整片晚霞。","大雨沖掉了灰塵，也沖掉了公告，只剩下大家。"],typhoon:["風還在吼，但家裡有人留了燈。","風把屋頂帶走了，把人留了下來。大家都覺得，它拿錯東西了。"],fine:["天氣好得讓人想散步。大家真的散了步，一路散到捷運站。","天氣太好了，好到沒有人忍心大聲嘆氣。"]};
+  Object.keys(E).forEach(function(k){NV_WXEND[k]=[[NV_WXEND[k][0],E[k][0]],[NV_WXEND[k][1],E[k][1]]];});
+  function r(m,L){L.forEach(function(s){var p=s.split("::");MOOD_REACT[m].push(p[1]?{q:p[0].split(","),t:[p[1]]}:{t:[s]});});}
+  r("close",["blue::護理師把針筒握在手心暖過，才走過去說不會痛。","cup::藥師說維他命吃了會暖，然後默默多穿了一件背心。","yellow::電擊技術員今天很受歡迎，大家都來問他可不可以當電毯。","purple::傳送大哥在推床上鋪了毯子，說是給病人的，自己先躺下去試了試。","保潔阿姨在走道多放了一塊踏墊：「腳暖了，人就不會吵架。」"]);
+  r("edgy",["it::資訊大學長說機房二十二度，非常歡迎大家報修。一個早上，壞了三十台電腦。","yellow::電擊技術員的頭髮塌了下來，說是濕氣太重，接地了。","oatchi::護理長發了一人一條涼感巾，規定不可以拿來蓋臉睡覺。","blue::護理師說今天誰再按叫人鈴問幾點，她就把時鐘送給他。","保潔阿姨說拖把還沒擰，地板就乾了，今天算她賺到。"]);
+  r("spark",["ice::醫檢師替每一聲雷編了號，說方便之後追蹤。","white::感控說雷電會產生臭氧，可以消毒。大家請感控不要再說了。","purple::傳送大哥推著床在走道快跑，說只要跑得比雷快，就不會被嚇到。","rock::骨科醫師敲了一下石膏，外面剛好打了一聲雷。全場轉過頭看他。","所有人的手機同時響起警報，那是今天第一次，全院動作一致。"]);
+  r("daze",["red::急診醫師罵到一半，忘了自己在罵誰，只好說「總之下次注意」。","white::感控擠了一坨洗手乳在餅乾上，看了很久，決定還是不要吃。","ice::醫檢師把自己的咖啡貼上條碼，送進了機器。機器說，它很健康。","yellow::電擊技術員按著電燈開關等電梯，等了四分鐘。","影印機旁邊有人站著睡著了，影印機很體貼地，一張也沒有印。"]);
+  r("bright",["cup::藥師把藥袋上的字寫得特別圓，還在旁邊畫了一個太陽。","ice::醫檢師說今天的檢體看起來都很有精神。沒有人知道這是怎麼看的。","rock::骨科醫師在石膏上畫了一朵花，說是手滑。","yellow::電擊技術員哼著歌換燈泡，走道的燈跟著他的節奏一閃一閃。","保潔阿姨說今天太陽好，把全院的拖把都拿出去曬了，曬成一排，很壯觀。"]);
+  r("idle",["diet::營養師數著沙拉裡的玉米粒，數到一半說，人生不需要這麼精確。","white::感控看著泡沫一個一個破掉，說這樣也滿好的。","oatchi::護理長翻著舊的班表，看了很久，只說了一句：「大家都長大了。」","red::急診醫師安靜了三分鐘。有人去摸了摸他的額頭。","跑馬燈壞了一個字，一直寫著「請耐心等」。沒有人知道是在等什麼。"]);
+  r("wild",["blue::護理師把所有的手電筒都試了一遍，還幫每一支取了名字。","rock::骨科醫師用石膏把窗戶的縫封了起來，封得非常牢固，春天可能也打不開了。","red::急診醫師對著外面的風大喊：「你吹完了沒有！」風停了一秒，然後吹得更大。","white::感控說這種天氣最適合大掃除，反正誰也走不了。","停車場的三角錐飛了一個進來，大家替它辦了訪客證。"]);
+  function s(m,h,t,q){var o={h:h,t:t.split("|")};if(q)o.q=q;MOOD_SCENE[m].push(o);}
+  s("close","七雙筷子","有人煮了一碗泡麵，才掀開蓋子，旁邊就多了七雙筷子。|他數了數，一個人剛好三根麵。|後來他說，那是他吃過最飽的一碗。");s("close","外套的口袋","椅背上掛著一件沒有名字的外套，誰冷誰就拿去穿。|一整天下來，口袋裡多了兩顆糖、一張發票，和一張寫著「加油」的便條。|沒有人說是自己放的。");
+  s("edgy","冰棒會議","冰箱裡剩下最後一支冰棒，五個人同時伸出手。|「不然開會決定。」有人說。|會開了八分鐘，散會的時候，冰棒已經融化了。這是全院第一次，親眼看見開會的成本。");s("edgy","小聲一點","有人關門關得比較大聲，有人放杯墊放得比較大聲，有人連眨眼都很大聲。|護理站的白板上，不知道被誰寫了一行字：「不是你的錯，是濕度的錯。」|看到的人，都把聲音放輕了一點。");
+  s("spark","蠟燭","停電的時候，有人點起一根香氛蠟燭，說是抽獎抽到的。|燭光一亮，每個人看起來都很有故事。|燈亮了以後，大家又恢復成只有黑眼圈的樣子。");s("spark","一起數","閃電亮了一下，有人開始數：「一、二、三……」其他人也跟著數。|數到七，雷才響。「還很遠。」大家說。|那是今天唯一一件，全體同時完成的工作。");
+  s("daze","誰按的電梯","電梯裡站了六個人，過了五分鐘，才有人發現沒有人按樓層。|「我以為你按了。」「我也以為你按了。」|大家想了想，決定再多站一分鐘。這裡面，沒有電話。");s("daze","早安","有人走進來說早安，大家也跟著說早安。說完才發現，外面是黑的。|沒有人改口。|那天的「早安」，一直說到了隔天早上，終於說對了。");
+  s("bright","影子","陽光從大門斜斜地照進來，在地板上留下一塊亮亮的方格。|經過的人都會故意繞過去踩一下。|那塊方格慢慢移動，隊伍也跟著慢慢移動，誰也沒有說破。");s("bright","假裝在外面","有人在會議室放了海浪的聲音，把投影幕換成沙灘。|三個人戴著墨鏡開完了一場會。|會議紀錄上只寫了一句：天氣很好，下次再議。");
+  s("idle","匿名信箱","意見箱裡有一封信，寫著：「我沒有意見，只是想寫點什麼。」|護理站回了一張紙條貼在旁邊：「收到。我們也是。」|隔天，信箱裡多了十二封沒有意見的信。");s("idle","三年前的合照","有人從抽屜深處翻出一張三年前的合照。|照片裡的人都笑得很用力，頭髮也比較多。|大家看了很久，最後決定再拍一張。這次沒有人笑得很用力，但是站得比較近。");
+  s("wild","點名","風聲太大，廣播聽不清楚，只好用喊的。一個人喊，下一個人接，一路傳到走道盡頭。|傳回來的時候，「全員平安」變成了「全員便當」。|大家覺得都對，就沒有更正。");s("wild","棉被山","庫房裡只剩下十條棉被，大家把它們疊在一起，全部的人都躺了上去。|有人說這樣不合規定，有人說規定被風吹走了。|那天晚上，沒有一個人喊冷。");
+  var T={close:["一件都沒漏。大家擠在一起取暖，鳥事從哪個方向來，都會先撞到一個人。","冷風帶著鳥事鑽進來。有人把門關好，有人把漏掉的份記在自己那一格。"],edgy:["天氣這麼悶，手腳居然都很俐落。大家說，是想快點打完去吹冷氣。","漏了，熱了，也煩了。有人遞來一杯水，接過去的人說了一句謝謝，那是整個下午最涼的兩個字。"],spark:["燈一閃一閃的，大家打得像在演舞台劇，而且一個音都沒有漏。","燈暗下去的那幾秒，鳥事偷偷過去了。燈亮的時候，每個人都指著別人。"],daze:["沒有人記得剛才是怎麼打的，但現場很乾淨。大家決定不要追究。","鳥事走過去了，還順手幫忙關了門。有人對牠說了聲謝謝。"],
+    bright:["手感好得出奇。有人說，今天連鳥事都比較有禮貌，倒下之前還會先靠邊。","漏掉的鳥事在門口曬了一下太陽才走。沒有人忍心催牠。"],idle:["全部擋下來了。有人看著空空的走道說：「原來安靜是這個聲音。」","漏了幾件。大家看著牠們離開，心裡有一點空，又有一點羨慕。"],wild:["風在外面吼，裡面的人反而一個比一個冷靜。後來大家都說，平常的主管比較大聲。","風把鳥事吹了進來，也把公文吹了出去。算一算，大概打平。"]};
+  Object.keys(T).forEach(function(k){MOOD_TREND[k]=[[MOOD_TREND[k][0],T[k][0]],[MOOD_TREND[k][1],T[k][1]]];});
+  var W={close:{aunt:.4,home:.3,chief:.3},edgy:{ink:.6,wash:.2},spark:{data:.2},daze:{data:.4,ink:.2},bright:{home:.5,aunt:.2},idle:{wash:.5,data:.4,aunt:.3},wild:{chief:.6,aunt:.4}};
+  Object.keys(W).forEach(function(m){Object.assign(MOOD_LEAD[m],W[m]);});
+})();
+
+/* ---------- 值班碎片 ----------
+   由前半句和後半句拼起來，兩邊各自輪替，六種加起來有五百多種組合。每局出現幾則，穿插在章節最後。 */
+var NV_SCRAP=[
+ {f:"失物招領箱裡多了{a}，是在{spot}撿到的。{b}",a:["一支沒有水的原子筆","一隻左腳的藍白拖","半張看不懂的單子","一把沒有人認得的鑰匙","一個寫著「不要動」的便當","一副只剩一邊的耳機","一枚很舊的印章","一條寫著「加油」的毛巾","一疊沒有寫日期的假單","一頂不知道誰的安全帽","一個還在計時的碼錶","一張蓋滿了點數的集點卡"],
+  b:["三個人來認領，三種說法都不一樣。","一直沒有人來認領，後來它就變成了公物。","有人來看了一眼，嘆了一口氣，又走了。","登記表上，拾獲人寫的是「路過」。","保管期限三個月，箱子裡其他的東西都說歡迎。","有人把它領走，隔天又撿了回來。","旁邊附了一張紙條：「不是我掉的，但我想要。」","它被放在最上層，那是資深失物的位置。","有人說是他的，問他有什麼特徵，他說「很累」。","下班前它不見了，換成了一句「謝謝」。"]},
+ {f:"意見箱收到一張紙條：「{a}」{b}",a:["請問可以不要開會討論怎麼少開會嗎","椅子坐下去會叫，它是不是也不想上班","影印機旁邊可以放一張床嗎","希望加班的時候，燈可以溫柔一點","請把「共體時艱」四個字從公告上拿掉","下午三點的走道太安靜，會想家","我沒有要抱怨，只是想確認有沒有人在看","電梯裡的鏡子可以換一面比較不誠實的嗎","便當的青菜很好，可是我也想要一個布丁","請問我的特休還活著嗎"],
+  b:["院方的回覆是：「已收到，將列入長期觀察。」","隔天箱子換了一個，投入口變得比較小。","有人在下面加了一句「附議」，再下面是二十三個「附議」。","回覆貼在旁邊，寫著：「建議很好，請您擔任負責人。」","院方回覆：「本案已結案。」沒有人知道是怎麼結的。","主管看完沉默了很久，然後把箱子轉過去面對牆壁。","回覆只有一個字：「嗯。」字跡看起來也很累。","院方回覆需要七個工作天。那是七年前的事。"]},
+ {f:"護理站收到一張請假單，事由寫著：{a}。{b}",a:["家裡的貓說想我","昨天的夢還沒有做完","要回家確認瓦斯爐，已經確認三天了","身體沒有不舒服，是舒服得很不真實","棉被生病了，需要有人陪","要去參加自己的休假","眼睛說它想看遠一點的東西","鬧鐘今天請假，所以我也請假","被昨天的自己放了鴿子","想知道下午四點的太陽長什麼樣子"],
+  b:["批示欄寫著：「同意，請代為問候。」","退回的理由是：「事由太感人，請補影本。」","主管看了很久，問他能不能帶他一起去。","人事系統回覆：查無此假別，已自動改為加班。","代理人那一欄，簽滿了全部的人。","單子被釘在公布欄上，大家輪流去看，看完心情都好了一點。","批示欄什麼都沒有寫，只畫了一個小小的太陽。","最後沒有准，但那天有人多給了他一顆糖。"]},
+ {f:"報修單上寫著：{a}。{b}",a:["飲水機的熱水不熱，冷水很熱","時鐘快了五分鐘，下班的時候又慢了五分鐘","走道的燈一直眨眼，懷疑它對我有意思","電話響了沒有人，沒響的時候有人","冷氣只吹主管那一側","抽屜打不開，打開了又關不起來","碎紙機把假單吐了回來","門會自己關，而且關得很有情緒","滑鼠的游標一直往下班的方向跑","廣播裡有回音，回音比廣播先到"],
+  b:["處理結果：「已觀察，它也觀察了我們。」","處理結果：「正常現象，請調整心情。」","處理結果：「零件缺貨，先用意志力代替。」","維修的人來看了一眼，說它只是太累了。","處理結果寫著「已修復」，後面接了一個問號。","過了三天，它自己好了。沒有人敢去問原因。","處理結果：「無法重現。」報修的人說，他每天都在重現。","維修的人留下一張紙條：「對它說幾句好話試試看。」真的有效。"]},
+ {f:"廣播響起：「{a}」{b}",a:["地下停車場有一輛車沒有關燈，也沒有關心情","請撿到下班時間的同仁，盡速送回服務台","來賓請勿餵食值班人員，除非您帶了很多","三樓的會議結束了，請四樓的會議繼續","有一位小朋友在服務台等您，他說他不急，您慢慢來","請剛剛說今天很閒的同仁，立刻到護理站報到","提醒您，樓梯間不是休息室，請小聲休息","本日的滷蛋已經售完，請大家保持冷靜","請把走道上的推床停好，它擋到另一張推床了","現在播放的是輕音樂，請您也輕一點"],
+  b:["所有人停了一下，然後各自低頭，假裝不是在說自己。","說完之後，隱約聽得見廣播員嘆了一口氣。","候診區有人鼓掌。","有三個人同時站了起來，又同時坐了回去。","那段廣播重複了三次，一次比一次溫柔。","實習生認真地把它抄進了筆記本。","走道安靜了兩秒，接著每個人都走得比較快。","廣播的尾音拖得很長，像是不想回去上班。"]},
+ {f:"全院群組跳出一則訊息：「{a}」{b}",a:["冰箱裡那個便當是誰的，它剛剛動了","有人要團購枕頭嗎","請問今天是星期幾，很急","誰把我的椅子換成比較矮的","徵求一個會修心情的人","茶水間的餅乾只剩碎屑，但還是好吃","有沒有人跟我一樣，剛剛才發現自己穿反了","明天的會議改到今天，今天的會議改到昨天","有人看到我的動力嗎，早上還在","謝謝剛剛幫我把水裝滿的人"],
+  b:["十秒內有四十六個人已讀，沒有人回。","主管回了一個大拇指，大家判斷他沒有看內容。","下面整整齊齊排了三十個「加一」。","訊息很快被收回，但大家都看見了，也都懂。","有人回了一張貓的照片，問題就算解決了。","第一個回覆的人寫著：「我也是。」後面就沒有人說話了。","下一則訊息是會議通知，把它推到了很上面。","有人私下傳了一句「我在三樓」，然後就沒事了。"]}];
+
+/* ---------- 飄字鬥嘴 ---------- */
+BANTER.push(["想知道？付費解鎖","有試用版嗎"],["288 萬，拿來","可以分期嗎？"],["你站那邊幹嘛","左邊離心臟近"],["看什麼看","腳麻了走不掉"],["Roar~","學姐早！"],["用 GG Pay","餘額不足…"],["我說過要付錢啊","那叫嘴支付"],["這個太醜了","能動就不要改"],["我煮太多了","還有第二盒嗎"],["自在一點啦","我很自在啊"],["你今天普通","謝謝學姐！"],["看衛教單","看學姐就好"],["青椒吃完","報告，吃完了"],["誰動我椅子？","例行性校正"]);
+
+/* 每章收尾：沒有漏、漏了、打贏 BOSS、BOSS 闖過去（{b}＝BOSS 名稱） */
+var NV_CLEAN=["交班時清點，一件都沒有漏。","值班日誌的「異常」那一欄，畫了一條漂亮的斜線。","漏掉的鳥事：零。漏掉的晚餐：全部。","交班的時候，下一班的人看著空空的走道，以為自己走錯了樓層。","一件都沒漏。有人想拍照留念，手機早就沒電了。","清點完畢，全數處理。沒有人歡呼，大家只是一起坐下來，坐了整整一分鐘。","主管問有沒有漏，大家說沒有。主管看起來有一點失望。","一件都沒漏。有人在白板上畫了一朵小花，沒有人承認是自己畫的。","清點的人數了兩遍，兩遍都是零。他把單子摺好，收進口袋，說要帶回家。","全部擋下來了。喝水的時間到了，大家一起舉起杯墊，因為水還沒有裝。","沒有漏掉任何一件。走道安靜得可以聽見有人在吞口水。","漏掉的數量是零。這個零很圓，大家看了很久。","都處理完了。有人伸了一個懶腰，骨頭的聲音傳得很遠。","交班單上什麼都不用寫。接班的人翻來翻去，以為少拿了一頁。","一件都沒漏，連垃圾桶都是滿的。大家覺得今天特別有始有終。"];
+var NV_LEAK=["沒有人怪誰，只是下一班站得更近了一點。","有人說是自己沒看到，另一個人說是自己站太遠，兩個人搶著認錯。","護理站的馬克杯震掉了一個，大家把碎片掃起來，繼續。","檢討會排在下週，但大家當晚就把位置換好了。","有人在白板上寫下「下次會更好」，旁邊的人補了一句「先下班再說」。","坐鎮的人揮揮手說沒事，繃帶又多纏了一圈。","大家對看了一眼，誰也沒有嘆氣，只是把鞋帶重新綁緊。","有人把數字寫得很小很小，像是這樣就會比較少。","有人去把絆倒大家的那條延長線收好了，沒有說是誰絆倒的。","晚一點有人發現，自己桌上多了一顆糖。每個人桌上都有。","紀錄的人停下筆，改寫成：大家都盡力了。","有人說剛才那一下是他的錯，被三個人同時說不是。"];
+var NV_BOSSW=["那一戰打得很久，最後倒下的是{b}，不是護理站。","{b}倒下的時候，走道跟著震了一下。大家站著喘了一會兒，才想起來可以坐下。","{b}終於不動了。有人伸出一根手指戳了戳，確認牠也下班了。","最後那一下是誰打的，大家到現在還在互相推讓。{b}已經沒有意見了。","{b}被送走之後，地上留下一塊乾淨的方形。那是整條走道最乾淨的地方。","沒有人記得打了多久，只記得{b}倒下的時候，咖啡已經涼了兩次。","{b}倒了。大家沒有擊掌，因為手都舉不起來。","處理紀錄上，{b}那一欄只寫了四個字：請假，長期。","{b}一倒，全場先安靜，然後有人說：「那我可以去洗手間了嗎？」"];
+var NV_BOSSL=["{b}還是闖了過去，護理站付出了代價。","{b}走過去的時候，頭也沒有回。大家看著牆上的裂縫，先把彼此扶了起來。","沒有攔住{b}。有人說下次站前面一點，有人說下次一起站。","{b}進了護理站，坐了一下，把東西弄得一團亂才走。大家默默開始收拾。","{b}過去了。有人把掉在地上的名牌一塊一塊撿起來，擦乾淨，別回每個人的胸口。"];
+
+/* ---------- 併入 story.js 的事件與 BOSS 登場（在 story.js 之後執行） ---------- */
+function nvJoin(){
+  Object.keys(NV_EVX).forEach(function(k){NV_EVX[k].forEach(function(t){EV[k].v.push(t.split("|"));});});
+  Object.keys(BOSS_X).forEach(function(k){BOSS_LINE[k]=BOSS_LINE[k].concat(BOSS_X[k]);});
+}
 
 /* ================= 併肩作戰的故事 =================
    戰鬥中只記「第幾班發生了什麼、幾次」，一局約幾 KB；結束後才把事件組成故事。
@@ -4390,7 +4800,7 @@ var EV={
   shock:{n:"熱脹冷縮",m:["ice","red"],p:6,c:.6,v:[
     ["醫檢師先把鳥事凍住，急診醫師再補上一團火。一冷一熱，再硬的殼都裂了。","ice:溶血了，重抽一管！","red:先別抽，先燒。"],
     ["一個負責冷靜，一個負責發火。這兩位在{w}配合得剛剛好。","ice:你的體溫是不是有點高？","red:那是脾氣。"],
-    ["鳥事剛結好一層霜，火就到了。啪的一聲，像冰塊掉進熱茶。","ice:檢體毀了。","red:病也好了。"]]},
+    ["鳥事剛結好一層霜，火就到了。啪的一聲，像冰塊掉進熱茶。","ice:檢體毀了。","red:反正牠也沒掛號。"]]},
   steam:{n:"蒸汽爆",m:["red","blue"],p:4,c:.8,v:[["急診醫師的火遇上護理師的水，砰的一聲，整條走道變成三溫暖。","blue:你可不可以先冷靜一下？","red:我上次冷靜是禮拜幾？"],
     ["水和火同時抵達，誰也不讓誰，最後讓步的是空氣。","red:好熱。","blue:你自己點的火。"]]},
   splash:{n:"水花濺射",m:["blue","cup"],p:6,c:2,v:[
@@ -4402,10 +4812,10 @@ var EV={
   pkg:{m:["blue"],p:6,v:[
     ["{w}正忙，護理師的手機忽然響了。","blue:我的宅配到貨了！","她的動作瞬間變快，旁邊的同事也精神一振。箱子裡是什麼，她說是秘密。"],
     ["宅配又來了，{w}一共簽收 {n} 次。","pink:妳到底買了什麼？","blue:下班的心情。"],
-    ["電梯門一開，出來的不是鳥事，是一個紙箱。","blue:我的！那是我的！","她跑得比急救還快。旁邊的人說，如果每天都有宅配，這間醫院就不用請人了。"]]},
+    ["電梯門一開，出來的不是鳥事，是一個紙箱。","blue:我的！那是我的！","她跑得比廣播還快。旁邊的人說，如果每天都有宅配，這間醫院就不用請人了。"]]},
   off:{m:["diet"],p:5,v:[
     ["前一刻還端著健康餐的營養師，忽然放下沙拉，插上吸管。","diet:營養師下班了！珍奶是我自己要喝的！","珍珠像機關槍一樣掃過去，沒有一隻鳥事攝取到纖維。"],
-    ["「我下班了。」營養師說，然後從櫃子裡拿出一杯全糖的。","diet:早上那些話，是對病人說的。","她喝得很開心，珍珠射得很準。"]]},
+    ["「我下班了。」營養師說，然後從櫃子裡拿出一杯料加到滿的珍奶。","diet:早上那些話，是對病人說的。","她喝得很開心，珍珠射得很準。"]]},
   roar:{m:["diet"],p:7,v:[
     ["有鳥事對著營養師說：「這個沙拉有點少耶。」","她身後浮現一隻老虎。","diet:Roar~","整條走道安靜下來，有幾隻鳥事直接往回跑，再也沒有人嫌沙拉少。"],
     ["老虎在{w}出現了 {n} 次。","it:她平常不是這樣的。","大家看著他，他補了一句：「平常更兇。」"],
@@ -4428,8 +4838,8 @@ var EV={
     ["{x}才剛打開，營養師的眼睛亮得比急診的燈還亮。","diet:這份熱量不算，我說了算。","全院最懂熱量的人都這樣說了，沒有人有立場反對。資訊大學長把最大的那一塊夾給她，自己負責擦桌子。"],
     ["{w}能吃到{x}，營養師的心情好到連鳥事都看得出來。","diet:今天誰都不准惹我生氣。","it:那我呢？","diet:你可以惹一次。","他把那一次很珍惜地留著，到交班都沒有用掉。"],
     ["有人問營養師，半夜吃{x}，衛教單上不是說不行嗎？","diet:衛教單是上班時間寫的。","資訊大學長在旁邊用力點頭，嘴裡還有一塊。"]]},
-  tease:{m:["it","diet"],p:6,v:[["營養師雙手抱胸，等著資訊大學長開口。","diet:叫學姐。","it:學姐好！","明明是他比較大。{w}他一共叫了 {n} 次，一次比一次順口。"],["營養師戳了一下資訊大學長的手臂，說是在測反應。","it:反應正常。","diet:我看是不太正常，你在笑什麼？","他沒有回答，只是把手臂又往前伸了一點。"],
-    ["走道明明很寬，營養師偏偏走到資訊大學長正前方。","diet:你擋到我了。","他往旁邊讓一步，她也往旁邊走一步，又擋到了。","it:是我的錯。","旁邊的人看不下去，開始擦一塊已經很乾淨的玻璃。"],["資訊大學長被營養師唸了很久，臉上的表情卻像剛領到年終。","有人問他是不是聽不懂。","it:聽得懂啊，她今天跟我講了很多話。"]]},
+  tease:{m:["it","diet"],p:6,v:[["營養師雙手抱胸，等著資訊大學長開口。","diet:叫學姐。","it:學姐好！","明明是他比較大。{w}他一共叫了 {n} 次，一次比一次順口。"],["營養師戳了一下資訊大學長的右手臂，說是在測反應。","it:反應正常。","diet:我看是不太正常，你在笑什麼？","他沒有回答，只是把手臂又往前伸了一點。"],
+    ["走道明明很寬，營養師偏偏走到資訊大學長正前方。","diet:你擋到我了。","他往旁邊讓一步，她也往旁邊走一步，又擋到了。","it:是我的錯。","旁邊的人看不下去，開始整理一疊已經很整齊的表單。"],["資訊大學長被營養師唸了很久，臉上的表情卻像剛領到年終。","有人問他是不是聽不懂。","it:聽得懂啊，她今天跟我講了很多話。"]]},
   teapity:{m:[],p:6,v:[["「{x}」綠茶垂著眼睛說。最近的那位同事手一軟，武器放了下來。","等他回過神，她已經往前走了三公尺，連步伐都很可愛。"],["綠茶抱住主管的大腿：「{x}」","全隊的火力頓時少了一截。不是打不到，是怕打到主管。"]]},
   teaflip:{m:[],p:8,v:[["打到一半，綠茶忽然不哭了。瓶身的標籤轉了半圈，「清新」變成了「心機」。","「不裝了。」她說，連聲音都低了八度。","大家反而鬆了一口氣。這樣比較好下手。"],["綠茶的標籤翻面的那一刻，走道的溫度好像降了兩度。","她舉起手機，對著每個人拍了一張。大家對著鏡頭，誰也沒有停手。"]]},
   teatell:{m:[],p:6,v:[["「{x}」綠茶按下快門。三秒後，有同事的手機響了，是主管。","他去了一趟會議室，回來的時候什麼都沒說，只是打得比剛才更用力。"]]},
@@ -4476,15 +4886,16 @@ var BOSS_LINE={bossMini:[["卡紙印表機一路吐著號碼牌走過來，沒�
   tycoon:[["開分院的大老闆帶著剪刀和彩帶出現，走到哪，分院就開到哪。","rock:要展店可以，先把加班費付清。"],["鞭炮聲從走道另一頭傳來。大老闆剪綵的速度，比大家請假的速度快得多。"],["大老闆走進來的時候，手上拿著一疊合約和一把剪刀。合約是給員工的，剪刀是給預算的。"]],
   boss:[["評鑑大魔王來了。全場最大的印章，一蓋下去，地板都在震。","oatchi:資料都準備好了，讓他看，看到他累為止。"],["評鑑大魔王翻開檢查表，總共九百頁，第一頁寫著：笑容。","全場的人一起笑了，笑得非常累。"],["印章落下的那一刻，牆上所有的獎狀都歪了。","評鑑大魔王說：「獎狀歪了，扣一分。」"]]};
 
+nvJoin();                                                     /* 併入 tales.js 的加量寫法 */
 /* 這幾班裡第一個符合的班別（白班／小夜／大夜） */
 function storyShift(a,z,k){for(var w=a;w<=z;w++)if(w<16&&shiftName(w).indexOf(k)>=0)return w;return a;}
 function storyPeople(m){var h=storyLog().hire;return m.every(function(k){return h[k];});}
 /* 這個事件還有哪一種寫法能用：沒寫過、會開口的人都在場，只發生一次的不用「共 N 次」的寫法。
    有好幾種時，最近幾局用過的排後面，其餘看種子 */
 function storyPick(k,seen,n,nv){
-  var best=-1,bs=-9;EV[k].v.forEach(function(v,i){
+  var best=-1,bs=-99;EV[k].v.forEach(function(v,i){
     if(seen[k+i]||(n<2&&v.join("").indexOf("{n}")>=0)||!v.every(function(s){var m=/^(\w+):/.exec(s);return !m||storyLog().hire[m[1]];}))return;
-    var at=nv.old.indexOf("ev_"+k+i),c=nv.rnd("ev_"+k+i)-(at<0?0:3-at/60);if(c>bs){bs=c;best=i;}});
+    var at=nv.old.indexOf("ev_"+k+i),c=nvScore(at,nv.rnd("ev_"+k+i));if(c>bs){bs=c;best=i;}});
   return best;
 }
 /* 把事件組成段落。輸出 [{h:"章名",b:[{t:"旁白"}|{who:"代號",t:"台詞"}]}] */
@@ -4497,15 +4908,16 @@ function buildStory(win){
     if(m&&TOWERS[who]){if(H[who])b.push({who:who,t:fill(m[2],e,w)});}else b.push({t:fill(s,e,w)});});}      /* 沒請的人不會出現在故事裡 */
   /* 序幕：第一班就在場的人 */
   var first=ORDER.filter(function(k){return (L.w[1]||{})["hire_"+k];}),b=[];
-  put(b,nv.open.concat(nv.wx1,NV_MAP[currentMap]||[]),{n:1},1);
-  if(first.length)b.push({t:"第一批站上崗位的是"+first.map(name).join("、")+"。"});
-  first.slice(0,3).forEach(function(k){b.push({who:k,t:QUOTES[k]});});
+  put(b,nv.open.concat(nv.wx1,nv.map),{n:1},1);
+  if(first.length)b.push({t:nv.crew.replace("{c}",first.length>1?first.slice(0,-1).map(name).join("、")+"和"+name(first[first.length-1]):name(first[0]))});
+  first.slice(0,3).forEach(function(k){b.push({who:k,t:nv.say[k]||QUOTES[k]});});
   out.push({h:"序幕　打卡",b:b});
   /* 事件的順位：重要度為主，加上種子的變化；同一局寫過、最近幾局寫過的往後排 */
   /* 章名取這一章的橋段，已經用過就換下一個 */
-  var heads=[];function headOf(c){var H=c.s.concat(c.foe||[]).map(function(q){return q.h;}).concat(["還沒下班","又是忙碌的一天","誰去關一下電話","交班之前"]).filter(function(h){return heads.indexOf(h)<0;}),h=H[0]||"還沒下班";heads.push(h);return h;}
-  function rank(c){var at=Math.max.apply(null,EV[c.k].v.map(function(v,i){var x=nv.old.indexOf("ev_"+c.k+i);return x<0?-1:90-x;}));return EV[c.k].p-(used[c.k]||0)*3+nv.rnd("rank"+c.k+out.length)*3-(at<0?0:at/22);}
-  var tally=[0,0];
+  var heads=[];function headOf(c){var H=c.s.concat(c.foe||[]).map(function(q){return q.h;}).concat(["還沒下班","又是忙碌的一天","誰去關一下電話","交班之前","下一位","便當涼了","印章在誰那裡","走道盡頭","請稍候","只差一個章","椅子還是熱的","等一下再說"].map(function(h,i){return {h:h,s:nv.rnd("head"+i)};}).sort(function(p,q){return p.s-q.s;}).map(function(q){return q.h;})).filter(function(h){return heads.indexOf(h)<0;}),h=H[0]||"還沒下班";heads.push(h);return h;}
+  /* 還有沒寫過的寫法就照重要程度；全部寫過的，看最久沒用的那一種是多久以前 */
+  function seenAt(c){return nv.old.indexOf("ev_"+c.k+storyPick(c.k,used,c.n,nv));}
+  function rank(c){var at=seenAt(c);return EV[c.k].p-(used[c.k]||0)*3+nv.rnd("rank"+c.k+out.length)*3-(at<0?0:Math.max(2,10-at/60));}
   for(var a=1;a<=last;a+=size){
     var z=Math.min(last,a+size-1),C={},boss=[],lost=0,cards=[],w;
     for(w=a;w<=z;w++){var E=L.w[w]||{};
@@ -4518,21 +4930,21 @@ function buildStory(win){
       });}
     /* 每章最多三個片段：先挑重要而且還沒寫過的 */
     var pick=Object.keys(C).map(function(k){return C[k];}).filter(function(c){return storyPick(c.k,used,c.n,nv)>=0&&(c.k!=="hack"||!C.hackwin)&&(c.k!=="cut"||!C.cutin||!H.pink)&&(c.k!=="crack"||!C.broken)&&(c.k!=="fish"||!C.shark)&&(c.k!=="drunk"||!C.drunkbye);})
-      .sort(function(p,q){return rank(q)-rank(p)||p.w-q.w;}).slice(0,2).sort(function(p,q){return p.w-q.w;});
+      .sort(function(p,q){return rank(q)-rank(p)||p.w-q.w;}).slice(0,2).filter(function(c,i){var at=seenAt(c);return !i||at<0||at>=NV_FRESH;}).sort(function(p,q){return p.w-q.w;});
     var chp=nv.ch[out.length-1],scene=function(q){if(q.pic)b.push({pic:q.pic});put(b,q.t,{n:1},q.time?storyShift(a,z,q.time):a);b.push({gap:1});};
     b=[];put(b,chp.open,{n:1},chp.at);b.push({gap:1});if(chp.s[0])scene(chp.s[0]);
     pick.forEach(function(c){var i=storyPick(c.k,used,c.n,nv);used[c.k]=(used[c.k]||0)+1;used[c.k+i]=1;put(b,EV[c.k].v[i],c,c.w);b.push({gap:1});});
     cards=cards.filter(function(k){return !used["c_"+k];});
     if(chp.foe)scene(chp.foe);
-    chp.s.slice(1).forEach(scene);if(chp.late)scene({t:chp.late});
+    chp.s.slice(1).forEach(scene);if(chp.late)scene({t:chp.late});if(chp.scrap)scene({t:chp.scrap});
     if(cards.length&&b.length<26){used["c_"+cards[0]]=1;b.push({t:CARD_LINE[cards[0]]},{gap:1});}
     boss.slice(-1).forEach(function(q){
       var i=used["b_"+q[1]];used["b_"+q[1]]=1;
-      if(i)b.push({t:shiftName(q[0])+"，"+FOES[q[1]].name+"又來了，這次大家連開場白都省了。"});else{var B=BOSS_LINE[q[1]],bi=0,bs=-9;B.forEach(function(v,n){if(!v.every(function(t){var m=/^(\w+):/.exec(t);return !m||H[m[1]];}))return;var at=nv.old.indexOf("bo_"+q[1]+n),c=nv.rnd("bo_"+q[1]+n)-(at<0?0:3-at/60);if(c>bs){bs=c;bi=n;}});nv.used.push("bo_"+q[1]+bi);put(b,B[bi],{n:1},q[0]);}
-      b.push({t:q[2]?"那一戰打得很久，最後倒下的是"+FOES[q[1]].name+"，不是護理站。":FOES[q[1]].name+"還是闖了過去，護理站付出了代價。"},{gap:1});});
+      if(i)b.push({t:shiftName(q[0])+"，"+FOES[q[1]].name+"又來了，這次大家連開場白都省了。"});else{var B=BOSS_LINE[q[1]],bi=0,bs=-99;B.forEach(function(v,n){if(!v.every(function(t){var m=/^(\w+):/.exec(t);return !m||H[m[1]];}))return;var at=nv.old.indexOf("bo_"+q[1]+n),c=nvScore(at,nv.rnd("bo_"+q[1]+n));if(c>bs){bs=c;bi=n;}});nv.used.push("bo_"+q[1]+bi);put(b,B[bi],{n:1},q[0]);}
+      b.push({t:nv.line(q[2]?"bossW":"bossL",q[2]?NV_BOSSW:NV_BOSSL).replace("{b}",FOES[q[1]].name)},{gap:1});});
     if(!pick.length&&!chp.s.length&&!chp.foe&&!boss.length)b.push({t:"沒有什麼驚天動地的事。大家各自守著自己的位置，把鳥事一件一件處理掉，"+["有時候這樣就很了不起了。","值班日誌上只寫了兩個字：正常。","有人哼起了歌，走音的，沒有人阻止。","便當冷了又熱，熱了又冷，大家還在。"][out.length%4]});
-    else if(!lost&&z<=done)b.push({t:["交班時清點，一件都沒有漏。","值班日誌的「異常」那一欄，畫了一條漂亮的斜線。","漏掉的鳥事：零。漏掉的晚餐：全部。","交班的時候，下一班的人看著空空的走道，以為自己走錯了樓層。","一件都沒漏。有人想拍照留念，手機早就沒電了。","清點完畢，全數處理。沒有人歡呼，大家只是一起坐下來，坐了整整一分鐘。","主管問有沒有漏，大家說沒有。主管看起來有一點失望。"][(Math.floor(nv.rnd("clean")*7)+tally[0]++)%7]});
-    else if(lost>=3)b.push({t:"漏了 "+lost+" 件鳥事。"+["沒有人怪誰，只是下一班站得更近了一點。","有人說是自己沒看到，另一個人說是自己站太遠，兩個人搶著認錯。","護理站的馬克杯震掉了一個，大家把碎片掃起來，繼續。","檢討會排在下週，但大家當晚就把位置換好了。","有人在白板上寫下「下次會更好」，旁邊的人補了一句「先下班再說」。","坐鎮的人揮揮手說沒事，繃帶又多纏了一圈。"][(Math.floor(nv.rnd("leak")*6)+tally[1]++)%6]});
+    else if(!lost&&z<=done)b.push({t:nv.line("clean",NV_CLEAN)});
+    else if(lost>=3)b.push({t:"漏了 "+lost+" 件鳥事。"+nv.line("leak",NV_LEAK)});
     while(b.length&&b[b.length-1].gap)b.pop();
     out.push({h:"第"+"一二三四五六七八九"[out.length-1]+"章　"+headOf(chp)+"（"+(a===z?shiftName(a):shiftName(a)+"～"+shiftName(z))+"）",b:b});
   }
@@ -4545,8 +4957,8 @@ function buildStory(win){
     if(S.wave>16)b.push({t:"其實早在第十五班就可以下班了，是他們自己決定再多陪彼此走一段，又多撐了 "+(done-15)+" 班。"});}
   put(b,nv.wx2,{n:1},S.wave);
   nv.tail.concat(nv.foe.length?[nv.foe]:[]).forEach(function(t){b.push({gap:1});put(b,t,{n:1},S.wave);});b.push({gap:1});
-  var end=crew.indexOf("oatchi")>=0?"oatchi":crew[0];
-  if(end)b.push({who:end,t:win?"辛苦了。明天……明天再說。":"辛苦了。明天見。"});
+  var end=crew[Math.floor(nv.rnd("end")*crew.length)];
+  if(end)b.push({who:end,t:nv.bye});
   out.push({h:win?"尾聲　準時下班":"尾聲　理智線斷了",b:b});
   nvSave(nv,Object.keys(used).filter(function(k){return /^[a-z]+\d$/.test(k);}).map(function(k){return "ev_"+k;}));
   return out;
@@ -9023,7 +9435,7 @@ window.HospitalGame={state:function(){return S;},place:placeTower,start:startWav
 /* ================= 版本號 =================
    規則：ver.年月日.英文字母。每次更新都要改這一行；
    同一天第 1 版用 A，之後依序 B、C…Z，換日後從 A 重新開始。 */
-var APP_VERSION="ver.20261227.M";
+var APP_VERSION="ver.20261227.O";
 $("appVersion").textContent=APP_VERSION;
 /* ================= 開頭畫面 ================= */
 (function buildTitle(){

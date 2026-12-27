@@ -320,7 +320,7 @@ summary { cursor: pointer; color: var(--ink); }
 const W = 960, H = 540, GY = 430, PX = 170;
 const cv = document.getElementById('game');
 let ctx = cv.getContext('2d');
-const VER = 'ver.20261227.J';
+const VER = 'ver.20261227.K';
 let scale = 1;
 /* 畫風：A = 靠北醫院 Q 版，C = 病歷紙塗鴉。任何時候都能切，不影響遊戲進度 */
 let skin = 'A', role = 'it';
@@ -1221,28 +1221,69 @@ const storyList = k => [
   ...Object.keys(BOSSES).flatMap(b => ['w', 'l'].map(r => [`b_${k}_${b}_${r}`, BOSS_OS[k][b][r], `${BOSSES[b].name}・${r === 'w' ? '打退' : '沒打退'}`])), ...END_TALK[k].map((l, i) => [`e_${k}_${i}`, l, '結局']),
   ...Object.entries(DAY_TALK).flatMap(([d, l]) => l.map((q, i) => [`d_${k}_${d}_${i}`, q.t, '插曲'])).filter(q => seen[q[0]])]   // 特殊日子看過才列出，不預告;
 /* ---------- 線上紀錄（Supabase，與靠北醫院系列共用資料表） ----------
-   gamelogin：每次按「登入」一筆　gamecount：每開一局 +1（資料庫函式 add_play）　gamedata：每局結束或離開一筆
-   NET 由打包線上版時填入；頁面版沒有連線，整個功能關閉。
-   先寫進本機待送區，確定存好才刪除，斷線不會漏，也不會卡住遊戲。 */
+   每次「員工登入」產生一個 uuid，直到換人登入或重新開啟網頁為止都用同一個：
+     1. gamecount：本遊戲那一列 count +1，並更新 created_at（台灣時間）；沒有這一列才新增
+     2. gamelogin：新增一筆
+     3. gamedata ：同一 uuid＋gameid 只有一筆，有就更新。這次登入跑的每一局都放在 playerdata.runs
+   先寫進本機待送區，確定存好才刪除，斷線不會漏，也不會卡住遊戲。
+   NET 由打包線上版時填入；頁面版沒有連線，整個功能關閉。 */
 const NET = {"url": "https://xcejdjjlbrncmbmrzhvz.supabase.co", "key": "sb_publishable_ylAAS3QrYzSnwdRAVbsAvQ_CwtSNCV2", "game": "G003"};
-const NK = { box: 'offduty-run-outbox', leave: 'offduty-run-leave', nick: 'offduty-run-nick', dev: 'offduty-run-device' }, netS = { ok: 0, err: '', busy: false };
+const NK = { box: 'offduty-run-outbox2', old: 'offduty-run-outbox', leave: 'offduty-run-leave', nick: 'offduty-run-nick', dev: 'offduty-run-device' }, netS = { ok: 0, err: '', busy: false };
 const lsG = k => { try { return JSON.parse(localStorage.getItem(k)); } catch (e) { return null; } }, lsS = (k, v) => { try { v === null ? localStorage.removeItem(k) : localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} };
 const netId = () => Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 8);
+// 標準 uuid（v4）；舊瀏覽器或非 https 沒有 randomUUID 時自己組
+function uuid4() { try { if (crypto.randomUUID) return crypto.randomUUID(); } catch (e) {} const b = crypto.getRandomValues(new Uint8Array(16)); b[6] = b[6] & 15 | 64; b[8] = b[8] & 63 | 128; const h = [...b].map(x => (x + 256).toString(16).slice(1)).join(''); return `${h.slice(0, 8)}-${h.slice(8, 12)}-${h.slice(12, 16)}-${h.slice(16, 20)}-${h.slice(20)}`; }
 const twTime = t => new Date((t || Date.now()) + 288e5).toISOString().slice(0, 19) + '+08:00';
-let closingNow = false, memBox = [];                                         // localStorage 不能用時的備援
-const netBox = () => { const b = lsG(NK.box); return Array.isArray(b) ? b : memBox; }, setBox = b => { memBox = b; lsS(NK.box, b); };
-const netPost = it => { const body = JSON.stringify(it.d); return fetch(NET.url + '/rest/v1/' + it.t, { method: 'POST', keepalive: new Blob([body]).size < 60000, headers: { apikey: NET.key, 'Content-Type': 'application/json', Prefer: 'return=minimal' }, body }); };
-function netAdd(t, d, closing) { if (!NET) return; setBox([...netBox(), { id: netId(), t, d, closing: closing ? 1 : 0 }].slice(-60)); netFlush(); }
-// 關閉網頁時送出的那筆，不知道有沒有成功：補送前先用 recordId 查一次，避免重複
-const netSaved = it => !it.closing || it.t !== 'gamedata' ? Promise.resolve(false) : fetch(`${NET.url}/rest/v1/gamedata?select=id&playerdata->>recordId=eq.${it.d.playerdata.recordId}&limit=1`, { headers: { apikey: NET.key } }).then(r => r.ok ? r.json() : []).then(a => a.length > 0);
-function netFlush(skip = []) {
-  if (!NET || netS.busy) return; if (!skip.length) netS.err = '';
-  const it = netBox().find(x => !skip.includes(x.id)); if (!it) { netUI(); return; } netS.busy = true;
-  // 正在關頁：直接送，來不及查
-  (closingNow || !it.closing ? netPost(it) : netSaved(it).then(had => had ? { ok: true } : netPost(it))).then(r => { netS.busy = false; if (r.ok || r.status === 409) { netS.ok++; setBox(netBox().filter(x => x.id !== it.id)); } else { netS.err = r.status === 404 ? '資料庫缺少資料表或函式' : `資料庫拒絕（${r.status}）`; skip.push(it.id); } netUI(); netFlush(skip); }, () => { netS.busy = false; netS.err = '連不上資料庫'; netUI(); });
+let memBox = null;                                                            // localStorage 不能用時的備援
+const netBox = () => { if (memBox) return memBox; const b = lsG(NK.box); return Array.isArray(b) ? b : []; };
+function setBox(b) { try { localStorage.setItem(NK.box, JSON.stringify(b)); memBox = null; } catch (e) { memBox = b; } }
+const netErr = (status, b) => Object.assign(new Error(b && b.message || 'HTTP ' + status), { status, code: b && b.code || '' });
+async function netCall(m, path, body, rep) {
+  const t = body ? JSON.stringify(body) : undefined, ac = new AbortController(), tm = setTimeout(() => ac.abort(), 15000);
+  try {                                                                       // keepalive：關閉分頁時也送得出去（瀏覽器限制 64KB）
+    const r = await fetch(`${NET.url}/rest/v1/${path}`, { method: m, keepalive: m !== 'GET' && (!t || new Blob([t]).size < 60000), signal: ac.signal, headers: { apikey: NET.key, 'Content-Type': 'application/json', ...(m === 'GET' ? {} : { Prefer: rep ? 'return=representation' : 'return=minimal' }) }, body: t });
+    const x = await r.text(); let j = null; try { j = x ? JSON.parse(x) : null; } catch (e) {} if (!r.ok) throw netErr(r.status, j); return j;
+  } finally { clearTimeout(tm); }
 }
-function netText() { if (!NET) return '這個版本沒有連線，紀錄只存在這台裝置'; const n = netBox().length; return netS.err ? `${netS.err}，${n} 筆先存在這台裝置，下次開啟會補送` : n ? `傳送中，還有 ${n} 筆` : netS.ok ? `正常，這次已存 ${netS.ok} 筆` : '已開啟'; }
+// 1. 次數 +1：把讀到的數字當條件更新，別人剛好先加了就重讀再加，不會少算
+async function putCount() {
+  for (let n = 0; n < 9; n++) {
+    const r = await netCall('GET', `gamecount?select=id,count&gameid=eq.${NET.game}&order=id.asc&limit=1`);
+    if (!r.length) return netCall('POST', 'gamecount', { gameid: NET.game, count: 1 });
+    // created_at 用台灣時間、不帶時區，和資料表預設值的寫法一致
+    const u = await netCall('PATCH', `gamecount?id=eq.${r[0].id}&count=${r[0].count === null ? 'is.null' : 'eq.' + r[0].count}&select=id`, { count: (r[0].count || 0) + 1, created_at: twTime().slice(0, 19) }, true);
+    if (u && u.length) return; await new Promise(ok => setTimeout(ok, 60 + Math.random() * 200));
+  }
+  throw netErr(403, { message: '次數更新不了' });
+}
+// 2. 登入：重送前先查 uuid，避免存兩筆
+async function putLogin(it) { if (it.n > 1 && (await netCall('GET', `gamelogin?select=id&uuid=eq.${it.u}&gameid=eq.${NET.game}&limit=1`)).length) return; return netCall('POST', 'gamelogin', { uuid: it.u, gameid: NET.game, ...it.d }); }
+// 3. 遊玩紀錄：先更新，沒有這一筆才新增
+async function putData(it) { const r = await netCall('PATCH', `gamedata?uuid=eq.${it.u}&gameid=eq.${NET.game}&select=id`, it.d, true); if (!r || !r.length) return netCall('POST', 'gamedata', { uuid: it.u, gameid: NET.game, ...it.d }); }
+const PUT = { count: putCount, login: putLogin, data: putData }, PUTN = { count: '登入次數', login: '登入紀錄', data: '遊玩紀錄' };
+// 遊玩紀錄在待送區裡只留最新的一份
+function netAdd(t, u, d) { if (!NET) return; setBox([...netBox().filter(x => !(t === 'data' && x.t === 'data' && x.u === u)), { id: netId(), t, u, d }].slice(-40)); netFlush(); }
+// 一筆一筆送；某一筆失敗就先跳過，不擋後面的，留著下次開啟或恢復連線再送
+async function netFlush(skip = []) {
+  if (!NET || netS.busy) return; if (!skip.length) netS.err = '';
+  const b = netBox(), it = b.find(x => !skip.includes(x.id)); if (!it) { netUI(); return; }
+  netS.busy = true; it.n = (it.n || 0) + 1; setBox(b);
+  try { await PUT[it.t](it); netS.ok++; setBox(netBox().filter(x => x.id !== it.id)); } catch (e) { netS.err = e.status ? `${PUTN[it.t]}：${netWhy(e)}` : '連不上資料庫'; skip.push(it.id); if (!e.status) { netS.busy = false; netUI(); return; } }
+  netS.busy = false; netUI(); netFlush(skip);
+}
+const netWhy = e => e.status === 401 || e.status === 403 || e.code === '42501' ? '沒有寫入權限（請檢查 RLS 與 anon 權限）' : e.code === '42703' || e.code === 'PGRST204' ? '資料表欄位對不上：' + e.message : e.status === 404 ? '找不到資料表' : `資料庫拒絕（${e.status}）${e.message}`;
+function netText() { if (!NET) return '這個版本沒有連線，紀錄只存在這台裝置'; const n = netBox().length; return netS.err ? `${netS.err}，${n} 筆先存在這台裝置，下次開啟會補送` : n ? `傳送中，還有 ${n} 筆` : netS.ok ? `正常，這次已寫入 ${netS.ok} 次` : '已開啟，登入後開始記錄'; }
 function netUI() { const e = document.getElementById('netT'); if (e) e.textContent = netText(); }
+// 設定裡的「檢查連線」：只讀取，逐表回報這次登入有沒有寫進去
+async function netCheck(box) {
+  const out = [`遊戲代號 ${NET.game}`, netU ? `這次登入 ${netU}` : '這次還沒有登入，只檢查資料表'], u = netU || uuid4(), show1 = () => { box.innerHTML = out.map(x => `<span>${escH(x)}</span>`).join('<br>'); };
+  const run = async (t, path, f) => { try { out.push(`${t}：${f(await netCall('GET', path) || [])}`); } catch (e) { out.push(`${t}：${e.status ? netWhy(e) : '連不上資料庫，請確認網路'}`); } show1(); };
+  show1(); await netFlush();
+  await run('gamecount', `gamecount?select=count,created_at&gameid=eq.${NET.game}&order=id.asc`, r => r.length ? `累計 ${r[0].count} 次，更新時間 ${String(r[0].created_at).slice(0, 19).replace('T', ' ')}${r.length > 1 ? `（有 ${r.length} 列重複）` : ''}` : '還沒有這個遊戲的資料');
+  await run('gamelogin', `gamelogin?select=playerid&uuid=eq.${u}&gameid=eq.${NET.game}`, r => !netU ? '欄位正確' : r.length ? `已寫入（${r[0].playerid}）` : '查不到這次登入');
+  await run('gamedata', `gamedata?select=playerid,status:playerdata->>status&uuid=eq.${u}&gameid=eq.${NET.game}`, r => !netRuns.length ? '欄位正確，開始跑之後才會寫入' : r.length ? `已寫入 ${r.length} 筆，狀態「${r[0].status}」` : '查不到這次的紀錄');
+  const n = netBox().length; out.push(n ? `待送 ${n} 筆` : '全部送出'); show1();
+}
 /* 隨機裝置代號：分辨同名的人用，與硬體或身分無關 */
 let devMem = ''; function deviceId() { let d = lsG(NK.dev) || devMem; if (typeof d !== 'string' || !d) { d = 'd-' + netId(); lsS(NK.dev, d); } return devMem = d; }
 function clientInfo() {
@@ -1258,10 +1299,11 @@ const cleanNick = x => Array.from(String(x || '').replace(/[\u0000-\u001f\u007f\
 const autoNick = () => cleanNick(NICK_A[Math.floor(Math.random() * NICK_A.length)] + NICK_B[Math.floor(Math.random() * NICK_B.length)]);
 const nickSaved = () => cleanNick(lsG(NK.nick) || lsG('kbh_tower_nick') || nick);
 const escH = s => String(s).replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';');
-let nick = '', loginId = '', signed = false;
+let nick = '', netU = '', loginAt = '', netRuns = [], signed = false;     // netU：這次登入的 uuid；netRuns：這次登入跑過的每一局
 function doLogin(n, auto) {
-  nick = n; signed = true; lsS(NK.nick, n); loginId = netId();
-  netAdd('gamelogin', { playerid: n, logindata: { loginId, deviceId: deviceId(), gameid: NET ? NET.game : '', version: VER, loginAt: twTime(), autoName: !!auto, device: matchMedia('(pointer:coarse)').matches ? '手機或平板' : '電腦', client: clientInfo(), playsBefore: lsG('offduty-run-plays') || 0, bests: { 簡單: bests.easy, 普通: bests.normal, 困難: bests.hard }, storiesSeen: Object.keys(seen).length } });
+  nick = n; signed = true; lsS(NK.nick, n); netU = uuid4(); loginAt = twTime(); netRuns = [];
+  netAdd('count', netU);
+  netAdd('login', netU, { playerid: n, logindata: { uuid: netU, deviceId: deviceId(), gameid: NET ? NET.game : '', version: VER, loginAt, autoName: !!auto, device: matchMedia('(pointer:coarse)').matches ? '手機或平板' : '電腦', client: clientInfo(), playsBefore: lsG('offduty-run-plays') || 0, bests: { 簡單: bests.easy, 普通: bests.normal, 困難: bests.hard }, storiesSeen: Object.keys(seen).length } });
 }
 function askLogin(next) {
   state = 'login'; let ime = false, gave = '';
@@ -1279,24 +1321,31 @@ function askLogin(next) {
 }
 /* ---------- 過程與整局報告 ---------- */
 function rec(k, x) { if (!G || !G.rid) return; if (G.log.length < 260) G.log.push({ k, t: Math.round(G.t), m: meters(), ...x }); }
-function runStart() { G.rid = netId(); G.t0 = Date.now(); G.log = []; G.saved = ''; lsS('offduty-run-plays', (lsG('offduty-run-plays') || 0) + 1); netAdd('rpc/add_play', { p_game_id: NET ? NET.game : '' }); rec('開跑'); }
+function runStart() { G.rid = netId(); G.t0 = Date.now(); G.log = []; lsS('offduty-run-plays', (lsG('offduty-run-plays') || 0) + 1); rec('開跑'); runSave('進行中'); }
 function report(status, story) {
-  return { recordId: netId(), runId: G.rid, loginId, deviceId: deviceId(), nickname: nick, version: VER, status, startedAt: twTime(G.t0), endedAt: twTime(), runMinutes: Math.round(G.t / 6) / 10,
+  return { runId: G.rid, status, startedAt: twTime(G.t0), endedAt: twTime(), runMinutes: Math.round(G.t / 6) / 10,
     job: ROLES[role].name, difficulty: D().name, stage: G.stage, scene: terrainOf(G.stage).name, meters: meters(), score: score(), best: getBest(), clock: clockText(), coins: G.earned, coinsLeft: G.coins,
     story: story || null, artStyle: skin === 'A' ? 'Q版' : '病歷紙塗鴉', music: wantFile && fileState === 'ready' ? '自選曲' : '內建',
     stats: { comboMax: G.comboMax, mobsSmashed: G.smashed, chasers: G.chased, chasersEscaped: G.ghostsOut - G.beaten, chasersBeaten: G.beaten, bosses: G.bossMet, bossesBeaten: G.bossDown, bestMash: G.mashMax, throws: G.throws, ultimates: G.ults, jumps: G.jumpN, slides: G.slideN, hitsTaken: G.hurtN, chests: G.chestN, bought: G.boughtN, auntSaved: !!G.auntUsed, robbed: !G.ghostGrace },
     charms: ITEMS.filter(r => lv(r.id) > 0).map(r => r.name + (lv(r.id) > 1 ? ' Lv' + lv(r.id) : '')), log: G.log };
 }
 const clockText = () => { const m = 30 + Math.floor(G.t / 4); return `${17 + Math.floor(m / 60)}:${String(m % 60).padStart(2, '0')}`; };
-const netRow = (status, story) => ({ gameid: NET.game, playerid: nick || '無名氏', playerdata: report(status, story) });
-function runSave(status, story) { if (!NET || !G || !G.rid) return; netAdd('gamedata', netRow(status, story), closingNow); G.saved = G.rid + meters(); lsS(NK.leave, null); }
+// 存這一局：放進這次登入的紀錄裡，再更新同一筆 gamedata。過程明細只留最近 3 局，其餘保留成績、統計和故事
+function runSave(status, story) {
+  if (!NET || !G || !G.rid || !netU) return; const r = report(status, story), i = netRuns.findIndex(q => q.runId === r.runId);
+  if (i < 0) netRuns.push(r); else netRuns[i] = r; if (netRuns.length > 60) netRuns.shift(); netRuns.slice(0, -3).forEach(q => { delete q.log; });
+  const top = netRuns.reduce((a, b) => b.score > a.score ? b : a); G.savedAt = status;
+  netAdd('data', netU, { playerid: nick || '無名氏', playerdata: { uuid: netU, deviceId: deviceId(), nickname: nick, version: VER, status, loginAt, updatedAt: twTime(), runCount: netRuns.length, bestScore: top.score, bestMeters: top.meters, bestJob: top.job, playMinutes: Math.round(netRuns.reduce((a, b) => a + b.runMinutes, 0) * 10) / 10, runs: netRuns } });
+}
 const playing = () => !!(NET && G && G.rid && ['play', 'pause', 'pick', 'shop'].includes(state));
-function runLeave() { if (playing() && G.saved !== G.rid + meters()) { rec('離開'); runSave('離開'); } }
+function runLeave() { if (playing() && G.savedAt !== '離開') { rec('離開'); runSave('離開'); } }
 if (NET) {
-  // 手機切走常被系統直接關掉：先打草稿，回來就撕掉；沒回來，下次開啟時補送
-  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') { if (playing() && G.saved !== G.rid + meters()) lsS(NK.leave, netRow('離開')); } else lsS(NK.leave, null); });
-  addEventListener('pagehide', () => { closingNow = true; runLeave(); }); addEventListener('pageshow', () => { closingNow = false; }); addEventListener('online', () => netFlush());
-  setTimeout(() => { const d = lsG(NK.leave); lsS(NK.leave, null); if (d) netAdd('gamedata', d); else netFlush(); }, 600);
+  // 切到別的 App 或關閉網頁：更新同一筆；回來繼續跑就改回「進行中」
+  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') runLeave(); else if (playing() && G.savedAt === '離開') runSave('進行中'); });
+  addEventListener('pagehide', runLeave); addEventListener('online', () => netFlush());
+  // 舊版留在本機還沒送出的紀錄：轉成新格式補送
+  (() => { const o = lsG(NK.old), lv = lsG(NK.leave), L = (Array.isArray(o) ? o : []).filter(x => x && x.d), b = netBox(); if (lv) L.push({ t: 'gamedata', d: lv }); L.forEach(({ t, d }) => { const u = uuid4(); if (t === 'gamelogin') b.push({ id: netId(), t: 'count' }, { id: netId(), t: 'login', u, d: { playerid: d.playerid, logindata: { ...d.logindata, uuid: u } } }); else if (t === 'gamedata' && d.playerdata) b.push({ id: netId(), t: 'data', u, d: { playerid: d.playerid, playerdata: { uuid: u, nickname: d.playerid, version: d.playerdata.version, status: d.playerdata.status, runCount: 1, runs: [d.playerdata] } } }); }); if (L.length) setBox(b.slice(-40)); lsS(NK.old, null); lsS(NK.leave, null); })();
+  setTimeout(() => netFlush(), 600);
 }
 
 /* ---------- flow ---------- */
@@ -1502,7 +1551,7 @@ function openShop() {
   state = 'shop';
   shop = { slots: [], refreshes: 0 };
   Music.setLevel(0.4); Music.sfx('chest');
-  shop.talk = shopTalk();
+  shop.talk = shopTalk(); runSave('進行中');
   rollShop(); renderShop();
 }
 function buyItem(i) {
@@ -2771,7 +2820,7 @@ const PAGES = {
     <div class="pr"><b>試聽</b><div class="seg">${[...Object.keys(ROLES).map(k => [k, ROLES[k].name]), ['bossA', 'BOSS 囂張'], ['bossC', 'BOSS 求饒']].map(([k, n]) => `<button type="button" data-try="${k}">${n}</button>`).join('')}</div><small id="tryT" aria-live="polite">關閉時也可以先試聽。</small></div>
     <div class="pr"><b>畫面震動</b>${seg('shake', [['1', '開', vol.shake], ['0', '關', !vol.shake]])}</div>
     <div class="pr"><b>匿稱</b><span>${nick ? escH(nick) : '還沒登入'}</span></div>
-    <div class="pr"><b>線上紀錄</b><span id="netT">${netText()}</span></div>
+    <div class="pr"><b>線上紀錄</b><span id="netT">${netText()}</span>${NET ? '<button type="button" class="ghost" id="netC">檢查連線</button><small id="netR" aria-live="polite"></small>' : ''}</div>
     <div class="pr"><b>回復預設</b><button type="button" class="ghost" data-set="reset" data-v="1">全部回復預設值</button></div><p class="note">這裡的設定會記在這台裝置上，不影響最高分。</p>`; }]
 };
 const TRY = { it: '快點下班，等等還要和學姐去吃飯。', diet: '薪水小偷真難當，趕快下班我要去吃火鍋了。', nurse: '上次去廁所，是上一班的事。', doc: '多喝水，多休息。我說的是別人。', aunt: '才剛掃過，又髒了！', bossA: '我們以員工為重。', bossC: '加薪！我加薪！' };
@@ -2782,6 +2831,7 @@ function renderBook() {
   bookBody.querySelectorAll('[data-demo]').forEach(c => { const w = Math.min(640, Math.round((c.clientWidth || 200) * Math.min(2, devicePixelRatio || 1))); c.width = w; c.height = Math.round(w * c.dataset.r); });
   bookBody.querySelectorAll('[data-set]').forEach(b => b.onclick = () => setPref(b.dataset.set, b.dataset.v));
   for (const [id, k] of [['volM', 'music'], ['volS', 'sfx'], ['volV', 'voiceV']]) { const e = document.getElementById(id); if (e) e.oninput = () => { vol[k] = e.value / 100; e.nextElementSibling.textContent = e.value + '%'; saveVol(); if (k === 'sfx') Music.sfx('coin'); }; }
+  const nc = document.getElementById('netC'); if (nc) nc.onclick = () => netCheck(document.getElementById('netR'));
   bookBody.querySelectorAll('[data-try]').forEach(b => b.onclick = () => { const k = b.dataset.try, s = TRY[k]; document.getElementById('tryT').textContent = `「${s}」`; Music.preview(k, s); });
   paintIcons(); bookDraw = 0; tickBook(0);
 }

@@ -2415,7 +2415,7 @@ function updateTycoon(e,dt){
 /* 被處理掉時的最後一句 */
 function foeBye(e){
   otKill(e);
-  if(e.boss)storyNote("down_"+e.type);
+  if(e.boss)storyNote("down_"+e.type);else if(e.type==="ceo"||e.type==="wokfling")storyNote("met_"+e.type);
   if(e.type==="cutter")addFloat(e.pos.x,e.pos.y,"好啦，我去排隊…","#c2571a",14,1.3);
   else if(e.type==="iso")addFloat(e.pos.x,e.pos.y,"缺失已改善 ✔","#2f5fa0",14,1.3);
   else if(e.type==="ceo")addFloat(e.pos.x,e.pos.y,"我們下一季再檢討…","#2f5fa0",15,1.5);
@@ -3725,12 +3725,217 @@ function extraWaveEnd(){
   if(S.willowDue){S.willowDue=false;fateGear();}
   vipWaveEnd();
 }
+/* ================= 故事支線（世界觀） =================
+   五條人物支線各有四幕與結局，每局抽一條當主線，其他當副線穿插；再加上四位反派的橋段。
+   只在結束後組字，不影響戰鬥，也不使用 Math.random。同一局的種子固定，所以同一局的故事每次打開都一樣。
+   寫法：每行「代號:台詞」是對話，其餘是旁白；會開口的人都在場才會選到。
+   on＝這一章發生過該事件時優先採用；time＝只在該班別使用；q＝旁白提到的人也必須在場。
+   {w}班別 {spot}這張地圖的角落 {snack}零食 {day}過期天數 {me}玩家暱稱 */
+var NV_SNACK=["海苔脆片","草莓夾心酥","鱈魚香絲","蔓越莓牛軋糖","焦糖爆米花","起司蘇打餅","黑糖麻花","芥末豌豆"];
+var NV_SPOT={garden:"大廳的柱子旁",river:"積水最深的轉角",sakura:"花圃旁的長椅邊",farm:"那個怎麼走都會繞回來的轉角",eight:"十字路口正中央",twin:"兩扇大門中間",pincer:"連接東西兩棟的空橋上",ring:"健檢報到處旁"};
+/* 支線：m 主角、h 四幕章名、b 四幕（每幕多種寫法）、win／lose 結局、t 書名 */
+var NV_ARC={
+ signal:{m:["it","diet"],t:["訊號滿格的位置","半糖，去冰","大家都沒有說的那件事"],h:["訊號最好的位置","已陪同觀察","沒有人回答的問題","三秒鐘的黑暗"],b:[
+  [["營養師的位置旁邊沒有網路孔，資訊大學長卻搬了一張椅子過去，說那裡訊號最好。","it:我測過了，滿格。","他測的時候，筆電根本沒有開機。旁邊的人都看見了，低頭繼續忙自己的。"],
+   ["資訊大學長桌上每天中午都會多一個便當。菜色跟病人餐一樣清淡，只多了一顆滷蛋。","it:系統派發的吧。","全院的系統都是他管的，沒有這個功能。"],
+   ["營養師給每個人都開了菜單。輪到資訊大學長，她連問都沒問，直接寫：不要香菜，飯少一點，湯要燙。","diet:猜的。","「猜得真準。」有人說。其他人在桌子底下踢了他一腳。"],
+   {on:"plate",t:["菜盤飛出去、在半空中炸開，前後不到一秒。資訊大學長和營養師誰也沒看誰。","實習生問，這要練多久。大家想了想，說這個不是練的。"]}],
+  [["營養師一個早上送了四張報修單：滑鼠不動、螢幕太亮、鍵盤有點寂寞、沒事了。","資訊大學長四張都親自到場。其他單位的單子，還排在上週三。","最後一張的處理結果寫著：已陪同觀察。"],
+   ["營養師宣布今天戒糖。十分鐘後，全院忽然連不上手搖飲的外送網站。","diet:誰封的？","it:資安政策。","又過了十分鐘，網站恢復了，櫃台多了一杯半糖去冰。全院只有一個人這樣喝。"],
+   {on:"off",t:["營養師下班的那一秒，珍珠正掃過整條走道。資訊大學長站在{spot}，默默把一根備用吸管放進口袋。","有人問他帶那個做什麼。","it:備援。系統都要有備援。"]},
+   {on:"roar",t:["老虎出來的時候，所有人都往後退，只有資訊大學長往前站了半步。","it:她只是還沒吃飯。","他從背包裡拿出一個飯糰。大家看著那個飯糰，又看看彼此，沒有人說話。"]}],
+  [["新來的實習生問：「資訊大學長和營養師在一起多久了？」","整條走道忽然都很忙。有人翻病歷，有人數棉花棒，有人盯著一台沒開機的螢幕。","「誰在一起？」大家異口同聲。實習生那天學到的第一件事，跟醫學沒有關係。"],
+   ["資訊大學長和營養師不知道為了什麼冷戰了。她的菜單只剩水煮花椰菜，他的回覆只剩「收到」。","那幾個小時，全院的網路慢得像用走的。","後來花椰菜上多了一匙起司醬，網路就通了。沒有人問，大家只是鬆了一口氣。"],
+   {on:"love",t:["那顆粉紅色的愛心又飛了出去，這次大得連{spot}都擠不過。","護理站裡的人一起抬頭看天花板，看得非常認真。","「天花板該擦了。」有人說。「對，該擦了。」其他人說。"]},
+   ["茶水間的群組忽然跳出一則訊息：「所以網管和營養師到底……」","三秒後訊息被收回。沒有人承認看過，但那天每個人經過{spot}，都特地繞遠了一點，因為那兩個人正好都在。"]],
+  [["走道的燈閃了一下，暗了三秒。燈再亮起來的時候，資訊大學長擋在營養師前面，手裡舉著一支鍵盤。","it:我在測鍵盤耐不耐撞。","diet:喔。那你測久一點。"],
+   {time:"大夜",t:["大夜最安靜的那十分鐘，資訊大學長和營養師並肩坐在{spot}，中間隔著一碗分成兩份的湯。","diet:你怎麼還不去睡？","it:在更新。","他的螢幕是黑的。那碗湯喝了很久，更新一直停在百分之九十九。"]},
+   ["系統要求全員更換密碼。資訊大學長打字的時候，剛好有人站在他後面。","新密碼是營養師的員工編號，後面接著「半糖去冰」。","看見的人立刻閉上眼睛。這間醫院別的不行，保密這件事，大家做得很好。"]]],
+  win:[["走出大門時下起了小雨。全院只有資訊大學長帶了傘，而且剛好是兩人份的大小。","其他人忽然都說自己喜歡淋雨，一個跑得比一個快。"],["下班打卡，資訊大學長和營養師的時間只差一秒。","打卡鐘的紀錄是資訊室在管的。這一秒差了三年，從來沒有人去查。"]],
+  lose:[["瓦礫堆裡，資訊大學長先找的不是主機。他撿起一個便當盒，拍掉灰，還給營養師。","it:滷蛋還在。","大家默默把頭轉向另一邊。"],["全院的網路都斷了，只有{spot}還有一格訊號。","資訊大學長把那個位置讓給營養師坐。沒有人說破，連這種時候也沒有。"]]},
+ son:{m:["cup","it"],t:["一日限定的兒子","關係欄：父子","爸，藥記得吃"],h:["認錯的那一天","父親的責任","家屬請簽名","關係自動失效前"],b:[
+  [["有位家屬看看藥師，又看看資訊大學長，很有把握地說：「你兒子長得真像你。」","藥師正要解釋，一隻手已經搭上他的肩膀。","it:對，我兒子。今天限定。","cup:……爸，你藥還沒吃。"],
+   ["訪客登記簿的關係欄上，不知道被誰在藥師的名字旁邊寫了「資訊大學長之子」。","it:改資料要送單，要跑三天。","cup:所以我今天是你兒子？","it:今天是。"],
+   ["來送便當的外送員把兩份餐一起交給藥師：「你爸已經付了。」","藥師回頭，看見資訊大學長在{spot}對他點了點頭，表情非常慈祥。","cup:他只大我四歲。","外送員拍拍他：「不要這樣跟爸爸說話。」"]],
+  [["當了爸爸之後，資訊大學長忽然很關心教育。","it:作業寫完了沒？","cup:我三十一歲了。","it:那備份做了沒？","藥師想了一下，去做了備份。"],
+   ["藥師伸出手：「爸，零用錢。」","資訊大學長翻遍口袋，掏出一條網路線、兩顆螺絲，和一張過期的咖啡券。","cup:這個家是不是有困難？"],
+   {on:"bomb",t:["藥師丟出一顆特大號的發泡錠，半條走道都是泡泡。資訊大學長拿起手機，連拍了十二張。","it:我兒子，第一次炸這麼大。","cup:你不要傳到群組。","已經傳了。底下有二十三個讚。"]},
+   ["有隻鳥事朝藥師撲過去，整條走道的螢幕同時跳出視窗。","it:動我兒子之前，先看完使用條款。","那隻鳥事真的停下來看了，看到第四條的時候被處理掉了。"]],
+  [["消息傳到營養師耳裡。她端著餐盤走過來，看看藥師，又看看資訊大學長。","diet:兒子都這麼大了，怎麼沒人跟我說？","it:妳聽我解釋。","她多夾了一塊雞胸肉到藥師碗裡。藥師後來說，那一刻他真的有點想留下來。"],
+   ["廣播響起：「資訊大學長的家屬，請到藥局領藥。」","藥師隔著窗口叫了號，又走到窗外領了藥，最後替自己簽了名。","cup:家屬簽好了，請問還有什麼事？"],
+   {q:["pink"],t:["掛號櫃檯替他們辦了一張親子卡，印得很正式，還蓋了章。","pink:效期到今天為止。","藥師看著那張卡，翻過來，又翻回去，最後把它收進了識別證後面。"]},
+   ["資訊大學長教了藥師一件事：遇到不會的問題，先問對方有沒有重開機。","藥師下一位病人說頭暈。","cup:請問您有重開機過了嗎？","病人想了想，說昨晚沒睡好。藥師點點頭，覺得爸爸說得有道理。"]],
+  [["限定的時間快到了。藥師忽然說，他今天的藥還沒數完。","it:我陪你數。","那瓶藥其實只有二十顆，他們數了三遍，每次都數出不同的數字。"],
+   ["有人好心提醒藥師和資訊大學長，家屬早就走了，不用再演了。","資訊大學長說喔，藥師也說喔。","然後他照樣把手搭在藥師肩膀上，藥師也照樣讓他搭著。"],
+   {time:"大夜",t:["大夜的燈很暗，藥師趴在桌上睡著了。醒來的時候，身上多了一件連帽外套，口袋裡有一條網路線。","it:那是公物，明天要還。","外套他沒說是公物。"]}]],
+  win:[["交班的鐘一響，父子關係自動失效。藥師把肩膀上的手輕輕拿下來。","cup:學長，明天見。","it:好。藥記得飯後吃。","他說完才發現，這句話應該是藥師講的。"],["資訊大學長在系統裡把那筆關係資料改回「同事」。","存檔之前，跳出一個視窗：確定要刪除嗎？他按了取消，跟大家說是系統當掉。"]],
+  lose:[["登記簿被炸得只剩半頁，剛好少了寫著關係的那一欄。","it:燒掉也好，省得改。","cup:爸，你手在抖。"],["清點人數的時候，資訊大學長先喊了一聲：「我兒子呢？」","藥師從瓦礫後面舉起手。限定的時間已經過了，但沒有人提醒他們。"]]},
+ snack:{m:["pink"],t:["{snack}的有效日期","桌子底下的四秒鐘","櫃台後面沒有人"],h:["桌子底下的聲音","最快四秒","第二個抽屜","有效日期"],b:[
+  [["候診區難得空了一下。櫃台小妹左看看，右看看，慢慢彎下腰，消失在桌子底下。","桌下傳來塑膠袋很輕很輕的聲音。{snack}才剛拆開，叫號燈就亮了。","pink:來了來了，請問掛哪一科？","她嘴角有一點碎屑。沒有人提醒她，大家都很羨慕。"],
+   ["櫃台第二個抽屜裡，表單的下面藏著一包{snack}。櫃台小妹從開門等到現在，終於等到沒有人排隊。","她才彎下腰，腳步聲就來了。她只好順手撿起一支根本沒有掉的筆。","pink:我在撿筆。","沒有人問她在做什麼。"],
+   ["有位病人在櫃台前站了很久，以為沒有人。他探頭往下看，和蹲在桌底的櫃台小妹四目相對。","兩個人都沉默了。她把{snack}往前推了一點。","pink:要吃嗎？","病人拿了一片，自己去抽了號碼牌。"]],
+  [["櫃台小妹算過：彎腰、拆開、放進嘴裡、坐正，最快要四秒。","{w}最長的空檔是三秒。"],
+   {on:"back",t:["「請重新抽號碼牌。」櫃台小妹這次喊得特別急。","不是因為鳥事離櫃台太近，是因為桌下那包{snack}已經開了，正在受潮。"]},
+   {on:"cutin",t:["愛插號的病人被櫃台小妹一句話請回隊伍最後面。全場鼓掌，只有她沒空得意。","剛才拿到嘴邊的那片{snack}，被嚇得掉在地上了。","pink:先生，你賠我。"]},
+   {q:["white"],t:["感控路過，停在櫃台前，盯著地上的碎屑。","white:這是什麼？","pink:……病歷的碎屑。","感控看了她很久，遞來一張酒精棉片。","white:手擦一擦再吃。"]}],
+  [["先找到那包{snack}的不是櫃台小妹，是螞蟻。牠們排得很整齊，沒有一隻插隊。","pink:至少你們守規矩。","她撕了一張號碼牌，放在領頭的那隻前面。"],
+   {q:["red"],t:["抽屜裡的{snack}少了一半，多了一張紙條，字跡跟急診醫師的處方箋一樣。","沒有人看得懂，所以也沒有人能證明是他。","red:看我幹嘛？我在忙。","他的肝火上面，飄著一點{snack}的味道。"]},
+   ["為了爭取時間，櫃台小妹在櫃台放了一塊牌子：「系統更新中，請稍候。」","牌子才放好，就有三個人過來問要更新多久。","pink:……更新好了。"],
+   ["櫃台小妹把{snack}改藏到失物招領箱。半天之後，有人來認領。","pink:請問有什麼特徵？","對方說得出口味、重量，還知道缺了一角。她只好忍痛讓他簽收。"]],
+  [["櫃台小妹終於等到一個完整的空檔。彎腰、開抽屜、拿出{snack}，動作一氣呵成。","包裝背面印著有效日期：{day} 天前。","pink:我上個月有這麼忙嗎？","有。上上個月也是。"],
+   ["抽屜最深處還有一包沒拆的{snack}，是櫃台小妹報到第一天買的，說要等不忙的時候吃。","她看著上面的日期，算了算，把它放了回去。","那包{snack}現在是這個櫃台資歷第二深的員工。"],
+   ["整理抽屜的時候，櫃台小妹把過期的零食排成一排，從最早的排到最近的。","同事湊過來看，說這根本是一份班表：哪個月過期得最多，哪個月就最忙。","pink:每個月都有。"]]],
+  win:[["櫃台小妹下班後的第一件事，是去便利商店買了一包新的{snack}，站在門口當場吃完。","沒有叫號燈，沒有人問洗手間在哪裡。她說，原來它是這個味道。"],["同事在櫃台小妹的抽屜裡放了一包新的{snack}，還有一塊手寫的牌子：「櫃台暫停服務四秒。」","她把牌子收得很好，一次也沒有用過，因為捨不得。"]],
+  lose:[["櫃台炸開的時候，那包{snack}飛了出來，正好落在她手上。過期 {day} 天。","她拆開，看了看大家。","pink:反正都這樣了。","每個人都拿了一片。沒有人拒絕。"],["灰落定之後，櫃台小妹第一次不用彎腰，因為桌子已經沒有了。","她坐在瓦礫上，光明正大地吃完了一整包{snack}。"]]},
+ spark:{m:["yellow","blue"],t:["誰先開口","剛好順路","漏電的不是線路"],h:["頭髮多翹了一根","剛好路過","你先說","大家的賭盤"],b:[
+  [["電擊技術員每次經過護理師身邊，頭髮就會多翹一根。","yellow:妳有沒有覺得……有電？","blue:有。你的線漏電了。","他回去檢查了三次線路，什麼問題都沒有。"],
+   {on:"cond",t:["護理師把食鹽水鋪在地上，電擊技術員把電流放進去，時間抓得剛剛好。","有人忍不住問，你們是不是私下練過。","yellow:誰跟她練過！","blue:誰跟他練過！","連否認都是同一秒。"]},
+   ["電擊技術員在{spot}練習放電，每一道都離護理師剛好三十公分。","blue:你是不是瞄不準？","yellow:我瞄得很準。","他說的是實話，只是沒說自己在瞄什麼。"]],
+  [["護理師的點滴架卡住了，電擊技術員繞了半條走道過來修。","yellow:我剛好路過。","他的位置在另一頭，中間隔著兩個科和一座飲水機。","blue:那你剛好再路過一下，那台也壞了。"],
+   {on:"pkg",t:["護理師的宅配到了。電擊技術員假裝在檢查插座，檢查了整整一分鐘。","yellow:誰寄的？","blue:你很關心嗎？","yellow:我關心的是紙箱。紙箱……會導電。","紙箱不會導電。這件事整條走道的人都知道。"]},
+   ["電擊技術員的班表，每一格都剛好跟護理師同一班。他說是電腦排的。","負責排班的人看著自己手寫的班表，把話吞了回去。"],
+   {q:["it"],t:["電擊技術員的班表，每一格都剛好跟護理師同一班。","yellow:電腦排的啊。","it:不要什麼都推給電腦。","全場安靜。電擊技術員的頭髮，慢慢全部翹了起來。"]}],
+  [["忙到一半，走道忽然空了。電擊技術員和護理師剛好站在同一台血壓計旁邊。","yellow:其實我……","blue:你先說。","yellow:妳先說。","blue:是你先開口的。","血壓計量到一百八，不知道是誰的。叫號聲響起，兩個人同時鬆了一口氣，又同時有點生氣。"],
+   ["電擊技術員桌上出現了一杯熱薑茶，沒有署名。","yellow:誰放的？","整條走道沒有人回答，只有護理師特別大聲。","blue:不知道！又沒有人問我！"],
+   ["電擊技術員寫了一張紙條，摺了四摺，放進護理師的托盤，三秒後又自己拿回來。","blue:那是什麼？","yellow:保固說明書。","護理師說喔。整個{w}，她都把托盤放在離他最近的地方。"]],
+  [["電擊技術員和護理師的事，大家私下開了賭盤，賭誰先告白。賭電擊的三票，賭護理師的三票，賭「退休那天」的十一票。","兩位當事人經過，問這是在投什麼。","「投中午吃什麼。」所有人說。"],
+   ["有隻鳥事朝護理師衝過去，電擊技術員想都沒想，就把電開到最大。整條走道的燈都暗了一下。","blue:你剛剛很緊張喔。","yellow:我緊張的是電費。"],
+   {q:["oatchi"],t:["護理長把電擊技術員和護理師叫到{spot}，看了很久。","oatchi:有話就說，院內規定沒有禁止。","yellow:她有話要說。","blue:他才有話要說。","護理長嘆了一口氣，在值班日誌寫下：觀察中，已第三年。"]}]],
+  win:[["走到大門口，電擊技術員和護理師同時停下腳步。","yellow:妳往哪邊走？","blue:你先說。","他們在門口站了二十分鐘，最後往同一個方向走，都說自己只是剛好順路。"],["下班前，護理師把一個小紙箱塞給電擊技術員，說是寄錯的。","寄件人和收件人的欄位，都是同一個人的字跡。他抱著箱子走了一路，頭髮全是翹的，一句話也沒敢問。"]],
+  lose:[["灰落下來的時候，有人看見電擊技術員和護理師的手牽在一起。","yellow:我是怕妳跌倒。","blue:我是怕你漏電。","誰也沒有先放開，因為先放開的就輸了。"],["電全斷了，只有電擊技術員的頭髮還微微發著光。護理師坐在旁邊，說這樣剛好可以照明。","yellow:其實我……","blue:明天再說。","他說好。兩個人都覺得，能說明天真好。"]]},
+ bed:{m:["purple","rock"],t:["推床停在哪裡","那一鎚之後","不用掛號的人"],h:["那一鎚","比較遠的那條路","輪子的聲音","踩下剎車"],b:[
+  [["很多人問過，傳送大哥和骨科醫師是怎麼熟起來的。","那天有隻鳥事在走道鬧事，骨科醫師一鎚下去，把牠不偏不倚打到一張推床上。推床的另一頭，正好握在傳送大哥手裡。","rock:送走。","purple:送哪？","rock:越遠越好。","他真的送得很遠。回來的時候，他多繞了一圈，經過骨科門口。"],
+   ["傳送大哥到現在還記得那張床。骨科醫師一鎚，鬧事的鳥事飛了起來，落下時剛好躺平，連被子都蓋好了。","purple:醫師，你手感很準。","rock:是你的床停得剛好。","從那天起，一個天天練準頭，一個天天練停在他旁邊。"],
+   ["骨科醫師的抽屜裡，有一張推床的使用紀錄，日期是他第一次把鳥事打上床的那天。","rock:病歷要保存七年。","那不是病歷。推的人那一欄，簽著傳送大哥的名字，他的字很圓。"]],
+  [["從骨科到電梯有兩條路，傳送大哥永遠走比較遠的那條，因為會經過診間。","purple:近的那條在施工。","那條路兩年前就完工了。"],
+   ["傳送大哥揉了一下肩膀，骨科醫師從很遠的地方就看見了。","rock:坐下，我看看。","purple:不用掛號？","rock:你不用。","掛號系統沒有這個選項，那張單子是他手寫的。"],
+   {on:"cart",t:["推床一路衝過{spot}，撞倒的鳥事躺了一地。骨科醫師站在盡頭，鎚子已經舉好了。","purple:醫師，借過！","rock:不借，停這裡。","床就停在他面前，差三公分。"]},
+   {on:"plaster",t:["骨科醫師打的石膏一向只求牢固。唯獨傳送大哥手腕上的那一塊，邊緣磨得特別圓。","內側還用鉛筆寫了很小的一行字：少搬一點。"]}],
+  [["推床的輪子壞了，一路吱吱叫，整條走道都聽得見。有人要拿去修，傳送大哥說不用。","purple:這樣他才知道我來了。","診間裡，骨科醫師抬起頭，比叫號燈還早了三秒。"],
+   ["這天換了別科叫推床。傳送大哥照樣推，只是一路上都沒有喊「借過」。","骨科醫師敲東西的聲音，比平常大了一點。交班時兩個人在電梯裡碰到，誰都沒有按樓層。","rock:你今天很忙？","purple:現在不忙了。"],
+   ["骨科醫師請傳送大哥把一張空床送到{spot}，再送回來，再送過去。","purple:醫師，這床上沒有人。","rock:我知道。","第四趟的時候，傳送大哥才發現，他每一趟都走在旁邊。"]],
+  [{time:"大夜",t:["大夜三點，傳送大哥和骨科醫師並肩坐在一張空的推床上，分一杯已經涼掉的咖啡。","rock:床推到最後，都停在哪裡？","purple:看人。","他說完，把剎車踩了下去。"]},
+   ["鳥事最多的時候，骨科醫師和傳送大哥被擠到背靠著背。一個舉著鎚子，一個握著推床。","rock:你先走。","purple:床在這裡，我走去哪？"],
+   {q:["yellow"],t:["電擊技術員看著傳送大哥和骨科醫師，問人怎麼有辦法把話講得這麼少，又講得這麼清楚。","rock:你可以先從講出口開始。","電擊技術員的頭髮翹了起來，說他聽不懂。傳送大哥笑了一下，把床推走了。"]}]],
+  win:[["下班後，那張推床空著停在門口。","rock:上來，換我推你。","purple:醫師，這不合規定。","他說完就躺上去了。"],["那天的班表結束得很準時。傳送大哥把推床的輪子上了油，從此不再吱吱叫。","有人問他，這樣骨科怎麼知道你來了。","rock:我會去接他。"]],
+  lose:[["推床被炸斷了一隻輪子。骨科醫師蹲下來，用石膏把它固定好。","rock:六週不要出力。","purple:醫師，那是床。","rock:我說的是你。"],["瓦礫擋住了所有的路，只有推床還能動。傳送大哥把床推到骨科醫師面前。","purple:送你去哪？","rock:你要去哪就去哪。"]]}
+};
+/* 反派：h 章名、v 橋段、out 被處理掉或多年以後的一句 */
+var NV_FOE={
+ tea:{h:"清新的另一面",v:[                                    /* f＝插圖：0 清新、1 心機 */
+   {f:0,t:["「主管～人家真的不會嘛～」綠茶整瓶掛在主管的大腿上，標籤寫著「清新」，眼淚停在眼角，始終沒有掉下來。","主管看了看大家：「你們就多幫她一點。」","大家低頭看了看自己的大腿。沒有人抱，因為沒有空站著。"]},
+   {f:1,t:["主管一轉身，綠茶的標籤也跟著轉了半圈。正面是「清新」，背面是「心機」。","她拿出手機，把剛才的對話截圖，存進一個資料夾。那個資料夾裡已經有兩百一十四張。","主管回過頭，標籤又轉了回來。「主管～人家好怕喔～」"]},
+   {f:1,t:["綠茶在主管的群組貼了一張截圖：「人家只是擔心大家啦～」","截圖只有上半張。被截掉的下半張寫著：「沒關係，我來幫妳做。」","那天下午，好心幫忙的人被約談了二十分鐘。"]},
+   {f:0,t:["「哥哥姊姊好厲害喔，不像人家，什麼都不會。」綠茶眨著大眼睛說。","那是她整天唯一的一句實話。"]},
+   {f:0,t:["綠茶的請假單、報修單和道歉信，寫的是同一句話：「人家不是故意的。」","主管三張都批了，還在旁邊畫了一個笑臉。同一天，有人因為洗手洗太久被約談。"]},
+   {f:1,q:["pink"],t:["綠茶繞過整條隊伍，直接趴在櫃台上：「人家腳好痠，可以先看嗎？」","pink:撒嬌也要抽號碼牌。","標籤瞬間轉到「心機」那一面。她舉起手機要截圖，才發現櫃台只給了她一張紙。"]},
+   {f:0,t:["綠茶一邊抱著主管的大腿，一邊說剛才那些鳥事都是她處理的，手好痠。","她的手又圓又白，連一個指印都沒有。大家的手上有酒精、石膏和號碼牌的油墨，沒有人說話。"]},
+   {f:0,on:"toady",t:["馬屁精在主管左邊誇他英明，綠茶在主管右邊抱著他的大腿。主管站在中間，一步也走不動，看起來非常幸福。","鳥事從他們旁邊經過，直接往走道裡面去了。負責處理的，是沒有空誇人也沒有空抱人的那幾位。"]},
+   {f:1,q:["it"],t:["綠茶的手機忽然跳出通知：儲存空間不足。她抱著手機去找資訊大學長：「學長～人家的手機壞掉了～」","it:截圖太多，刪掉就好。","綠茶的笑容停了一秒。那一秒裡，標籤轉了三圈。"]}],
+  out:["後來主管換了人。綠茶趕過去抱新主管的大腿，才發現新主管正抱著別人的大腿。","後來綠茶傳截圖時按錯了群組。兩百一十四張，一張都沒有少，連標籤轉到一半的那張自拍也在裡面。"]},
+ wok:{h:"兩小時的「很快」",v:[
+   ["甩鍋怪發了會議通知，標題是「很快」，時間是兩小時。","她把大家召集過來，打開一份空白的簡報：「好，那我們來追一下進度。」","「妳負責哪一塊？」有人問。「我負責追。」"],
+   ["今天的第三場會議，也是甩鍋怪召集的。她只負責召集，會議室是別人借的，投影機是別人接的，會議記錄是別人寫的。","散會前她提醒大家：「進度落後了喔。」","進度落後，是因為大家都在開會。"],
+   ["上午，那件事出了問題。甩鍋怪說：「這個我不清楚，是他們做的。」","下午，那件事成功了。甩鍋怪說：「這個我從頭盯到尾。」","中間只隔了一個便當的時間。"],
+   ["會議記錄上，「負責人」那一欄改了五次，沒有一次是甩鍋怪。","「特別感謝」那一欄倒是從來沒有改過，一直都是她。"],
+   ["甩鍋怪站在{spot}，逢人就問：「好了沒？」","有人反問：「妳要不要一起做？」","她看了看錶，說等一下還有一個會。那個會，也是她召集的。"],
+   {on:"wokfling",t:["鍋子飛出來的時候，會議才開到一半。甩鍋怪指著被扣到的那個人說：「好，負責人出現了，散會。」","那天大家才明白，原來開會的目的是找頭。頭找到了，鍋就有地方放。"]}],
+  out:["後來院方表揚了一個專案，海報上只有甩鍋怪一個人的照片。隔週專案出了問題，海報連夜換成團體照。","後來那口鍋終於飛回她自己頭上。「這不是我的！」她喊。全院第一次這麼有共識：是妳的。"]},
+ ceo:{h:"以員工為重",v:[
+   ["白袍CEO拿起麥克風：「本院一向以員工為重。」","大家點點頭，確實很重。他接著把下個月的班表發下來，光是紙就有兩公斤。"],
+   ["「我最看重的，就是各位員工。」白袍CEO說。","他看的是磅秤。每個人手上的工作量都要過磅，太輕的，他會親自再加一點。"],
+   ["院長室門口掛著四個大字：員工為重。","有人幫忙擦匾額，才發現後面還有一行小字：不重不行。"],
+   {q:["rock"],t:["白袍CEO在{spot}停下來，說他聽見大家的心聲了，所以要再加重一點。","rock:再重下去，要來我這邊打石膏了。","白袍CEO眼睛一亮：「打石膏的那隻手不能動，另一隻可以吧？」"]},
+   ["白袍CEO推動了一項關懷計畫：每位員工每天要填一份問卷，回答自己累不累。","填問卷不算工時。問卷的最後一題是：您是否願意協助統計這份問卷？"],
+   ["有位員工累倒了，白袍CEO第一個趕到，握著他的手，神情非常沉重。","「你手上的那些，」他說，「我已經平均分給大家了。」"]],
+  out:["後來白袍CEO換了一塊新匾額，還是「員工為重」。工人來掛的時候說，這塊真的很重，要四個人抬。抬的是員工。","後來有人把白袍CEO的照片和磅秤放在一起。磅秤顯示零，因為他從來沒有拿過東西。"]},
+ branch:{h:"地圖上的旗子",v:[
+   ["開分院大老闆攤開地圖，上面插滿了小旗子。「今年賺了很多。」他說。","「那年終呢？」有人舉手。","他又插了一面新的旗子：「在這裡。」"],
+   ["人力表上缺了十二個人。大老闆看了很久，說：「那就再開一間。」","「這樣缺人的，就不會只有你們了。」他覺得自己很體貼。"],
+   ["本院缺人，向分院借調。分院也缺人，向本院借調。","最後查出來，兩邊借到的是同一個人。他已經三天沒回家了，兩邊的班表都寫著他很穩定。"],
+   ["徵人啟事貼了半年，沒有人來。大老闆請人把紙換大一點，字也換大一點，薪水沒有換。","隔天他宣布分院如期開幕，借調名單就貼在徵人啟事上面。"],
+   ["大老闆在{spot}剪了一條紅布條，說這裡以後也是分院。","「這裡是走道。」有人說。","「走道分院。」他說，「人力就從你們這邊調，走路三步，不算出差。」"]],
+  out:["後來分院開到第九間，每一間的燈都亮著，每一間的椅子都空著。大老闆在開幕致詞裡說，這叫做留白。","後來有人算過，本院賺的錢都變成了分院，分院賺的錢都變成了下一間分院。至於員工，都變成了借調單。"]}
+};
+/* 開場、每章開頭的一句、結尾 */
+var NV_OPEN=["{w}，電話在響，影印機在叫，沒有人說今天很閒，因為上次說的人還在加班。","{w}。值班表最上面那一格寫著{me}，墨水還沒有乾。","{w}，交班的人把鑰匙放下，只說了一句「辛苦了」，就用跑的離開。{me}看著那個背影，覺得不太妙。",
+  "{w}。咖啡機亮起紅燈：請加水。這是今天的第一個壞消息，但不會是最後一個。","{w}，自動門開了又關，關了又開，外面一個人也沒有。老鳥們說，這叫做預告。","{w}。公布欄貼著新的公告：「本院重視員工健康，請勿在走道奔跑。」貼公告的人是用跑的離開的。","{w}，{me}打了卡。機器說「謝謝」，語氣聽起來有一點同情。"];
+var NV_MAP={garden:"門診大廳有一種特別的回音，喊一個號碼，會有三個人站起來。",river:"漏水地下街的水桶已經排到了第十四個。維修單上寫著：觀察中。",sakura:"中庭花園是全院最漂亮的地方，所以沒有人有空去看。",farm:"迷路動線的指標指向另一個指標。有人說看過出口，但說不出在哪裡。",
+  eight:"十字長廊的中央，每個方向都說自己是主要通道。",twin:"雙大門的意思是，鳥事有兩個方向可以來，下班卻只有一個方向可以走。",pincer:"東西雙棟各有一套規定，唯一的共通點是都缺人。",ring:"健檢分流把人分成兩邊，走到最後，兩邊排的是同一條隊伍。"};
+var NV_TIME={"白班":["白班的陽光照進來，正好照在還沒處理的那一疊上。","早上的人都很有禮貌，因為還沒開始等。","廣播說今天看診順利，廣播室的人今天剛好休假。","白班最忙的是電話，第二忙的是假裝沒聽到電話的人。"],
+  "小夜":["天色暗了，便當冷了，隊伍沒有變短。","小夜的人來接班，看見白班的人還在，兩邊互相點點頭，都沒有問為什麼。","窗外的路燈一盞一盞亮起來，像是在提醒別人已經下班了。","晚餐時間到了又過了，沒有人注意到中間發生了什麼。"],
+  "大夜":["大夜的走道很長，日光燈有一根在閃，閃得很有規律，像是在倒數。","凌晨的影印機會自己動一下。大家都說是卡紙，沒有人去看。","半夜三點，每個人都說自己不睏，說的時候眼睛是閉著的。","大夜的自動販賣機只剩下無糖的，很符合現場的氣氛。"],
+  "加班":["加班的時間不會記在班表上，但會記在膝蓋上。","打卡鐘已經放棄了，直接顯示「你還在啊」。","外面換了一批上班的人，裡面還是同一批。","有人說撐完這班就走。這句話，上一班也有人說過。"]};
+var NV_WIN=[["第十五班交班的鐘聲響起，大家互看一眼，沒有人敢先拿包包。確定電話沒有再響，才一起走出大門。","外面的天色很普通，但每個人都多看了幾眼。"],["第十五班結束了。有人把「今日停診」的牌子翻過去，又翻回來，確認這次是真的。","走出大門時，沒有人說話，怕一說話又會被叫回去。"],["鐘響的那一刻，整條走道安靜得有點陌生。{me}在值班日誌上寫了四個字：全員到齊。","然後大家一起，準時下班。這四個字，值班日誌上從來沒有出現過。"]];
+var NV_LOSE=[["{w}，理智線斷了。{leak}護理站炸成一團灰，招牌只剩下「雪漢」兩個字。","沒有人先走。大家坐在瓦礫上，把剩下的咖啡分著喝完。"],["{w}，那條繃了很久的線，終於斷了。{leak}聲音不大，像有人輕輕放下一支筆，然後整座護理站才垮下來。","灰塵裡有人數了一下人數，都在。數第二遍，還是都在。"],["{w}，理智線斷了。{leak}最後一杯咖啡從櫃台滾下來，一滴都沒有剩。","{me}在值班日誌的最後一行寫下：今天就先這樣。大家看了，都說寫得很好。"]];
+
+/* 綠茶（《靠北醫院：感控鳥塔》的角色，在這裡只客串故事）：清新／心機兩張插圖 */
+var TEA_IMG={};["data:image/webp;base64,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","data:image/webp;base64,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"].forEach(function(u,i){var m=new Image();m.src=u;TEA_IMG["tea"+i]=m;});
+/* ---------- 挑選與編排 ---------- */
+function nvHash(s){for(var h=2166136261,i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619);}h^=h>>>13;h=Math.imul(h,1540483477);return ((h^h>>>15)>>>0)/4294967296;}
+function nvSeed(L){                                            /* 開局時決定種子，並記下最近幾局用過的橋段 */
+  if(L.seed)return;var a=new Uint32Array(1);crypto.getRandomValues(a);L.seed=a[0]||1;
+  try{L.old=JSON.parse(localStorage.getItem("kaobeiNovel")||"[]").slice(0,160);}catch(err){L.old=[];}
+}
+/* 記住這局用過的橋段，下次優先換別的。只在結束後寫入；同一局重複呼叫結果相同 */
+function nvSave(nv,more){
+  if(S.phase!=="won"&&S.phase!=="lost")return;var u=nv.used.concat(more);
+  try{localStorage.setItem("kaobeiNovel",JSON.stringify(u.concat(nv.old.filter(function(k){return u.indexOf(k)<0;})).slice(0,160)));}catch(err){}
+}
+/* last＝最後一班、size＝一章幾班、N＝幾章。回傳書名、開場、每章的橋段與結尾 */
+function novelPlan(L,last,size,N,win){
+  nvSeed(L);
+  var rnd=function(k){return nvHash(L.seed+"|"+k);},old=L.old||[],used=[],pr={snack:NV_SNACK[Math.floor(rnd("snack")*NV_SNACK.length)],day:11+Math.floor(rnd("day")*80),spot:NV_SPOT[currentMap]||"走道轉角",me:badgeName()};
+  var join={},w,has=function(k,z){return join[k]&&join[k]<=z;};                 /* 每個人第一次上班是第幾班 */
+  for(w=1;w<=last;w++)Object.keys(L.w[w]||{}).forEach(function(k){if(k.indexOf("hire_")===0&&!join[k.slice(5)])join[k.slice(5)]=w;});
+  var end=function(i){return Math.min(last,(i+1)*size);},start=function(i){return i*size+1;};
+  function hit(i,k){for(var x=start(i);x<=end(i);x++)if((L.w[x]||{})[k])return true;return false;}
+  function kind(x){return x>15?"加班":["白班","小夜","大夜"][(x-1+shift0())%3];}
+  /* 從幾種寫法挑一種：符合戰況的優先，最近幾局用過的排後面，其餘看種子 */
+  function pick(id,V,i,z){
+    var best=null;V.forEach(function(v,n){
+      var t=v.t||v,key=id+n,who=(v.q||[]).slice();if(used.indexOf(key)>=0)return;
+      if(v.on&&!(i>=0&&hit(i,v.on)))return;
+      if(v.time){var ok=false;for(var x=start(i);x<=end(i);x++)if(kind(x)===v.time)ok=true;if(!ok)return;}
+      t.forEach(function(s){var m=/^(\w+):/.exec(s);if(m)who.push(m[1]);});
+      if(!who.every(function(k){return has(k,z);}))return;
+      var at=old.indexOf(key),s=rnd(key)+(v.on?.9:v.time?.4:0)-(at<0?0:3-at/60);
+      if(!best||s>best.s)best={s:s,t:t,key:key,time:v.time,f:v.f};});
+    if(best)used.push(best.key);return best;
+  }
+  /* 決定主線與副線 */
+  var A=Object.keys(NV_ARC).map(function(k){var from=-1;for(var i=0;i<N;i++)if(NV_ARC[k].m.every(function(q){return has(q,end(i));})){from=i;break;}
+      var at=old.indexOf("lead_"+k);return {k:k,from:from,s:rnd("lead"+k)-(at<0?0:2-at/60)-(from>N/2?1:0)};}).filter(function(a){return a.from>=0;}).sort(function(a,b){return b.s-a.s;});
+  var ch=[],i;for(i=0;i<N;i++)ch.push({s:[],foe:null});
+  function place(a,beats,cap){                                 /* 依序放進各章，順序不會顛倒 */
+    var free=[];for(var i=a.from;i<N;i++)if(ch[i].s.length<cap)free.push(i);
+    if(free.length<beats.length){beats=beats.slice(0,free.length);}
+    beats.forEach(function(b,n){var at=beats.length<2?0:Math.round(n*(free.length-1)/(beats.length-1)),i=free[at],arc=NV_ARC[a.k],p=pick(a.k+b+"_",arc.b[b],i,end(i));
+      if(p){ch[i].s.push({h:arc.h[b],t:p.t,arc:a.k,time:p.time});a.n=(a.n||0)+1;}});
+  }
+  A.forEach(function(a,n){
+    if(!n){var c=N-a.from;place(a,c>=4?[0,1,2,3]:c===3?[0,1,3]:c===2?[0,2]:[0],1);used.push("lead_"+a.k);return;}
+    place(a,N-a.from>=4&&n<3?[0,1+Math.floor(rnd("mid"+a.k)*2),3]:N-a.from>=2?[0,1+Math.floor(rnd("mid"+a.k)*3)]:[0],2);});
+  /* 反派：出現過才寫；綠茶不是鳥事，屬於客串，補在沒有反派的章節 */
+  var SEE={wok:["met_wokfling","lk_wokfling","wokfling"],ceo:["met_ceo","lk_ceo","ceo","kpiwin","kpifail"],branch:["boss_tycoon"]},cnt={};
+  function foe(k,i){var p=pick("foe_"+k,NV_FOE[k].v,i,end(i));if(p){ch[i].foe={h:NV_FOE[k].h,t:p.t,k:k,pic:k==="tea"?"tea"+(p.f||0):{wok:"wokfling",ceo:"ceo",branch:"tycoon"}[k]};cnt[k]=(cnt[k]||0)+1;}}
+  for(i=0;i<N;i++){var c=Object.keys(SEE).filter(function(k){return SEE[k].some(function(q){return hit(i,q);})&&(cnt[k]||0)<2;}).sort(function(p,q){return (cnt[p]||0)-(cnt[q]||0)||(q==="branch")-(p==="branch")||rnd(p+i)-rnd(q+i);});if(c.length)foe(c[0],i);}
+  var gap=[];for(i=0;i<N;i++)if(!ch[i].foe)gap.push(i);
+  gap.sort(function(p,q){return (hit(q,"toady")-hit(p,"toady"))||rnd("tea"+p)-rnd("tea"+q);}).slice(0,N>4?2:1).forEach(function(i){if(N>1||rnd("tea")<.5)foe("tea",i);});
+  /* 每章開頭 */
+  ch.forEach(function(c,i){var x=start(i)+Math.floor(rnd("when"+i)*(end(i)-start(i)+1)),k=kind(x),p=pick("time_"+k,NV_TIME[k].map(function(t){return [t];}),-1,0);c.open=p?p.t:[];c.at=x;});
+  /* 結尾：主線一定寫，副線最多再兩條，反派一位 */
+  var tail=[];A.filter(function(a){return a.n;}).slice(0,3).forEach(function(a){var p=pick(a.k+(win?"W":"L"),NV_ARC[a.k][win?"win":"lose"],-1,last);if(p)tail.push(p.t);});
+  var F=Object.keys(cnt).sort(function(p,q){return rnd("out"+p)-rnd("out"+q);})[0],fo=F&&pick("out_"+F,NV_FOE[F].out.map(function(t){return [t];}),-1,last);
+  var op=pick("open",NV_OPEN.map(function(t){return [t];}),-1,0),fin=pick(win?"fw":"fl",win?NV_WIN:NV_LOSE,-1,0),lead=A[0]&&A[0].n?NV_ARC[A[0].k].t:null,ti=lead&&pick("title_"+A[0].k,lead.map(function(t){return [t];}),-1,0);
+  return {rnd:rnd,old:old,used:used,pr:pr,open:op?op.t:[],ch:ch,tail:tail,foe:fo?fo.t:[],fin:fin.t,title:ti?ti.t[0].replace(/\{snack\}/g,pr.snack):""};
+}
 
 /* ================= 併肩作戰的故事 =================
    戰鬥中只記「第幾班發生了什麼、幾次」，一局約幾 KB；結束後才把事件組成故事。
    完全不影響戰鬥：不改數值，戰鬥中也不使用亂數。 */
 var STORY_MAX=7;                                               /* 最多幾章，打再久也不會變長篇 */
-function storyLog(){return S.story||(S.story={w:{},hire:{},lv:{}});}
+function storyLog(){if(!S.story){S.story={w:{},hire:{},lv:{}};nvSeed(S.story);}return S.story;}
 function storyNote(k,x){
   if(!S||!S.towers)return;
   var L=storyLog(),w=L.w[S.wave]||(L.w[S.wave]={}),e=w[k]||(w[k]={n:0});e.n++;if(x!==undefined)e.x=x;
@@ -3758,47 +3963,65 @@ function storyUp(tw){var L=storyLog();L.lv[tw.type]=Math.max(L.lv[tw.type]||1,tw
 var EV={
   love:{n:"戀愛腦",m:["it","diet"],p:9,c:12,v:[
     ["資訊大學長盯著螢幕，心思卻不在螢幕上。下一秒，一顆比人還大的粉紅愛心衝了出去。","diet:…笨蛋。","走道上的鳥事全暈了船，掉頭往回走。大家都看到了，沒有人說破。"],
-    ["又是那顆愛心。{w}一共飛出 {n} 次，連鳥事都學會自己轉身。","rock:你們兩個，要不要直接去登記？","it:有重開機過了嗎？","他答非所問，耳朵是紅的。"]]},
+    ["又是那顆愛心。{w}一共飛出 {n} 次，連鳥事都學會自己轉身。","rock:……今天天氣不錯。","it:有重開機過了嗎？","兩個人都答非所問。資訊大學長的耳朵是紅的，沒有人說出來。"]]},
   plate:{n:"看人下菜碟",m:["it","diet"],p:8,c:4,v:[
     ["資訊大學長先看一眼來的是誰，再決定丟哪一種菜盤；營養師連頭都沒抬，隨手就引爆了。","it:這個，配得上滿漢全席。","diet:上菜！","兩個人沒有對過任何暗號。"],
-    ["菜盤一個接一個飛出去，{w}總共上了 {n} 輪菜，沒有一桌付錢。","diet:你丟，我炸，說好的。"]]},
-  cp:{n:"",m:["it","diet"],p:5,v:[["資訊大學長被排到營養師旁邊。他說是因為那裡網路比較好。","it:我這邊訊號滿格。","diet:喔，是喔。"]]},
+    ["菜盤一個接一個飛出去，{w}總共上了 {n} 輪菜，沒有一桌付錢。","diet:你丟，我炸，說好的。"],
+    ["輪到一星負評飛過來，資訊大學長想了想，挑了最空的那個盤子。","it:這種的，給牠空盤就好。","diet:空盤我也炸得起來。","她真的炸起來了。"]]},
   gossip:{n:"茶水間八卦",m:["cup","rock","yellow"],p:8,c:12,v:[
     ["藥師、骨科、電擊三個人站成一排，忽然安靜了下來。","cup:欸，你聽說了嗎？","rock:聽說什麼？快說！","連鳥事都停下腳步，回頭想聽清楚一點，然後被三個人一起處理掉。"],
-    ["茶水間的八卦在{w}更新了 {n} 次，版本每次都不一樣。","yellow:等等，上次你不是這樣講的！"]]},
+    ["茶水間的八卦在{w}更新了 {n} 次，版本每次都不一樣。","yellow:等等，上次你不是這樣講的！"],
+    ["茶水間的群組響了三聲。藥師、骨科、電擊同時低頭，又同時抬頭。","rock:真的假的？","yellow:我就說吧！","cup:我什麼都沒說喔。","三個人笑到停不下來，手上的鳥事倒是一件也沒漏。"]]},
   flip:{n:"大夜藍白拖",m:["blue","white"],p:8,c:14,v:[
     ["鳥事多到走道塞不下，護理師和感控對看一眼，同時舉起了藍白拖。","white:剛剛手洗了沒？","blue:洗了。可以打了。","啪的一聲，全隊的動作都快了起來。"],
-    ["藍白拖再次落地，聲音比廣播還有用。","blue:這雙是公費買的嗎？","white:這雙是我自己的。"]]},
+    ["藍白拖再次落地，聲音比廣播還有用。","blue:這雙是公費買的嗎？","white:這雙是我自己的。"],
+    ["有人聽見走道傳來啪、啪兩聲，隊伍瞬間排得筆直。","blue:剛剛是誰先跑的？","white:不重要，牠們現在都不敢動了。","藍白拖被放回原位，擺得很整齊。"]]},
   cond:{n:"食鹽水導電",m:["blue","yellow"],p:6,c:1,v:[
     ["護理師在地上留下一灘食鹽水，電擊技術員的眼睛亮了。","yellow:別踩那灘水，我要通電了！","blue:等我走過去再電啦！","電流順著水灘竄過去，排隊的鳥事全麻了。"],
-    ["食鹽水配電擊，成了{w}的標準作業流程，一共導電 {n} 次。","yellow:妳鋪水，我放電，誰也別踩。","blue:先放「小心地滑」的牌子。"]]},
+    ["食鹽水配電擊，成了{w}的標準作業流程，一共導電 {n} 次。","yellow:妳鋪水，我放電，誰也別踩。","blue:先放「小心地滑」的牌子。"],
+    ["地板剛拖好，又濕了。這次沒有人抱怨，因為電擊技術員正在捲袖子。","blue:我數到三。","yellow:一！","他從來沒有等到三。"]]},
   boil:{n:"酒精助燃",m:["red","white"],p:6,c:1,v:[
     ["感控剛噴完酒精，急診醫師的肝火就到了。","white:那是消毒用的！","red:有消到啊。","火勢大了一倍，鳥事也少了一半。"],
-    ["酒精和肝火又碰在一起，{w}燒了 {n} 回。","white:這瓶我要報帳，用途寫什麼？","red:寫心靈消毒。"]]},
+    ["酒精和肝火又碰在一起，{w}燒了 {n} 回。","white:這瓶我要報帳，用途寫什麼？","red:寫心靈消毒。"],
+    ["感控的酒精噴得很均勻，急診醫師的火燒得也很均勻，連煙霧都很對稱。","white:下次先講一聲。","red:我在生氣的時候，看起來像有空講嗎？"]]},
   shock:{n:"熱脹冷縮",m:["ice","red"],p:6,c:.6,v:[
     ["醫檢師先把鳥事凍住，急診醫師再補上一團火。一冷一熱，再硬的殼都裂了。","ice:溶血了，重抽一管！","red:先別抽，先燒。"],
-    ["一個負責冷靜，一個負責發火。這兩位在{w}配合得剛剛好。","ice:你的體溫是不是有點高？","red:那是脾氣。"]]},
-  steam:{n:"蒸汽爆",m:["red","blue"],p:4,c:.8,v:[["急診醫師的火遇上護理師的水，砰的一聲，整條走道變成三溫暖。","blue:你可不可以先冷靜一下？","red:我上次冷靜是禮拜幾？"]]},
+    ["一個負責冷靜，一個負責發火。這兩位在{w}配合得剛剛好。","ice:你的體溫是不是有點高？","red:那是脾氣。"],
+    ["鳥事剛結好一層霜，火就到了。啪的一聲，像冰塊掉進熱茶。","ice:檢體毀了。","red:病也好了。"]]},
+  steam:{n:"蒸汽爆",m:["red","blue"],p:4,c:.8,v:[["急診醫師的火遇上護理師的水，砰的一聲，整條走道變成三溫暖。","blue:你可不可以先冷靜一下？","red:我上次冷靜是禮拜幾？"],
+    ["水和火同時抵達，誰也不讓誰，最後讓步的是空氣。","red:好熱。","blue:你自己點的火。"]]},
   splash:{n:"水花濺射",m:["blue","cup"],p:6,c:2,v:[
     ["藥師把發泡錠丟進護理師留下的水灘，泡泡一路炸到對面走道。","cup:飯後吃，第八遍了。","blue:牠們好像還沒吃飯。"],
-    ["發泡錠遇水又炸了 {n} 次。清潔人員決定今天不拖這一段。"]]},
-  plaster:{n:"石膏破甲",m:["rock"],p:3,c:.05,v:[["硬的東西都歸骨科。一塊石膏砸下去，評鑑資料夾的封面裂開了。","rock:放心，只是喬一下。","後面的人立刻補上，沒有人浪費這個缺口。"]]},
+    ["發泡錠遇水又炸了 {n} 次。清潔人員決定今天不拖這一段。"],
+    ["藥師特地挑了水最深的那一格。發泡錠一落地，整條走道都在冒泡。","blue:地板我才剛弄濕的。","cup:所以我才丟這裡。"]]},
+  plaster:{n:"石膏破甲",m:["rock"],p:3,c:.05,v:[["硬的東西都歸骨科。一塊石膏砸下去，評鑑資料夾的封面裂開了。","rock:放心，只是喬一下。","後面的人立刻補上，沒有人浪費這個缺口。"],
+    ["那隻鳥事的殼很硬，硬到有人想放棄。骨科醫師繞著牠走了一圈，敲了敲。","rock:這裡，本來就有一條縫。","一鎚下去，縫變成了門。"]]},
   pkg:{m:["blue"],p:6,v:[
     ["{w}正忙，護理師的手機忽然響了。","blue:我的宅配到貨了！","她的動作瞬間變快，旁邊的同事也精神一振。箱子裡是什麼，她說是秘密。"],
-    ["宅配又來了，{w}一共簽收 {n} 次。","pink:妳到底買了什麼？","blue:下班的心情。"]]},
+    ["宅配又來了，{w}一共簽收 {n} 次。","pink:妳到底買了什麼？","blue:下班的心情。"],
+    ["電梯門一開，出來的不是鳥事，是一個紙箱。","blue:我的！那是我的！","她跑得比急救還快。旁邊的人說，如果每天都有宅配，這間醫院就不用請人了。"]]},
   off:{m:["diet"],p:5,v:[
-    ["前一刻還端著健康餐的營養師，忽然放下沙拉，插上吸管。","diet:營養師下班了！珍奶是我自己要喝的！","珍珠像機關槍一樣掃過去，沒有一隻鳥事攝取到纖維。"]]},
+    ["前一刻還端著健康餐的營養師，忽然放下沙拉，插上吸管。","diet:營養師下班了！珍奶是我自己要喝的！","珍珠像機關槍一樣掃過去，沒有一隻鳥事攝取到纖維。"],
+    ["「我下班了。」營養師說，然後從櫃子裡拿出一杯全糖的。","diet:早上那些話，是對病人說的。","她喝得很開心，珍珠射得很準。"]]},
   roar:{m:["diet"],p:7,v:[
     ["有鳥事對著營養師說：「這個沙拉有點少耶。」","她身後浮現一隻老虎。","diet:Roar~","整條走道安靜下來，有幾隻鳥事直接往回跑，再也沒有人嫌沙拉少。"],
-    ["老虎在{w}出現了 {n} 次。","it:她平常不是這樣的。","大家看著他，他補了一句：「平常更兇。」"]]},
-  bomb:{m:["cup"],p:3,v:[["藥師連射到一半，忽然掏出一顆特大號的發泡錠。","cup:這顆不能咬。","炸開之後，半條走道都是泡泡。"]]},
-  cart:{m:["purple"],p:4,v:[["傳送大哥往後退了兩步，那是要衝刺的意思。","purple:借過借過借過！","推床呼嘯而過，擋路的全躺平了。床上沒有人，大哥說這樣比較好推。"]]},
-  back:{m:["pink"],p:4,v:[["就在鳥事快要摸到櫃檯的那一刻，掛號櫃檯頭也不抬。","pink:請重新抽號碼牌。","牠們乖乖走回去了。全院最強的一句話，就是這句。"]]},
-  cutin:{m:["pink"],p:7,v:[["愛插號的病人理直氣壯擠到最前面。","pink:先生，後面排隊！","那一刻，整個候診區都想鼓掌。"]]},
-  cut:{m:[],p:4,v:[["「{x}」愛插號的病人一邊說，一邊衝到隊伍最前面。","沒有人相信那句話，但每個人都聽過。"]]},
-  iso:{m:[],p:4,v:[["ISO 評鑑委員在忙得最兇的時候走過來：「{x}」","被點到的同事放下手邊的鳥事，先補文件。旁邊的人默默往前站了一步，把缺口補起來。"]]},
+    ["老虎在{w}出現了 {n} 次。","it:她平常不是這樣的。","大家看著他，他補了一句：「平常更兇。」"],
+    ["營養師笑著問：「不好吃嗎？」沒有人敢回答，因為她身後的影子不是人的形狀。","diet:Roar~","那份健康餐，連附的紙巾都被吃完了。"]]},
+  bomb:{m:["cup"],p:3,v:[["藥師連射到一半，忽然掏出一顆特大號的發泡錠。","cup:這顆不能咬。","炸開之後，半條走道都是泡泡。"],
+    ["藥師看了看手上的發泡錠，又看了看前面那一大群。","cup:一次一顆，配大量的水。","水沒有準備，鳥事倒是準備了很多。半條走道，瞬間乾淨。"]]},
+  cart:{m:["purple"],p:4,v:[["傳送大哥往後退了兩步，那是要衝刺的意思。","purple:借過借過借過！","推床呼嘯而過，擋路的全躺平了。床上沒有人，大哥說這樣比較好推。"],
+    ["「借過」是傳送大哥全天說最多的兩個字，也是鳥事最後聽到的兩個字。","purple:有在讓嗎？沒有喔。那不好意思。","推床過去之後，走道寬了很多。"]]},
+  back:{m:["pink"],p:4,v:[["就在鳥事快要摸到櫃檯的那一刻，掛號櫃檯頭也不抬。","pink:請重新抽號碼牌。","牠們乖乖走回去了。全院最強的一句話，就是這句。"],
+    ["鳥事把資料放在櫃台上，掛號櫃檯看了一眼，推回去。","pink:少一張影本。","牠走了很遠的路回去拿。大家都知道，等牠回來，會少另外一張。"]]},
+  cutin:{m:["pink"],p:7,v:[["愛插號的病人理直氣壯擠到最前面。","pink:先生，後面排隊！","那一刻，整個候診區都想鼓掌。"],
+    ["「我只問一下。」插號的病人笑著說。掛號櫃檯也笑了。","pink:問號碼的話，號碼牌在您後面，隊伍也在您後面。","他慢慢轉過頭，看見整條走道的眼睛。"]]},
+  cut:{m:[],p:4,v:[["「{x}」愛插號的病人一邊說，一邊衝到隊伍最前面。","沒有人相信那句話，但每個人都聽過。"],
+    ["「{x}」話還沒說完，人已經在最前面了。","後面的人看著他的背影，學到了一個新的理由。"]]},
+  iso:{m:[],p:4,v:[["ISO 評鑑委員在忙得最兇的時候走過來：「{x}」","被點到的同事放下手邊的鳥事，先補文件。旁邊的人默默往前站了一步，把缺口補起來。"],
+    ["「{x}」ISO 評鑑委員翻開第四十七頁。","大家開始找那份文件。找到的時候，委員已經在看第四十八頁了。"]]},
   wokfling:{m:[],p:6,v:[["「{x}」甩鍋怪說完，一口黑鍋就飛了過來，穩穩扣在同事頭上。","他還沒搞清楚是哪一件事，就先變成負責人了。","旁邊的人沒有說話，默默把他那份也接過來做。"],["黑鍋在{w}飛來飛去，前後 {n} 次。","最後大家決定，頭上有鍋的人先做，沒鍋的人幫忙做。會議記錄上寫著：分工明確。"]]},
-  toady:{m:[],p:5,v:[["「{x}」馬屁精站在最大咖的旁邊，聲音比誰都甜。","被誇的那隻鳥事，血回來了，腳步也輕了。","有人小聲說：「我們也很辛苦，怎麼沒人這樣講？」旁邊的人想了想，說：「你很辛苦。」這樣就夠了。"]]},
+  toady:{m:[],p:5,v:[["「{x}」馬屁精站在最大咖的旁邊，聲音比誰都甜。","被誇的那隻鳥事，血回來了，腳步也輕了。","有人小聲說：「我們也很辛苦，怎麼沒人這樣講？」旁邊的人想了想，說：「你很辛苦。」這樣就夠了。"],
+    ["「{x}」馬屁精說這句話的時候，還微微彎了腰。","被誇的那隻鳥事停下腳步，挺起了胸，然後就站在那裡被大家處理掉了。"]]},
   wokhero:{m:[],p:6,v:[["黑鍋俠披著紅披風，頭上疊了三口鍋，擋在所有鳥事前面：「沒關係，算我的。」","大家打著打著，忽然有點打不下去，因為每個單位都有一個這樣的人。","他倒下的時候，鍋掉了一地。那聲音，聽起來像是鬆了一口氣。"]]},
   chief:{m:["@x"],p:9,v:[["三位{X}站到了一起。人事公告只有一行字：即日起，升任主任。","@x:三個人的事，我一個人做，薪水也是三倍嗎？","主管看著遠方，說這個部分還在討論。","不過從那天起，他一出手，整條走道都安靜了。"],["又有人升主任了，這次是{X}。","同事湊錢買了一張新的識別證，把「主任」兩個字印得特別大。","@x:字可以大，班可以少嗎？"]]},
   rage:{m:[],p:7,v:[["{w}，全院一起爆肝。連續處理了 {x} 件鳥事之後，沒有人記得自己上一次喝水是什麼時候。","手比腦子快，腦子比心跳快，咖啡機在旁邊冒煙。","等大家停下來，走道空了。有人小聲說：「原來我們這麼強。」"],["那股氣又上來了，{w}爆肝 {n} 次。","沒有口號，也沒有人指揮，每個人都知道旁邊的人會接住。"]]},
@@ -3813,11 +4036,15 @@ var EV={
   ipo:{m:[],p:7,v:[["大老闆當場宣布上市，鳥事集體亢奮。","大家對看一眼：股票跟他們沒關係，加班跟他們有關係。"]]},
   crack:{m:[],p:7,v:[["{w}，護理站的櫃台裂了。四個人看著那條裂縫，沉默了兩秒。","「先用膠帶黏一下。」","於是護理站繼續營業。"]]},
   broken:{m:[],p:9,v:[["{w}，櫃台垮了，坐鎮的人頭上都纏著繃帶。","「繃帶還有嗎？」「我們還能撐！」","外面的同事聽見了，誰也沒有往後退。"]]},
-  guard:{m:[],p:9,v:[["眼看就要守不住，有人終於喊出那句話：","「保安！保安！」","保安從右邊衝進來，一路掃到左邊。所有鳥事回到入口，重新排隊。大家終於能喘一口氣。"],["{w}又叫了保安。保安這次連外套都沒脫。","「你們怎麼又是我？」","「因為你最可靠。」他聽了很受用，掃得特別乾淨。"]]},
-  nuke:{m:[],p:8,v:[["忍耐到了極限，牌子終於翻了過來：今日停診。","走道一瞬間空了。有人說，那是{w}聽過最安靜的聲音。"],["「今日停診」再次亮起，{w}又得救了一次。","沒有人歡呼，大家只是趁這幾秒把冷掉的便當吃完。"]]},
+  guard:{m:[],p:9,v:[["眼看就要守不住，有人終於喊出那句話：","「保安！保安！」","保安從右邊衝進來，一路掃到左邊。所有鳥事回到入口，重新排隊。大家終於能喘一口氣。"],["{w}又叫了保安。保安這次連外套都沒脫。","「你們怎麼又是我？」","「因為你最可靠。」他聽了很受用，掃得特別乾淨。"],
+    ["{w}，鳥事已經擠到護理站門口。有人按下內線，只說了兩個字：「保安。」","電話還沒掛斷，保安就到了。","他說他本來就站在門外，因為這種聲音，他聽得出來。"]]},
+  nuke:{m:[],p:8,v:[["忍耐到了極限，牌子終於翻了過來：今日停診。","走道一瞬間空了。有人說，那是{w}聽過最安靜的聲音。"],["「今日停診」再次亮起，{w}又得救了一次。","沒有人歡呼，大家只是趁這幾秒把冷掉的便當吃完。"],
+    ["「今日停診」四個字亮起來的時候，連影印機都停了。","有人趁機去了洗手間。那是他今天第一次去。"]]},
   buff:{m:["oatchi"],p:8,v:[["護理長走進來，看了一眼現場。","oatchi:這個班我來喬。","她只說了一句「{x}」，全隊就像換了一批人。"]]},
-  focus:{m:[],p:3,v:[["你伸手指向其中一隻鳥事：先處理牠。","所有人同時轉頭。被點名的那隻，大概知道自己完了。"]]},
-  max:{m:["@x"],p:4,v:[["{X}升到最高級，薪水單上終於多了一行字。","@x:所以，這是真的加薪，還是加工作？","「都有。」主管說。"]]},
+  focus:{m:[],p:3,v:[["你伸手指向其中一隻鳥事：先處理牠。","所有人同時轉頭。被點名的那隻，大概知道自己完了。"],
+    ["你點了名，全隊的火力就轉了過去。","沒有人問為什麼是牠。上班這麼久，大家都懂，長官指誰，就是誰。"]]},
+  max:{m:["@x"],p:4,v:[["{X}升到最高級，薪水單上終於多了一行字。","@x:所以，這是真的加薪，還是加工作？","「都有。」主管說。"],
+    ["恭喜{X}升到最高級。公文上寫著：能力越大，班越多。","@x:後面那句是誰加的？"]]},
   bonus:{m:[],p:10,v:[["有個光頭路人說腳痠，同事好心扶他去休息，倒了杯水。","他環顧四周，慢慢開口：「其實，我是這裡的董事長。」","當場發下 800 杯咖啡的年終獎金。有人哭了，說是空調太乾。"]]},
   dirgone:{m:[],p:6,v:[["有個光頭路人在走道晃了兩班，沒有人理他，他就走了。","後來有人在大廳的照片上看到同一張臉，下面寫著：董事長。"]]},
   drunk:{m:[],p:7,v:[["半路晃進來一位醉漢，拿著酒瓶替鳥事加油，場面一度很難看。","同事們一人扶一邊，把他安頓好。他說了一句「好兄弟」，也不知道是在叫誰。"]]},
@@ -3829,30 +4056,39 @@ var EV={
 /* 輪盤卡片，抽到時的一小段 */
 var CARD_LINE={payday:"發薪日到了，大家不約而同地查了餘額，又不約而同地關掉。",zen:"有人領悟了「薪如止水」：心不動，薪就會動。從此大家按加薪之前，都先深呼吸。",pie:"老闆又在畫餅。大家把餅吃完，擦擦嘴，繼續上班。",
   willow:"無薪插柳的那一班，咖啡少一半，鳥事卻多了起來。唯一的盼頭，是聽說撐完會有人免費加薪。",quiet:"有人說了一句「今天好閒喔」。全場安靜三秒，然後鳥事全部湧了進來。",late:"外送遲到了，前十五秒大家是空著肚子撐的。餐一到，動作全變快了。"};
-var BOSS_LINE={bossMini:["卡紙印表機一路吐著號碼牌走過來，沒有人敢按取消列印。","it:拔插頭，全部人一起拔！"],bossMid:["當機主機登場，全院的游標都變成了轉圈圈。","it:這台，我等你很久了。"],
-  tycoon:["開分院的大老闆帶著剪刀和彩帶出現，走到哪，分院就開到哪。","rock:要展店可以，先把加班費付清。"],boss:["評鑑大魔王來了。全場最大的印章，一蓋下去，地板都在震。","oatchi:資料都準備好了，讓他看，看到他累為止。"]};
+var BOSS_LINE={bossMini:[["卡紙印表機一路吐著號碼牌走過來，沒有人敢按取消列印。","it:拔插頭，全部人一起拔！"],["印表機顯示「請清除卡紙」。大家清了三次，才發現卡住的是它自己的脾氣。","它站了起來，朝護理站走過來。"],["有人只是想印一張 A4。印表機吐出了三百張號碼牌，然後長出了腳。","red:誰按的列印？","沒有人承認。"]],
+  bossMid:[["當機主機登場，全院的游標都變成了轉圈圈。","it:這台，我等你很久了。"],["螢幕上寫著：請稍候。五分鐘後，還是請稍候。","當機主機從機房走出來，每走一步，就有一個系統停止回應。"],["廣播說系統維護只要十分鐘。那是三個小時前的廣播。","當機主機站在走道上，身上的燈一閃一閃，像是在笑。"]],
+  tycoon:[["開分院的大老闆帶著剪刀和彩帶出現，走到哪，分院就開到哪。","rock:要展店可以，先把加班費付清。"],["鞭炮聲從走道另一頭傳來。大老闆剪綵的速度，比大家請假的速度快得多。"],["大老闆走進來的時候，手上拿著一疊合約和一把剪刀。合約是給員工的，剪刀是給預算的。"]],
+  boss:[["評鑑大魔王來了。全場最大的印章，一蓋下去，地板都在震。","oatchi:資料都準備好了，讓他看，看到他累為止。"],["評鑑大魔王翻開檢查表，總共九百頁，第一頁寫著：笑容。","全場的人一起笑了，笑得非常累。"],["印章落下的那一刻，牆上所有的獎狀都歪了。","評鑑大魔王說：「獎狀歪了，扣一分。」"]]};
 
+/* 這幾班裡第一個符合的班別（白班／小夜／大夜） */
+function storyShift(a,z,k){for(var w=a;w<=z;w++)if(w<16&&shiftName(w).indexOf(k)>=0)return w;return a;}
 function storyPeople(m){var h=storyLog().hire;return m.every(function(k){return h[k];});}
-/* 這個事件還有哪一種寫法能用：沒寫過，而且會開口的人都在場 */
-function storyPick(k,seen){
-  var V=EV[k].v;
-  for(var i=0;i<V.length;i++)if(!seen[k+i]&&V[i].every(function(s){var m=/^(\w+):/.exec(s);return !m||storyLog().hire[m[1]];}))return i;
-  return -1;
+/* 這個事件還有哪一種寫法能用：沒寫過、會開口的人都在場，只發生一次的不用「共 N 次」的寫法。
+   有好幾種時，最近幾局用過的排後面，其餘看種子 */
+function storyPick(k,seen,n,nv){
+  var best=-1,bs=-9;EV[k].v.forEach(function(v,i){
+    if(seen[k+i]||(n<2&&v.join("").indexOf("{n}")>=0)||!v.every(function(s){var m=/^(\w+):/.exec(s);return !m||storyLog().hire[m[1]];}))return;
+    var at=nv.old.indexOf("ev_"+k+i),c=nv.rnd("ev_"+k+i)-(at<0?0:3-at/60);if(c>bs){bs=c;best=i;}});
+  return best;
 }
 /* 把事件組成段落。輸出 [{h:"章名",b:[{t:"旁白"}|{who:"代號",t:"台詞"}]}] */
 function buildStory(win){
-  var L=storyLog(),done=Math.max(0,S.wave-1+(win?1:0)),last=Math.max(1,win?S.wave:S.wave),used={},out=[],size=Math.max(3,Math.ceil(last/STORY_MAX)),name=function(k){return TOWERS[k].name;};
+  var L=storyLog(),done=Math.max(0,S.wave-1+(win?1:0)),last=Math.max(1,win?S.wave:S.wave),used={},out=[],size=Math.max(3,Math.ceil(last/STORY_MAX)),nv=novelPlan(L,last,size,Math.ceil(last/size),win),name=function(k){return TOWERS[k].name;};
   var H=L.hire,crew=ORDER.filter(function(k){return H[k];});
-  function fill(t,e,w){return t.replace(/\{x\}/g,e.x===undefined?"":e.x).replace(/\{X\}/g,TOWERS[e.x]?name(e.x):"").replace(/\{n\}/g,e.n).replace(/\{w\}/g,e.z&&e.z!==w?"這幾班":shiftName(w));}
+  function fill(t,e,w){return t.replace(/\{x\}/g,e.x===undefined?"":e.x).replace(/\{X\}/g,TOWERS[e.x]?name(e.x):"").replace(/\{n\}/g,e.n).replace(/\{w\}/g,e.z&&e.z!==w?"這幾班":shiftName(w)).replace(/\{(snack|day|spot|me)\}/g,function(q,k){return nv.pr[k];});}
   function put(b,L0,e,w){L0.forEach(function(s){
     var m=/^(@?\w+):(.*)$/.exec(s),who=m&&(m[1]==="@x"?e.x:m[1]);
     if(m&&TOWERS[who]){if(H[who])b.push({who:who,t:fill(m[2],e,w)});}else b.push({t:fill(s,e,w)});});}      /* 沒請的人不會出現在故事裡 */
   /* 序幕：第一班就在場的人 */
   var first=ORDER.filter(function(k){return (L.w[1]||{})["hire_"+k];}),b=[];
-  b.push({t:shiftName(1)+"，"+MAPS[currentMap].name+"。電話在響，影印機在叫，沒有人說今天很閒，因為上次說的人還在加班。"});
+  put(b,nv.open.concat(NV_MAP[currentMap]||[]),{n:1},1);
   if(first.length)b.push({t:"第一批站上崗位的是"+first.map(name).join("、")+"。"});
   first.slice(0,3).forEach(function(k){b.push({who:k,t:QUOTES[k]});});
   out.push({h:"序幕　打卡",b:b});
+  /* 事件的順位：重要度為主，加上種子的變化；同一局寫過、最近幾局寫過的往後排 */
+  function rank(c){var at=Math.max.apply(null,EV[c.k].v.map(function(v,i){var x=nv.old.indexOf("ev_"+c.k+i);return x<0?-1:90-x;}));return EV[c.k].p-(used[c.k]||0)*3+nv.rnd("rank"+c.k+out.length)*3-(at<0?0:at/22);}
+  var tally=[0,0];
   for(var a=1;a<=last;a+=size){
     var z=Math.min(last,a+size-1),C={},boss=[],lost=0,cards=[],w;
     for(w=a;w<=z;w++){var E=L.w[w]||{};
@@ -3864,32 +4100,37 @@ function buildStory(win){
         var c=C[k]||(C[k]={n:0,w:w,k:k});c.n+=E[k].n;c.z=w;if(E[k].x!==undefined&&c.x===undefined)c.x=E[k].x;
       });}
     /* 每章最多三個片段：先挑重要而且還沒寫過的 */
-    var pick=Object.keys(C).map(function(k){return C[k];}).filter(function(c){return storyPick(c.k,used)>=0&&(c.k!=="hack"||!C.hackwin)&&(c.k!=="cut"||!C.cutin||!H.pink)&&(c.k!=="crack"||!C.broken)&&(c.k!=="fish"||!C.shark)&&(c.k!=="drunk"||!C.drunkbye);})
-      .sort(function(p,q){return (EV[q.k].p-(used[q.k]||0)*3)-(EV[p.k].p-(used[p.k]||0)*3)||p.w-q.w;}).slice(0,boss.length?2:3).sort(function(p,q){return p.w-q.w;});
-    b=[];
-    pick.forEach(function(c){var i=storyPick(c.k,used);used[c.k]=(used[c.k]||0)+1;used[c.k+i]=1;put(b,EV[c.k].v[i],c,c.w);b.push({gap:1});});
+    var pick=Object.keys(C).map(function(k){return C[k];}).filter(function(c){return storyPick(c.k,used,c.n,nv)>=0&&(c.k!=="hack"||!C.hackwin)&&(c.k!=="cut"||!C.cutin||!H.pink)&&(c.k!=="crack"||!C.broken)&&(c.k!=="fish"||!C.shark)&&(c.k!=="drunk"||!C.drunkbye);})
+      .sort(function(p,q){return rank(q)-rank(p)||p.w-q.w;}).slice(0,2).sort(function(p,q){return p.w-q.w;});
+    var chp=nv.ch[out.length-1],scene=function(q){if(q.pic)b.push({pic:q.pic});put(b,q.t,{n:1},q.time?storyShift(a,z,q.time):a);b.push({gap:1});};
+    b=[];put(b,chp.open,{n:1},chp.at);b.push({gap:1});if(chp.s[0])scene(chp.s[0]);
+    pick.forEach(function(c){var i=storyPick(c.k,used,c.n,nv);used[c.k]=(used[c.k]||0)+1;used[c.k+i]=1;put(b,EV[c.k].v[i],c,c.w);b.push({gap:1});});
     cards=cards.filter(function(k){return !used["c_"+k];});
-    if(cards.length&&b.length<13){used["c_"+cards[0]]=1;b.push({t:CARD_LINE[cards[0]]},{gap:1});}
+    if(chp.foe)scene(chp.foe);
+    if(chp.s[1])scene(chp.s[1]);
+    if(cards.length&&b.length<26){used["c_"+cards[0]]=1;b.push({t:CARD_LINE[cards[0]]},{gap:1});}
     boss.slice(-1).forEach(function(q){
       var i=used["b_"+q[1]];used["b_"+q[1]]=1;
-      if(i)b.push({t:shiftName(q[0])+"，"+FOES[q[1]].name+"又來了，這次大家連開場白都省了。"});else put(b,BOSS_LINE[q[1]]||[],{n:1},q[0]);
+      if(i)b.push({t:shiftName(q[0])+"，"+FOES[q[1]].name+"又來了，這次大家連開場白都省了。"});else{var B=BOSS_LINE[q[1]],bi=0,bs=-9;B.forEach(function(v,n){if(!v.every(function(t){var m=/^(\w+):/.exec(t);return !m||H[m[1]];}))return;var at=nv.old.indexOf("bo_"+q[1]+n),c=nv.rnd("bo_"+q[1]+n)-(at<0?0:3-at/60);if(c>bs){bs=c;bi=n;}});nv.used.push("bo_"+q[1]+bi);put(b,B[bi],{n:1},q[0]);}
       b.push({t:q[2]?"那一戰打得很久，最後倒下的是"+FOES[q[1]].name+"，不是護理站。":FOES[q[1]].name+"還是闖了過去，護理站付出了代價。"},{gap:1});});
-    if(!b.length)b.push({t:"沒有什麼驚天動地的事。大家各自守著自己的位置，把鳥事一件一件處理掉，"+["有時候這樣就很了不起了。","值班日誌上只寫了兩個字：正常。","有人哼起了歌，走音的，沒有人阻止。","便當冷了又熱，熱了又冷，大家還在。"][out.length%4]});
-    else if(!lost&&z<=done)b.push({t:"交班時清點，一件都沒有漏。"});
-    else if(lost>=3)b.push({t:"漏了 "+lost+" 件鳥事。沒有人怪誰，只是下一班站得更近了一點。"});
+    if(!pick.length&&!chp.s.length&&!chp.foe&&!boss.length)b.push({t:"沒有什麼驚天動地的事。大家各自守著自己的位置，把鳥事一件一件處理掉，"+["有時候這樣就很了不起了。","值班日誌上只寫了兩個字：正常。","有人哼起了歌，走音的，沒有人阻止。","便當冷了又熱，熱了又冷，大家還在。"][out.length%4]});
+    else if(!lost&&z<=done)b.push({t:["交班時清點，一件都沒有漏。","值班日誌的「異常」那一欄，畫了一條漂亮的斜線。","漏掉的鳥事：零。漏掉的晚餐：全部。","交班的時候，下一班的人看著空空的走道，以為自己走錯了樓層。","一件都沒漏。有人想拍照留念，手機早就沒電了。","清點完畢，全數處理。沒有人歡呼，大家只是一起坐下來，坐了整整一分鐘。","主管問有沒有漏，大家說沒有。主管看起來有一點失望。"][(Math.floor(nv.rnd("clean")*7)+tally[0]++)%7]});
+    else if(lost>=3)b.push({t:"漏了 "+lost+" 件鳥事。"+["沒有人怪誰，只是下一班站得更近了一點。","有人說是自己沒看到，另一個人說是自己站太遠，兩個人搶著認錯。","護理站的馬克杯震掉了一個，大家把碎片掃起來，繼續。","檢討會排在下週，但大家當晚就把位置換好了。","有人在白板上寫下「下次會更好」，旁邊的人補了一句「先下班再說」。","坐鎮的人揮揮手說沒事，繃帶又多纏了一圈。"][(Math.floor(nv.rnd("leak")*6)+tally[1]++)%6]});
     while(b.length&&b[b.length-1].gap)b.pop();
-    out.push({h:"第"+"一二三四五六七八九"[out.length-1]+"章　"+(a===z?shiftName(a):shiftName(a)+"～"+shiftName(z)),b:b});
+    out.push({h:"第"+"一二三四五六七八九"[out.length-1]+"章　"+((chp.s[0]||chp.foe||{h:"還沒下班"}).h)+"（"+(a===z?shiftName(a):shiftName(a)+"～"+shiftName(z))+"）",b:b});
   }
   /* 結尾 */
   b=[];
-  if(win)b.push({t:"第十五班交班的鐘聲響起，大家互看一眼，沒有人敢先拿包包。確定電話沒有再響，才一起走出大門。"},{t:"外面的天色很普通，但每個人都多看了幾眼。"});
+  if(win)put(b,nv.fin,{n:1},S.wave);
   else{
     var f=Object.keys((L.w[S.wave]||{})).filter(function(k){return k.indexOf("lk_")===0;}).sort(function(p,q){return L.w[S.wave][q].n-L.w[S.wave][p].n;})[0];
-    b.push({t:shiftName(S.wave)+"，理智線斷了"+(f?"。最後闖進來最多的是「"+FOES[f.slice(3)].name+"」":"")+"。護理站炸成一團灰，招牌只剩下「雪漢」兩個字。"},{t:"沒有人先走。大家坐在瓦礫上，把剩下的咖啡分著喝完。"});
+    put(b,nv.fin.map(function(t){return t.replace("{leak}",f?"最後闖進來最多的是「"+FOES[f.slice(3)].name+"」。":"");}),{n:1},S.wave);
     if(S.wave>16)b.push({t:"其實早在第十五班就可以下班了，是他們自己決定再多陪彼此走一段，又多撐了 "+(done-15)+" 班。"});}
+  nv.tail.concat(nv.foe.length?[nv.foe]:[]).forEach(function(t){b.push({gap:1});put(b,t,{n:1},S.wave);});b.push({gap:1});
   var end=crew.indexOf("oatchi")>=0?"oatchi":crew[0];
   if(end)b.push({who:end,t:win?"辛苦了。明天……明天再說。":"辛苦了。明天見。"});
   out.push({h:win?"尾聲　準時下班":"尾聲　理智線斷了",b:b});
+  nvSave(nv,Object.keys(used).filter(function(k){return /^[a-z]+\d$/.test(k);}).map(function(k){return "ev_"+k;}));
   return out;
 }
 /* 團隊合作摘要：招式次數、最佳搭檔、每個人做了什麼 */
@@ -3912,19 +4153,21 @@ function storySummary(win){
     end:combo.length?"一個人處理不完的鳥事，"+(Object.keys(H).length)+" 種專長湊在一起，就有辦法撐到"+shiftName(Math.max(1,done))+"。":"這次大家多半各忙各的。下次站近一點，會發現彼此比想像中更有默契。"};
 }
 function esc(t){return String(t).replace(/[&<>"']/g,function(c){return "&#"+c.charCodeAt(0)+";";});}
-function storyTitle(win){var d=Math.max(0,S.wave-1+(win?1:0));return d>=15?"雪漢醫院的長班":d>=8?"一起撐過的 "+d+" 個班":"那天，我們都還沒下班";}
+function storyTitle(win){var L=storyLog(),last=Math.max(1,S.wave),size=Math.max(3,Math.ceil(last/STORY_MAX)),n=novelPlan(L,last,size,Math.ceil(last/size),win).title;if(n)return n;var d=Math.max(0,S.wave-1+(win?1:0));return d>=15?"雪漢醫院的長班":d>=8?"一起撐過的 "+d+" 個班":"那天，我們都還沒下班";}
 function storyDate(){var d=new Date(),z=function(n){return (n<10?"0":"")+n;};return {s:d.getFullYear()+" 年 "+(d.getMonth()+1)+" 月 "+d.getDate()+" 日",f:""+d.getFullYear()+z(d.getMonth()+1)+z(d.getDate())+"_"+z(d.getHours())+z(d.getMinutes())};}
 /* 人物小圖：縮小後再放進檔案：對話 112px、MVP 220px */
 function storyFace(k,big){
-  var im=GUARDIAN_PNG[k];if(!im||!im.complete||!im.naturalWidth)return "";
+  var im=GUARDIAN_PNG[k]||TEA_IMG[k]||FOE_PNG[k];if(!im||!im.complete||!im.naturalWidth)return "";
   var h=big===true?220:112,id=k+h;if(storyFace[id])return storyFace[id];
   try{var c=document.createElement("canvas"),q=Math.min(1,h/im.naturalHeight);c.width=Math.round(im.naturalWidth*q);c.height=Math.round(im.naturalHeight*q);
     c.getContext("2d").drawImage(im,0,0,c.width,c.height);return storyFace[id]=c.toDataURL("image/webp",.82);}catch(err){return "";}
 }
+/* 反派插圖 */
+function storyFig(k){var u=storyFace(k,true);return u?'<figure><img alt="" src="'+u+'"><figcaption>'+(k==="tea0"?"綠茶・清新":k==="tea1"?"綠茶・心機":esc(FOES[k].name))+"</figcaption></figure>":"";}
 function storyBody(win){
   var A=buildStory(win),Z=storySummary(win),face=function(k){var u=storyFace(k);return u?'<img alt="" src="'+u+'">':"";};
   return '<header><small>靠北醫院・值班故事</small><h1>'+esc(storyTitle(win))+"</h1><p>"+storyDate().s+"・"+esc(MAPS[currentMap].name)+"・"+(win?"準時下班":"倒在"+esc(shiftName(S.wave)))+"</p></header>"+
-    A.map(function(c){return "<section><h2>"+esc(c.h)+"</h2>"+c.b.map(function(x){return x.gap?'<hr>':x.who?'<div class="say">'+face(x.who)+"<p><b>"+esc(TOWERS[x.who].name)+"</b>「"+esc(x.t)+"」</p></div>":"<p>"+esc(x.t)+"</p>";}).join("")+"</section>";}).join("")+
+    A.map(function(c){return "<section><h2>"+esc(c.h)+"</h2>"+c.b.map(function(x){return x.gap?'<hr>':x.pic?storyFig(x.pic):x.who?'<div class="say">'+face(x.who)+"<p><b>"+esc(TOWERS[x.who].name)+"</b>「"+esc(x.t)+"」</p></div>":"<p>"+esc(x.t)+"</p>";}).join("")+"</section>";}).join("")+
     '<section class="sum"><h2>團隊合作摘要</h2><div class="nums">'+Z.nums.map(function(n){return "<span><b>"+n[0]+"</b>"+n[1]+"</span>";}).join("")+"</div>"+
     mvpHTML(function(k,big){return storyFace(k,big);})+
     (Z.combo.length?"<h3>合作招式</h3><ul>"+Z.combo.map(function(c){return "<li><b>"+esc(c.n)+"</b>（"+esc(c.m)+"）"+c.c+" 次</li>";}).join("")+"</ul>":"")+
@@ -3934,12 +4177,12 @@ function storyBody(win){
 function storyText(win){
   var A=buildStory(win),Z=storySummary(win),n="\n";
   return "《"+storyTitle(win)+"》"+n+"靠北醫院・值班故事　"+storyDate().s+"・"+MAPS[currentMap].name+n+n+
-    A.map(function(c){return "【"+c.h+"】"+n+c.b.map(function(x){return x.gap?"":x.who?TOWERS[x.who].name+"：「"+x.t+"」":x.t;}).join(n);}).join(n+n)+n+n+
+    A.map(function(c){return "【"+c.h+"】"+n+c.b.filter(function(x){return !x.pic;}).map(function(x){return x.gap?"":x.who?TOWERS[x.who].name+"：「"+x.t+"」":x.t;}).join(n);}).join(n+n)+n+n+
     "【團隊合作摘要】"+n+Z.nums.map(function(q){return q[1]+" "+q[0];}).join("｜")+n+(Z.mvp?"本局 MVP："+Z.mvp.m.map(function(k){return TOWERS[k].name;}).join("＋")+"（"+Z.mvp.why.join("、")+"）"+n+Z.mvp.list.map(function(x){return x.t+"："+x.m.map(function(k){return TOWERS[k].name;}).join("＋")+"（"+x.s+"）"+n;}).join(""):"")+
     Z.combo.map(function(c){return "・"+c.n+"（"+c.m+"）"+c.c+" 次";}).join(n)+n+n+Z.crew.map(function(c){return "・"+c.n+" ×"+c.c+"，最高 Lv."+c.lv+"："+c.t;}).join(n)+n+
     (Z.help.length?"關鍵時刻："+Z.help.join("、")+n:"")+(Z.titles.length?"獲得稱號："+Z.titles.join("、")+n:"")+n+Z.end+n;
 }
-var STORY_CSS=".story{box-sizing:border-box;max-width:680px;margin:0 auto;padding:34px 26px 48px;background:#fffef6;color:#2b3a38;font:17px/1.85 'Noto Sans TC','PingFang TC','Microsoft JhengHei',sans-serif;text-align:left}.story *{box-sizing:border-box}.story header{padding-bottom:18px;border-bottom:3px solid #38a392;text-align:center}.story header small{color:#1f6f66;font-weight:700}.story h1{margin:4px 0;font-size:32px;line-height:1.3;color:#22314f}.story header p{margin:0;font-size:14.5px;color:#5b6b68}.story section{margin-top:30px}.story h2{margin:0 0 10px;font-size:21px;line-height:1.4;color:#1f6f66;text-align:left}.story h3{margin:22px 0 6px;font-size:17px;color:#22314f}.story p{margin:0 0 10px}.story hr{width:44px;margin:18px auto;border:0;border-top:2px dotted #a9bfba}.story .say{display:flex;align-items:center;gap:12px;margin:8px 0 12px}.story .say img{flex:none;width:52px;height:52px;object-fit:contain}.story .say p{margin:0;padding:8px 14px;border-radius:14px;background:#e3f1ed}.story .say b{display:block;font-size:13px;line-height:1.5;color:#1f6f66}.story .sum{margin-top:40px;padding:22px 20px;border-radius:18px;background:#fff3d6}.story .nums{display:flex;flex-wrap:wrap;gap:10px 28px;font-size:13.5px;line-height:1.4}.story .nums b{display:block;font-size:28px;line-height:1.2;color:#22314f}.mvp{margin:16px 0 4px;padding:14px;border-radius:16px;background:#fff8dc;border:2px solid #f0b93a;text-align:center;color:#2b3a38}.mvp small{color:#8a5b12;font-weight:700;font-size:14px}.mvp .mvpArt{display:flex;justify-content:center;align-items:flex-end;height:190px;margin:4px 0;background:radial-gradient(circle at 50% 60%,#ffe28a 0,#ffe28a00 62%)}.mvp .mvpArt img{max-height:100%;max-width:64%;min-width:0;object-fit:contain}.mvp .n2 img{max-width:49%;margin:0 -1%}.mvp .n3 img{max-width:35%;margin:0 -1%}.mvp h3{margin:2px 0;font-size:21px;line-height:1.35;color:#b3312c;text-align:center}.mvp p{margin:2px 0;font-size:14.5px;line-height:1.55;text-align:center}.mvp .mvpSay{font-weight:700;color:#22314f}.mvp .mvpWhy b{display:inline;font-size:inherit;color:#1f6f66}.mvp ul,.modal .mvp ul{display:grid;grid-template-columns:repeat(auto-fit,minmax(96px,1fr));gap:8px;margin:10px 0 0;padding:10px 0 0;border-top:2px dotted #e3b64c;list-style:none;font-size:12.5px;line-height:1.45}.mvp li{margin:0}.mvp li small,.mvp li b{display:block;font-size:13px}.mvp .mvpPic{display:flex;justify-content:center;height:64px}.mvp .mvpPic img{height:64px;width:auto;min-width:0;object-fit:contain;margin:0 -5px}.story ul{margin:0 0 14px;padding:0;list-style:none;font-size:15.5px}.story .crew{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:10px 18px}.story .crew li{display:flex;align-items:center;gap:10px}.story .crew img{flex:none;width:46px;height:46px;object-fit:contain}.story .crew p{margin:0;font-size:14px;line-height:1.55}.story .end{margin:18px 0 0;font-weight:700;color:#22314f}@media(max-width:480px){.story{padding:24px 16px 40px;font-size:16px}.story h1{font-size:26px}.story .sum{padding:18px 14px}}@media print{.story{max-width:none}.story section,.story .say{break-inside:avoid}}";
+var STORY_CSS=".story{box-sizing:border-box;max-width:680px;margin:0 auto;padding:34px 26px 48px;background:#fffef6;color:#2b3a38;font:17px/1.85 'Noto Sans TC','PingFang TC','Microsoft JhengHei',sans-serif;text-align:left}.story *{box-sizing:border-box}.story header{padding-bottom:18px;border-bottom:3px solid #38a392;text-align:center}.story header small{color:#1f6f66;font-weight:700}.story h1{margin:4px 0;font-size:32px;line-height:1.3;color:#22314f}.story header p{margin:0;font-size:14.5px;color:#5b6b68}.story section{margin-top:30px}.story h2{margin:0 0 10px;font-size:21px;line-height:1.4;color:#1f6f66;text-align:left}.story h3{margin:22px 0 6px;font-size:17px;color:#22314f}.story p{margin:0 0 10px}.story hr{width:44px;margin:18px auto;border:0;border-top:2px dotted #a9bfba}.story figure{float:right;width:112px;margin:2px 0 8px 18px;text-align:center}.story figure img{max-width:100%;height:104px;object-fit:contain}.story figcaption{font-size:12.5px;line-height:1.4;color:#5b6b68}.story hr{clear:both}.story .say{display:flex;align-items:center;gap:12px;margin:8px 0 12px}.story .say img{flex:none;width:52px;height:52px;object-fit:contain}.story .say p{margin:0;padding:8px 14px;border-radius:14px;background:#e3f1ed}.story .say b{display:block;font-size:13px;line-height:1.5;color:#1f6f66}.story .sum{margin-top:40px;padding:22px 20px;border-radius:18px;background:#fff3d6}.story .nums{display:flex;flex-wrap:wrap;gap:10px 28px;font-size:13.5px;line-height:1.4}.story .nums b{display:block;font-size:28px;line-height:1.2;color:#22314f}.mvp{margin:16px 0 4px;padding:14px;border-radius:16px;background:#fff8dc;border:2px solid #f0b93a;text-align:center;color:#2b3a38}.mvp small{color:#8a5b12;font-weight:700;font-size:14px}.mvp .mvpArt{display:flex;justify-content:center;align-items:flex-end;height:190px;margin:4px 0;background:radial-gradient(circle at 50% 60%,#ffe28a 0,#ffe28a00 62%)}.mvp .mvpArt img{max-height:100%;max-width:64%;min-width:0;object-fit:contain}.mvp .n2 img{max-width:49%;margin:0 -1%}.mvp .n3 img{max-width:35%;margin:0 -1%}.mvp h3{margin:2px 0;font-size:21px;line-height:1.35;color:#b3312c;text-align:center}.mvp p{margin:2px 0;font-size:14.5px;line-height:1.55;text-align:center}.mvp .mvpSay{font-weight:700;color:#22314f}.mvp .mvpWhy b{display:inline;font-size:inherit;color:#1f6f66}.mvp ul,.modal .mvp ul{display:grid;grid-template-columns:repeat(auto-fit,minmax(96px,1fr));gap:8px;margin:10px 0 0;padding:10px 0 0;border-top:2px dotted #e3b64c;list-style:none;font-size:12.5px;line-height:1.45}.mvp li{margin:0}.mvp li small,.mvp li b{display:block;font-size:13px}.mvp .mvpPic{display:flex;justify-content:center;height:64px}.mvp .mvpPic img{height:64px;width:auto;min-width:0;object-fit:contain;margin:0 -5px}.story ul{margin:0 0 14px;padding:0;list-style:none;font-size:15.5px}.story .crew{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:10px 18px}.story .crew li{display:flex;align-items:center;gap:10px}.story .crew img{flex:none;width:46px;height:46px;object-fit:contain}.story .crew p{margin:0;font-size:14px;line-height:1.55}.story .end{margin:18px 0 0;font-weight:700;color:#22314f}@media(max-width:480px){.story{padding:24px 16px 40px;font-size:16px}.story h1{font-size:26px}.story .sum{padding:18px 14px}}@media print{.story{max-width:none}.story section,.story .say{break-inside:avoid}}";
 (function(){var e=document.createElement("style");e.textContent=STORY_CSS;document.head.appendChild(e);})();
 function storyFile(win){return '<!DOCTYPE html><html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>'+esc(storyTitle(win))+"｜靠北醫院</title><style>body{margin:0;background:#e4efec}"+STORY_CSS+'</style></head><body><article class="story">'+storyBody(win)+"</article></body></html>";}
 /* 下載：單機開檔用一般下載；放在 claude.ai 時改走平台提供的存檔功能 */
@@ -8360,7 +8603,7 @@ window.HospitalGame={state:function(){return S;},place:placeTower,start:startWav
 /* ================= 版本號 =================
    規則：ver.年月日.英文字母。每次更新都要改這一行；
    同一天第 1 版用 A，之後依序 B、C…Z，換日後從 A 重新開始。 */
-var APP_VERSION="ver.20261227.F";
+var APP_VERSION="ver.20261227.G";
 $("appVersion").textContent=APP_VERSION;
 /* ================= 開頭畫面 ================= */
 (function buildTitle(){

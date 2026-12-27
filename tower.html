@@ -292,6 +292,11 @@ details{border:3px solid var(--ink);border-radius:14px;margin-bottom:8px;backgro
 @media(max-width:760px){.pk .auT small{display:none}}@media(max-width:760px) and (max-height:860px){#pick .clsC:not(.on) q{display:none}#pick .clsC:not(.on) .inf{padding:11px 11px 13px}}
 @media(max-width:350px){#pick .head h2{font-size:18px}#pick .head h2 small{display:none}#pGo{font-size:16px;padding:6px 10px}}
 
+/* ---------- 天氣 ---------- */
+#wxL{display:flex;align-items:center;gap:12px;max-width:760px;margin:16px auto 0;padding:9px 14px;border:3px solid var(--ink);border-radius:16px;background:#fffdf2}#wxL .ic{width:44px;height:44px;flex:none}#wxL span{flex:1;min-width:0;font-size:15px;line-height:1.5}#wxL b{display:block;font-size:17px}#wxL .btn{flex:none;padding:6px 14px;font-size:15px}
+.wxH{font-weight:900;margin:6px 0}.wxG{display:grid;grid-template-columns:repeat(auto-fit,minmax(88px,1fr));gap:8px;margin-bottom:12px}.wxG button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:58px;padding:7px 4px;border:3px solid var(--ink);border-radius:14px;background:#fffdf2;color:var(--ink);font:inherit;font-weight:800;cursor:pointer}.wxG button.on{background:var(--yel);outline:3px solid var(--ink)}.wxG .ic{width:40px;height:40px}.wxG small{font-size:13px;font-weight:600;opacity:.8}
+.stE .stM{margin-bottom:8px;color:#1f6f66}.stE .stW{margin-top:10px;font-weight:400;font-size:13px}
+
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important}}
 </style></head><body>
 <!-- 主頁 -->
@@ -887,6 +892,12 @@ var IC=(function(){
     pot:r(12,26,40,28,6,Z)+p("M6 34h6M52 34h6M10 26h44M32 26v-6")+c(32,16,4,R)+p("M24 38l16 10M40 38L24 48",0,'stroke="'+R+'" stroke-width="5"'),
     lunch:r(7,18,50,36,6,R)+r(12,23,18,26,2,W)+r(34,23,18,11,2,G)+r(34,38,18,11,2,Y)+c(21,36,4,R),
     plate:c(32,34,24,W)+c(32,34,14,"#dfe8ee",thin)+p("M22 32c4-10 16-10 20 0z",G)+p("M32 5v6M20 8l3 5M44 8l-3 5",0,thin),
+    wsun:c(32,32,13,Y)+p("M32 5v8M32 51v8M5 32h8M51 32h8M13 13l6 6M45 45l6 6M51 13l-6 6M19 45l-6 6"),
+    wcloud:p("M18 48a11 11 0 0 1 0-22 15 15 0 0 1 29-3 12.500 12.500 0 0 1 0 25z","#dfe8ee"),
+    wfog:p("M18 36a10 10 0 0 1 0-20 14 14 0 0 1 27-2 11 11 0 0 1 2 22z","#dfe8ee")+p("M10 45h34M18 54h36"),
+    wrain:p("M18 38a10 10 0 0 1 0-20 14 14 0 0 1 27-2 11 11 0 0 1 2 22z","#b9cbd8")+p("M20 45l-4 11M33 45l-4 11M46 45l-4 11","none",'stroke="#2f7fe0" stroke-width="5"'),
+    wstorm:p("M18 36a10 10 0 0 1 0-20 14 14 0 0 1 27-2 11 11 0 0 1 2 22z","#8fa3b5")+p("M35 34L22 48h9l-5 12 17-17h-9l6-9z",Y),
+    wsnow:p("M18 38a10 10 0 0 1 0-20 14 14 0 0 1 27-2 11 11 0 0 1 2 22z","#dfe8ee")+c(19,49,3.5,"#fff")+c(33,54,3.5,"#fff")+c(46,48,3.5,"#fff"),
     sun:c(32,32,14,Y)+p("M32 4v8M32 52v8M4 32h8M52 32h8M12 12l6 6M46 46l6 6M52 12l-6 6M18 46l-6 6")+p("M26 30v2M38 30v2M26 37q6 5 12 0",0,thin),
     feast:p("M6 50h52M12 50a20 20 0 0 1 40 0z",Y)+c(32,26,4,R)+p("M16 20c-3-4 3-6 0-10M48 20c-3-4 3-6 0-10",0)+p("M20 43c2-5 5-8 9-9",0,'stroke="#fff"'),
     key:r(7,14,50,38,8,"#2d3b45")+r(13,17,38,27,5,T)+p("M41 24v7H26M30 26l-5 5 5 5",0,'stroke="#fff" stroke-width="4"'),
@@ -1259,7 +1270,7 @@ function resolvePick(us){var p=C.pick;if(!p)return;C.pick=null;var s=p.list.filt
 /* ============================================================
    一輪流程：地圖、獎勵、超商、事件用的工具
    ============================================================ */
-var VER="ver.20261227.H";
+var VER="ver.20261227.I";
 function newRun(cls,asc,seed){
   G={ver:VER,seed:seed,rng:seed|0,uid:0,cls:cls,asc:asc,hp:0,max:PV["hp."+cls]-(asc>=9?6:0),gold:PV.gStart,deck:[],charms:[CLS[cls].charm],act:0,row:-1,col:0,branch:asc>=2?1:0,next:{},steps:0,pts:0,fresh:0,photo:0,dels:0,seen:[],lastEnc:"",
     st:{turns:0,cards:0,done:0,kills:0,junk:0,work:0,mypc:0,branch:0,maxHit:0,lost:0,fights:0,ms:0},yr:0,remote:0,vip:0,scene:{t:"checkin",s:0},custom:Object.keys(PV).some(function(k){return PIDX[k].tab!=="feel"&&PIDX[k].tab!=="bgm"&&PV[k]!==PIDX[k].def;})};
@@ -1904,6 +1915,165 @@ function guide(tab){tab=tab||"play";var TT=[["play","玩法"],["floor","樓層"]
   d.innerHTML=h;}
 
 /* ============================================================
+   當地天氣與情緒
+   來源：瀏覽器定位 → Open-Meteo（免金鑰，非商業用途免費，需標示來源）。
+   規則與塔防《靠北醫院》相同，也共用同一份快取與開關（同一個網站上兩款遊戲只問一次位置）。
+   位置只取到約 1 公里，只傳給 Open-Meteo 查詢，不存檔、不寫進線上紀錄。
+   目前只用在紀錄與故事，不影響戰鬥數值；G.wx 留有完整欄位，之後可拿來做效果。
+   ============================================================ */
+var WXK={on:"kaobeiWxOn",now:"kaobeiWx",man:"kbh_tower_wxman"},WX={on:true,now:null,man:null,state:"idle",keep:3*36e5};
+try{WX.on=localStorage.getItem(WXK.on)!=="0";}catch(e){}
+function wxDay(t){return new Date(t||Date.now()).toDateString();}
+/* WMO 天氣代碼 → [分類, 中文] */
+function wxKind(c){if(c<=1)return ["clear","晴"];if(c<=3)return ["cloud",c===2?"多雲":"陰天"];if(c===45||c===48)return ["fog","有霧"];if(c>=51&&c<=57)return ["rain","毛毛雨"];if(c>=61&&c<=67)return ["rain",c===61?"小雨":c===65||c===67?"大雨":"下雨"];
+  if((c>=71&&c<=77)||c===85||c===86)return ["snow","下雪"];if(c>=80&&c<=82)return ["rain",c===82?"強陣雨":"陣雨"];if(c>=95)return ["storm","雷雨"];return ["cloud","多雲"];}
+/* 標籤：天空＋冷熱＋風大＋潮濕。冷熱看體感溫度，門檻與塔防相同 */
+function wxTags(w){var t=[w.k];if(w.feel>=33)t.push("hot");else if(w.feel<=14)t.push("cold");else if(w.feel>=18&&w.feel<=28)t.push("mild");if(w.wind>=39)t.push("wind");if((w.hum||0)>=85)t.push("wet");return t;}
+function wxText(w){return w.text+"，"+Math.round(w.temp)+"°C";}
+var WXIC={clear:"wsun",cloud:"wcloud",fog:"wfog",rain:"wrain",storm:"wstorm",snow:"wsnow"};
+function wxCurrent(){if(!WX.on)return null;if(WX.man&&WX.man.d===wxDay())return WX.man;return WX.now;}
+/* 今天有沒有自己選 */
+function wxCurrent2(){return !!(WX.man&&WX.man.d===wxDay());}
+function wxEnd(s){WX.state=s;wxAttach();}
+/* 這一輪還沒結束才補進去；已經結束的不改 */
+function wxAttach(){if(typeof G!=="undefined"&&G&&G.scene&&G.scene.t!=="over"){var w=wxCurrent();if(w&&!G.wx){G.wx=Object.assign({},w,{hr:new Date().getHours()});saveRun();}}wxUI();}
+function wxFetch(){
+  if(WX.now&&(Date.now()-WX.now.at>WX.keep||wxDay(WX.now.at)!==wxDay())){WX.now=null;if(WX.state==="ok")WX.state="idle";}
+  if(!WX.on||WX.state==="busy"||WX.state==="ok"||wxCurrent())return wxAttach();
+  try{var c=JSON.parse(localStorage.getItem(WXK.now)||"null");if(c&&c.k&&WXIC[c.k]&&typeof c.temp==="number"&&Date.now()-c.at<WX.keep&&Date.now()>=c.at&&wxDay(c.at)===wxDay()){WX.now=c;return wxEnd("ok");}}catch(e){}
+  if(!NET)return wxEnd("none");
+  if(!window.isSecureContext)return wxEnd("http");
+  if(!navigator.geolocation||!window.fetch)return wxEnd("deny");
+  WX.state="busy";wxUI();
+  try{navigator.geolocation.getCurrentPosition(function(p){if(!WX.on)return wxEnd("idle");
+    var ac=window.AbortController?new AbortController():null,tm=setTimeout(function(){if(ac)ac.abort();},8000);
+    fetch("https://api.open-meteo.com/v1/forecast?latitude="+p.coords.latitude.toFixed(2)+"&longitude="+p.coords.longitude.toFixed(2)+"&current=temperature_2m,apparent_temperature,relative_humidity_2m,weather_code,wind_speed_10m,precipitation&timezone=auto",{signal:ac?ac.signal:undefined,referrerPolicy:"no-referrer"})
+      .then(function(r){if(!r.ok)throw new Error(r.status);return r.json();}).then(function(d){clearTimeout(tm);var u=d.current,k=wxKind(+u.weather_code);if(typeof u.temperature_2m!=="number"||isNaN(+u.weather_code))throw new Error("data");
+        WX.now={k:k[0],text:k[1],temp:u.temperature_2m,feel:typeof u.apparent_temperature==="number"?u.apparent_temperature:u.temperature_2m,hum:+u.relative_humidity_2m||0,wind:+u.wind_speed_10m||0,rain:+u.precipitation||0,code:+u.weather_code,at:Date.now()};
+        try{localStorage.setItem(WXK.now,JSON.stringify(WX.now));}catch(e){}wxEnd(WX.on?"ok":"idle");})
+      .catch(function(){clearTimeout(tm);wxEnd("net");});
+  },function(){wxEnd("deny");},{enableHighAccuracy:false,timeout:12000,maximumAge:36e5});}catch(e){wxEnd("deny");}}
+function wxSet(on){WX.on=on;try{localStorage.setItem(WXK.on,on?"1":"0");}catch(e){}if(!on){WX.man=null;lsS(WXK.man,null);if(G&&G.scene&&G.scene.t!=="over"&&G.wx){delete G.wx;saveRun();}wxUI();}else{if(WX.state!=="ok")WX.state="idle";wxFetch();}}
+/* 自己選：當天有效，隔天回到自動 */
+var WXM=[["clear","晴",0],["cloud","陰天",3],["fog","有霧",45],["rain","下雨",63],["storm","雷雨",95],["snow","下雪",73]],WXT=[["冷",11],["涼",17],["舒服",24],["有點熱",30],["很熱",35]];
+function wxPick(k,t){var s=WXM.filter(function(q){return q[0]===k;})[0];WX.on=true;try{localStorage.setItem(WXK.on,"1");}catch(e){}WX.man={k:k,text:s[1],code:s[2],temp:t,feel:t,hum:k==="rain"||k==="storm"||k==="fog"?88:65,wind:0,rain:0,at:Date.now(),d:wxDay(),man:1};lsS(WXK.man,WX.man);if(G&&G.scene&&G.scene.t!=="over")delete G.wx;wxAttach();}
+(function(){var m=lsG(WXK.man);if(m&&m.d===wxDay()&&WXIC[m.k])WX.man=m;})();
+function wxWhy(){return !WX.on?"已關閉，不會詢問位置":{idle:"打卡上班時會詢問一次位置",busy:"正在看窗外……",ok:"",none:"這個版本不能查當地天氣，可以自己選",http:"網址不是 https 開頭，拿不到位置，可以自己選",deny:"沒有拿到位置，可以自己選",net:"連不上天氣服務，可以自己選"}[WX.state];}
+/* 選天氣的視窗 */
+function wxModal(back){var w=G&&G.wx||wxCurrent()||{k:"clear",feel:24},k=w.k,t=WXT.map(function(q){return q[1];}).sort(function(a,b){return Math.abs(a-w.feel)-Math.abs(b-w.feel);})[0];
+  var o=modal("今天外面天氣如何？",'<p class="wxH">天空</p><div class="wxG" id="wxA"></div><p class="wxH">溫度</p><div class="wxG" id="wxB"></div><p class="note">天氣會影響大家今天的心情，也會寫進這一輪的故事。戰鬥數值不受影響。</p>',[["取消",back?function(){setTimeout(back,0);}:null],["就是這樣",function(){wxPick(k,t);if(back)setTimeout(back,0);},"go"]]);
+  function dr(){$("wxA").innerHTML=WXM.map(function(q){return '<button class="'+(q[0]===k?"on":"")+'" data-k="'+q[0]+'">'+icon(WXIC[q[0]])+q[1]+'</button>';}).join("");$("wxB").innerHTML=WXT.map(function(q){return '<button class="'+(q[1]===t?"on":"")+'" data-t="'+q[1]+'">'+q[0]+'<small>約 '+q[1]+'°C</small></button>';}).join("");}
+  o.querySelector(".bd").onclick=function(e){var b=e.target.closest("[data-k],[data-t]");if(!b)return;AU.ui();if(b.dataset.k)k=b.dataset.k;else t=+b.dataset.t;dr();};dr();}
+/* 報到頁上的那一行 */
+function wxUI(){var x=$("wxL");if(x){var w=G&&G.wx;x.innerHTML=w?icon(WXIC[w.k])+'<span><b>窗外 '+esc(wxText(w))+'</b>'+"心情："+MOOD[moodKey(wxMood(w,G.cls))].join("。")+'</span><button class="btn" id="wxE">改天氣</button>':icon("wcloud")+'<span><b>窗外</b>'+esc(wxWhy()||"")+'</span><button class="btn" id="wxE">自己選</button>';$("wxE").onclick=function(){AU.ui();wxModal();};}
+  var y=$("wxS");if(y){var c=wxCurrent();y.textContent=c?wxText(c)+(c.man?"（自己選的，今天有效）":"，體感 "+Math.round(c.feel)+"°C。天氣資料：Open-Meteo.com"):wxWhy();}}
+
+/* ================= 情緒 =================
+   兩個方向：v 心情好壞、a 躁動或安靜。天氣先各自加減，再看組合，最後看這個人的個性 */
+var MOOD={
+  hu:["雀躍","今天的腳步，比平常快了半拍。"],mu:["輕快","說不上來為什麼，今天看什麼都順眼一點。"],lu:["慵懶","很想把椅子轉向窗戶，然後什麼都不做。"],
+  hm:["浮躁","心裡有一根線，一直在震。"],mm:["平靜","不好不壞。在這裡，這樣已經算好了。"],lm:["恍神","人在這裡，靈魂還在來上班的路上。"],
+  hd:["煩躁","連釘書機的聲音，今天都特別大聲。"],md:["鬱悶","胸口像壓著一疊還沒送的公文。"],ld:["低落","有點想家。家明明只有二十分鐘遠。"]};
+function moodKey(m){return (m.a>=1?"h":m.a<=-1?"l":"m")+(m.v>=1?"u":m.v<=-1?"d":"m");}
+function wxMood(w,cls){if(!w)return {v:0,a:0};var T=wxTags(w),h=function(k){return T.indexOf(k)>=0;},v=0,a=0,wet=h("rain")||h("storm"),add=function(x,y){v+=x;a+=y;};
+  /* 天空、溫度各自的影響 */
+  ({clear:function(){add(1,0);},cloud:function(){add(-.5,-.5);},fog:function(){add(-.5,-1.5);},rain:function(){add(-1,-.5);},storm:function(){add(-1,1.5);},snow:function(){add(2,1);}})[w.k]();
+  if(h("hot"))add(-1,1.5);else if(h("cold"))add(-.5,-1);else if(h("mild"))add(1,0);else if(w.feel<18)add(.5,-.5);else add(0,.5);
+  /* 交互作用 */
+  if(h("hot")&&h("clear"))add(0,1);                       /* 曬到冒火 */
+  if(h("hot")&&!h("clear"))add(-1.5,.5);                  /* 悶熱 */
+  if(h("cold")&&wet)add(-1.5,-.5);                        /* 濕冷 */
+  if(h("cold")&&h("clear"))add(1.5,.5);                   /* 冷得很清醒 */
+  if(h("mild")&&wet)add(1,-.5);                           /* 剛好的雨聲 */
+  if(h("hot")&&h("storm"))add(1,0);                       /* 終於要降溫了 */
+  if(h("wind"))add(h("hot")?1:-.5,.5);                    /* 熱天的風是禮物，冷天的不是 */
+  if(h("wet")&&!wet)add(-.5,0);
+  /* 個性：同一場雨，每個人感覺不同 */
+  if(cls==="nurse"){if(wet)add(-.5,1);if(h("clear"))add(.5,1);if(h("cloud"))add(.5,0);}   /* 地板濕要顧跌倒；放晴，整個病房都有精神 */
+  if(cls==="diet"){if(h("cold"))add(2.5,1.5);if(h("hot"))add(-1,-1);}                      /* 火鍋天；太熱則整個人融化 */
+  if(cls==="it"){if(h("rain"))add(1.5,.5);if(h("storm"))add(-1,1.5);if(h("hot"))add(2.5,-1.5);if(h("clear"))add(-.5,0);}   /* 機房沒窗、有冷氣，只怕跳電 */
+  if(cls==="doc"){if(h("rain"))add(1,-.5);if(h("clear"))add(-.5,-1);if(h("cold"))add(-.5,0);if(h("cloud"))add(0,-.5);if(h("storm"))add(.5,-1);}   /* 下雨門診少一點；出太陽更想睡；打雷叫不醒 */
+  if(w.hr!==undefined&&(w.hr>=22||w.hr<6))add(-.5,-1);                          /* 大夜 */
+  return {v:Math.round(v*10)/10,a:Math.round(a*10)/10};}
+/* 一路上的心情：天氣是底，掉的理智往下拉，溫暖的事與打贏 Boss 往上推，上一幕的心情會帶到下一幕 */
+function moodRun(win){var b=wxMood(G.wx,G.cls),L=G.log||[],out=[],p=b,last=win?2:G.act;
+  for(var i=0;i<=last;i++){var F0=L.filter(function(x){return Math.floor((x.f-1)/6)===i;}),lost=0,up=0,ag=0;F0.forEach(function(x){if(x.k==="戰鬥"){lost+=x.sanityLost||0;if(x.kind==="boss"&&x.win)up+=.8;if(x.kind==="elite")ag+=.4;}else if(x.k==="事件"&&EVENTS.some(function(e){return e.warm&&e.t===x.title;}))up+=1.2;});
+    var r=lost/Math.max(1,G.max);p={v:Math.max(-4,Math.min(4,p.v*.5+b.v*.5+up+.6-r*3.2)),a:Math.max(-4,Math.min(4,p.a*.4+b.a*.6+ag+(r>.5?-.8:.2)))};out.push({v:Math.round(p.v*10)/10,a:Math.round(p.a*10)/10,k:moodKey(p)});}
+  return out;}
+/* 這一輪走哪條天氣故事線：組合優先於單一天氣 */
+function wxLine(w){if(!w)return "";var T=wxTags(w),h=function(k){return T.indexOf(k)>=0;};if(h("cold"))return h("rain")||h("storm")?"wetcold":"cold";if(h("snow"))return "cold";if(h("storm"))return "storm";if(h("hot"))return h("clear")?"hot":"muggy";return h("rain")?"rain":h("clear")?"clear":"cloud";}
+/* 存進線上紀錄的內容：沒有位置 */
+function wxReport(){var w=G.wx;return w?{text:w.text,kind:w.k,temp:Math.round(w.temp*10)/10,feel:Math.round(w.feel*10)/10,humidity:w.hum||null,wind:Math.round(w.wind||0),rain:w.rain||0,tags:wxTags(w),source:w.man?"自己選":"Open-Meteo",at:twTime(w.at),line:WXLINE[wxLine(w)].n}:null;}
+
+/* ================= 天氣故事 =================
+   每條線三段（第一～三章），每段分心情好 u、心情差 d 兩個版本，再加通關 w、戰敗 l 的收尾。
+   me:＝這一輪的主角。{t} 氣溫　{me} 職稱 */
+var WXLINE={
+ rain:{n:"多出來的那把傘",b:[
+  {u:["傘架滿了。{me}把傘掛在暖氣管旁邊，發現那裡已經掛了一把，傘柄上貼著標籤：「急用請取，記得還」。","沒有人知道那是誰的。標籤的字寫得很工整。"],d:["{me}的傘在門口被人拿錯了，留下來的那一把，骨架斷了兩根。","me:……至少有留一把。"]},
+  {u:["下午雨變大，一位阿嬤站在門口等雨停。{me}把那把「急用請取」的傘遞了過去。","阿嬤問要還給誰。{me}想了想，說：「還給下一個沒帶傘的。」"],d:["廣播說雨天路滑，請同仁小心。{me}滑了一下，扶住牆，手上那疊紙沒有掉。","rock:有沒有怎樣？","me:紙沒事。","rock:我問的是你。"]},
+  {u:["傘架上又多了三把傘，每一把都貼著一樣的標籤，字跡都不一樣。","pink:剛剛還有人問我，這是不是醫院的政策。","me:不是。所以才會成功。"],d:["雨一直沒有停。茶水間的窗戶有一角關不緊，有人用紙杯接水，滴、滴、滴，剛好跟打卡鐘同一個速度。","{me}站在那裡聽了一分鐘。那是今天唯一沒有人叫{ta}名字的一分鐘。"]}],
+  w:["走出大門，雨還在下。傘架上剩一把傘，標籤被雨暈開了，只看得清楚兩個字：「記得」。"],l:["有人在樓梯間的門口，靠牆放了一把傘。沒有留名字，只有標籤：「急用請取」。"]},
+ storm:{n:"停電的三分鐘",b:[
+  {u:["一聲雷打下來，整條走廊的燈閃了一下。所有人同時停手，同時按下存檔。","那是全院最有默契的一秒。"],d:["雷打在很近的地方。{me}寫到一半的紀錄不見了，畫面問：「要復原嗎？」","按了「是」。它復原了上禮拜三的。"]},
+  {u:["停電了。緊急電源啟動前的那三分鐘，沒有電話、沒有叫號、沒有新的信件。","有人在黑暗裡小聲說：「好安靜喔。」","沒有人罵他。那天，這句話居然沒有應驗。"],d:["停電了三分鐘。燈一亮，電話同時響了十一支。","me:可以再停一下嗎？"]},
+  {u:["大家開始想念那三分鐘。有人提議每天定時停電一次，寫進了提案箱。","yellow:先說好，今天真的不是我。","提案箱後來被打開，裡面有二十三張，寫的都是同一件事。"],d:["雷聲每隔一陣子就響一次。主管說不要怕，那只是天氣。","{me}看著滿格的行事曆，心想，天氣至少有預報。"]}],
+  w:["雷聲遠了，空氣很乾淨。{me}回頭看，整棟樓的燈都亮著，忽然覺得暗掉那三分鐘的它，比較好看。"],l:["燈又閃了一下，暗了。這次{me}沒有去按存檔。黑暗裡有人說：「三分鐘而已，坐著，不要動。」"]},
+ cold:{n:"今天很適合火鍋",b:[
+  {u:["外面 {t} 度。交班本的角落被人畫了一個小火鍋，旁邊寫著「＋1」。","到中午，後面已經排了九個「＋1」。"],d:["外面 {t} 度。自動門每開一次，整條走廊就一起縮一下。","{me}把手放在印表機的出紙口上。剛印出來的紙，是這層樓最溫暖的東西。"]},
+  {u:["群組的名稱被改成了「體溫維持小組」。訊息只有一個主題：誰帶肉，誰帶菜，誰負責不要被主管發現。","purple:鍋子我推車載，蓋布，不會有人看。","rock:你蓋的是我的石膏布。"],d:["約好的火鍋延到下禮拜，因為有兩個人要留下來支援。上禮拜，也是延到下禮拜。","me:沒關係，菜還能放。","菜放在冰箱第二層，貼著「體溫維持小組」。"]},
+  {u:["鍋子真的到了，藏在汙物間隔壁的儲藏室，插頭是跟影印機借的。","chief:你們在做什麼？","全場安靜。護理長看了一眼鍋子，把手上的報告放下。","chief:……有沒有芋頭？"],d:["{me}經過儲藏室，看見鍋子還在紙箱裡，連膠帶都沒有拆。","有人在紙箱上寫了一行字：「等人到齊。」"]}],
+  w:["火鍋店的玻璃全是白霧，裡面有人用手指寫了「這裡」。{me}推開門，一整桌的人同時抬頭：「就等你了。」"],l:["樓梯間很冷。有人端來一個紙杯，裡面是湯，還浮著半塊芋頭。「給你留的。」"]},
+ wetcold:{n:"乾不了的襪子",b:[
+  {u:["又濕又冷，{t} 度。{me}的襪子濕了，掛在暖氣出風口上。十分鐘後，那裡掛了七雙。","沒有人說話，但每個人都偷看了一下別人的花色。"],d:["又濕又冷，{t} 度。{me}的襪子從進門濕到中午，每走一步，就提醒{ta}一次今天是怎麼來的。"]},
+  {u:["護理長從抽屜拿出一包新襪子，說是贈品。","chief:剛好多的，拿去。","那包襪子有七種尺寸。沒有一家店會這樣送贈品。"],d:["暖氣壞了，報修單的狀態是「已派工」。派工的人，正在別棟修另一台暖氣。","ice:我這裡有一台恆溫箱，37 度。","me:人可以放嗎？","ice:我也想過。"]},
+  {u:["傍晚，出風口底下的襪子都乾了，有人把它們一雙一雙摺好，排成一排。","{me}穿上的時候，裡面還是熱的。{ta}站著沒有動，多站了五秒。"],d:["雨下在很冷的地方，聲音會變小。{me}聽了很久，才發現不是雨變小，是自己累了。"]}],
+  w:["走到家門口，{me}脫掉鞋子，襪子是乾的。這件小事，讓{ta}在玄關笑了出來。"],l:["有人蹲下來，幫{me}把濕掉的鞋帶解開，放到暖氣旁邊。「先坐著，乾了再走。」"]},
+ hot:{n:"冷氣保衛戰",b:[
+  {u:["外面 {t} 度。冷氣出風口底下的那格地磚，今天有人排班輪流站，每人三分鐘，非常公平。"],d:["外面 {t} 度。溫控器上貼著公告：「響應節能，設定 28 度」。","{me}伸手摸了一下，外殼是鎖起來的，鑰匙在一間 22 度的辦公室裡。"]},
+  {u:["藥師用針筒的包裝盒做了一台迷你電扇，風很小，聲音很大。","cup:原理是，你聽到聲音，會覺得比較涼。","居然真的有用。大家輪流過來聽。"],d:["候診區坐滿了來吹冷氣的人。{me}的汗滴在鍵盤上，剛好按到了「送出」。","me:……那封信我還沒寫完。"]},
+  {u:["有人買了一整袋冰棒，放在護理站，紙條寫著「不准問是誰」。","最後一枝被掰成兩半。{me}拿到的是有棍子的那一半，另一個人說，他本來就喜歡沒棍子的。"],d:["冷氣終於停了。維修的人說零件要等，等多久，要看原廠。","走廊安靜下來，每個人都在搧。搧的東西，是滿意度調查表。"]}],
+  w:["走出去，熱氣撲了上來。{me}站在樹下，喝完一整瓶冰的。那是{ta}今天第一次，把一樣東西喝完。"],l:["有人把小電扇轉了過來，對著{me}。風不大，聲音很大。{me}閉上眼睛，真的覺得比較涼。"]},
+ muggy:{n:"悶在裡面的話",b:[
+  {u:["天氣悶得像蓋了鍋蓋。大家講話都變短了：「嗯。」「好。」「放著。」","意外地，今天的效率很好。"],d:["天氣悶得像蓋了鍋蓋。{me}有一句話從早上就想說，每次張開嘴，電話就響。"]},
+  {u:["茶水間有人說了一句抱怨，很小聲。旁邊的人接了第二句。","red:等一下，讓我去把門關起來。","門關了十分鐘。開門的時候，每個人的臉色都好多了。"],d:["有人問{me}還好嗎。","me:還好。","「還好」這兩個字，今天說了六次，一次比一次短。"]},
+  {u:["{me}終於把那句話說了出來。主管聽完，愣了一下，說：「我以為只有我這樣想。」","窗外的雲，好像薄了一點。"],d:["雨一直要下不下，話一直要說不說。","{me}把那句話打在螢幕上，看了三遍，然後按住倒退鍵，看著它一個字一個字不見。"]}],
+  w:["第一滴雨落下來的時候，整棟樓的人都聽見了。{me}站在騎樓下，長長吐了一口氣，像憋了一整天。"],l:["{me}坐下來，終於把那句話說了：「我好累。」","沒有打雷，沒有人生氣。旁邊的人只是說：「嗯，我知道。」"]},
+ clear:{n:"聽說外面天氣很好",b:[
+  {u:["天氣很好，{t} 度。一位病人把手機遞過來，螢幕上是他在門口拍的天空。","「給你看一下，你們這裡沒有窗戶。」"],d:["天氣很好，{t} 度。{me}是從每個人進門時瞇著的眼睛知道的。","{ta}的外套還在椅背上，是上禮拜下雨那天留下來的。"]},
+  {u:["中午，有人提議去頂樓吃便當。走了六層樓，待了四分鐘，電話就響了。","那四分鐘裡，沒有人說話，大家都把臉朝著同一個方向。"],d:["朋友傳來照片，海邊，藍色的。{me}回了一個讚，把手機翻面。","過了一會兒，又翻回來，把照片設成了桌布。"]},
+  {u:["傳送大哥繞了一點路，把推車停在走廊唯一照得到太陽的那一格。","purple:輪子要曬一下，比較好推。","輪子不用曬太陽。每個經過的人，都停下來幫忙「檢查」了一下輪子。"],d:["太陽下山了。那一格陽光從走廊的地板慢慢爬上牆，然後不見。","{me}看著它走完。那是今天唯一準時下班的東西。"]}],
+  w:["{me}走到外面，天還沒有全黑，邊邊剩下一點橘色。{ta}站著看完了最後那一點，沒有拍照。"],l:["有人把走廊盡頭那扇小窗推開了。{me}坐的地方，剛好照得到一塊，差不多一張椅子大。"]},
+ cloud:{n:"看不太清楚的一天",b:[
+  {u:["天空灰灰的，{t} 度。沒有太陽，也就沒有人知道現在幾點，時間好像過得比較客氣。"],d:["天空灰灰的，{t} 度，不下雨，也不放晴，就像申請加人的公文，一直沒有下文。"]},
+  {u:["感控師戴著起霧的眼鏡走過來，對著{me}講了三分鐘的重點，講完才發現認錯人了。","white:沒關係，你也該洗手。"],d:["{me}對著一張單子看了很久，每個字都認得，湊在一起就是看不懂。","me:我是不是該睡了？","ice:你這句話，早上也問過我。"]},
+  {u:["有人在白板上畫了一個很小的太陽，畫在排班表的右上角。","到了晚上，太陽旁邊多了眼睛、嘴巴，還有一副眼鏡。沒有人把它擦掉。"],d:["一整天都像傍晚。{me}抬頭看鐘，才發現鐘停了，停在四點十分。","沒有人報修。大家好像都覺得，四點十分還不錯。"]}],
+  w:["雲沒有散，但是底下亮了一條。{me}朝著那條亮的地方走，走到一半才發現，那是便利商店。"],l:["白板上那個小太陽，不知道被誰搬了過來，畫在一張便利貼上，貼在{me}旁邊的牆上。"]}};
+/* 序幕：先說天氣給人的感覺（組合優先），再說這個人第一個想到什麼。每列：需要的標籤, 句子 */
+var WX_FEEL=[["hot storm","悶了一整天，終於打雷了。"],["hot clear","太陽大得像在生氣，路上的人也是。"],["hot","又熱又悶，連空氣都黏在制服上。"],["cold rain","又濕又冷，冷是從襪子開始往上爬的。"],["cold storm","又濕又冷，還打雷，天氣像在開檢討會。"],["cold clear","很冷，但是天很藍，整個人都醒了。"],["cold","冷得很安靜，每個人說話都帶著一小團白霧。"],["mild rain","雨不大，聲音剛好，像有人在旁邊慢慢翻書。"],["mild clear","溫度剛好，天空剛好，只有要上班這件事不太剛好。"],["snow","外面白白的一片，安靜得不像真的。"],["storm","雷一聲接著一聲，像有人在樓上拖櫃子。"],["fog","霧很濃，走到門口才看得見招牌。"],["rain","雨一直下，沒有要停的意思，跟工作一樣。"],["clear","天氣很好，好到讓人有點不甘心。"],["cloud","雲很厚，看不出來現在是早上還是下午。"]];
+var WX_SELF={nurse:[["rain storm","護理師先想到的不是傘，是走廊的地板會不會有人滑倒。"],["hot","護理師先想到的是，冰敷袋今天一定不夠。"],["clear","護理師先想到的是，靠窗那一床的阿伯今天會很開心。"]],diet:[["cold snow","善變營養師先想到的不是外套，是湯底。"],["hot","善變營養師先想到的是，今天的飯一定會剩很多。"],["rain storm","善變營養師先想到的是，外送今天會遲到。"]],it:[["storm","資訊大學長先想到的不是雷，是不斷電系統的電池，三年沒換了。"],["hot","資訊大學長的機房有冷氣。今天，每個人都突然有事要找他。"],["rain","機房沒有窗戶，下雨這件事，資訊大學長是看大家的鞋子知道的。"]],doc:[["rain storm","爆肝女醫師先想到的是，今天門診也許會少三個人。"],["clear","太陽一照，爆肝女醫師的第一個念頭是：好想睡。"],["cold","爆肝女醫師先想到的是，聽診器今天會很冰，要先握熱。"]]};
+function wxMatch(T,q){return T&&q.split(" ").some(function(k){return T.indexOf(k)>=0;});}
+/* 風大、下雪、起霧，另外多一段 */
+var WX_ADD={wind:["外面的風把自動門吹得開開關關，感應器已經分不清楚誰是真的要進來。","pink:剛剛那三個都是風，我還跟它們說了請抽號碼牌。"],snow:["外面竟然下雪了。所有人擠到門口看了三秒，第四秒，電話響了。","沒有人去接。那是今年第一次，電話響了超過五聲。"],fog:["起霧了，從門口看不見停車場。從這裡也一直看不見下班時間，所以大家很習慣。"]};
+/* 職業限定的天氣片段：取代當章的同事日常。[標籤, 內容] */
+var WX_LIFE={
+ it:[["rain storm",["下班前，營養師站在門口看雨。資訊大學長的背包裡有兩把傘，他只拿出一把。","diet:另一把呢？","it:壞了。","她看了一眼背包縫裡露出來的傘柄，什麼都沒說，往他那邊站近了一步。"]],["cold snow",["機房的門被敲了兩下，門口放著一碗薑湯，沒有人。","it:全院好像只煮了這一碗。","走廊轉角傳來一句很小聲的：「多的啦。」"]],["hot",["資訊大學長頂著大太陽走去買手搖飲，回來時衣服濕了一半。","it:買一送一，順便。","diet:那家今天沒有買一送一。","她把桌上的小電扇，轉到他那一邊。"]],["storm",["打雷了。資訊大學長整個人站起來，衝去看主機的燈。","cup:爸，先坐下。","it:它們怕打雷。","cup:是你怕。"]]],
+ diet:[["cold snow",["營養師看著手機上的溫度，眼睛亮了。","diet:這是火鍋天。","it:報告學姐，已經訂好了，兩位。","diet:我又沒說要跟你去。","it:也可以改成一位。","diet:……不准改。"]],["rain storm",["雨很大。有人把傘撐開等在門口，自己有半邊肩膀是濕的。","diet:傘都拿不好，笨蛋。","it:對，是我拿不好。","她伸手把傘柄扶正了一點，然後忘記放開。"]],["hot",["太熱了，沒有人想吃正餐。營養師把餐單上的「冷盤」圈了起來，旁邊寫：這不是偷懶，這是臨床判斷。","it:學姐，那珍奶算冷盤嗎？","diet:算。你去買。"]],["clear",["天氣太好了。營養師從外面回來，說很適合出去走走。","diet:不是要你一起去的意思喔。","it:我知道。","diet:……你怎麼都不多問一句？"]]],
+ nurse:[["rain storm",["護理師忘了帶傘。電擊技術員說，他剛好多帶了一把。","yellow:備用的，妳拿去。","那把備用的傘，吊牌還沒有剪。"]],["cold snow",["天氣又冷又乾。護理師遞病歷過去，兩個人的手指碰到，啪的一聲。","nurse:會痛耶！","yellow:那是天氣。","nurse:喔。那你再拿一次。"]],["hot",["護理師把冰敷袋放在自己脖子後面，閉上眼睛三秒。","chief:那是第幾床的？","nurse:……第零床。","護理長沒有說話，又拿了一個過來。"]],["clear",["靠窗那一床的阿伯把窗簾拉開，說：「小姐，妳來一下，很急。」","護理師跑過去。阿伯指著窗外。","「妳看，今天的雲。」"]]],
+ doc:[["rain storm",["下雨天，門診來的人比較少。爆肝女醫師看著空下來的那一格，有點不知所措。","nurse:醫師，妳可以休息五分鐘。","doc:五分鐘要做什麼？","她最後看了五分鐘的雨。"]],["cold snow",["爆肝女醫師的手太冰，觸診前先握著熱水杯暖手。病人看了，說：「醫師，妳先喝啦。」","doc:這是暖手用的。","「所以妳一直都沒喝喔？」"]],["hot",["天氣熱，急診醫師拿了兩瓶冰水過來，往她桌上放了一瓶。","red:喝完，我在這裡看妳喝。","doc:你急診不用顧嗎？","red:我現在就在急診。"]],["clear",["中午的陽光照進診間，剛好落在那張空的診療床上。","爆肝女醫師看了那張床很久。","nurse:下一位還有三分鐘。","doc:那我躺兩分鐘。"]]]};
+/* 每一章開頭的心情，各兩種寫法 */
+var MOOD_LINE={
+ hu:["{me}今天連爬樓梯都一次跨兩階，經過的人都多看了一眼，懷疑發了什麼獎金。","不知道哪來的力氣，{me}把一件拖了三天的事，十分鐘做完了。"],
+ mu:["{me}哼著歌，走音的。沒有人阻止，有人在第二句加入了。","今天連印表機都沒有卡紙。{me}沒有說出來，怕它聽到。"],
+ lu:["{me}趴在桌上，說是在「確認桌面平整度」。確認了八分鐘。","腳步很慢，但沒有停。{me}今天決定，只要不停下來就好。"],
+ hm:["{me}同時開著十七個視窗，每一個都在等另外一個。","手比腦子快。{me}蓋完章，才想起來要看內容。"],
+ mm:["{me}把待辦清單從上到下看了一遍，深呼吸，從第一項開始。","沒有特別好，也沒有特別壞。{me}泡了一杯茶，還喝到了，溫的。"],
+ lm:["{me}對著電梯刷了識別證，等它開門。那是一面牆。","有人跟{me}說早，{me}回了「謝謝光臨」。"],
+ hd:["{me}講話的聲音不大，但旁邊的人都往後退了一點點。","釘書機沒針了。{me}看著它，它也看著{me}。"],
+ md:["{me}把一口氣嘆到一半，發現有人看，就改成了打呵欠。","{me}在廁所多待了兩分鐘。不是在上廁所，是在安靜。"],
+ ld:["{me}打開通訊錄，滑到「媽」，停了一下，又關掉。怕聲音聽起來累。","{me}把便當盒蓋上，剩了一半。今天不是不好吃。"]};
+
+/* ============================================================
    值班故事：一輪結束後，把真的發生過的事組成一篇短篇
    世界觀與人物關係沿用塔防《靠北醫院》（雪漢醫院）。
    只讀 G.log 與統計，不改數值、不用戰鬥亂數；最近寫過的段落會排到後面。
@@ -2006,27 +2176,36 @@ function buildStory(win){
   var L=G.log||[],me=CLS[G.cls].n,nk=G.nick||nickNow()||"無名氏",old=META.st||[],used=[],s=G.st,B;
   /* 從幾種寫法裡挑：最近寫過的排後面，其餘看種子 */
   function pick(id,arr){var bi=0,bs=-99;arr.forEach(function(v,i){var k=id+i,at=old.indexOf(k),c=stRnd(k)-(used.indexOf(k)>=0?20:0)-(at<0?0:2+at/50);if(c>bs){bs=c;bi=i;}});used.push(id+bi);return arr[bi];}
-  function fill(t,x,n){return t.replace(/\{me\}/g,me).replace(/\{nk\}/g,nk).replace(/\{x\}/g,x===undefined?"":x).replace(/\{n\}/g,n===undefined?"":n);}
-  function put(l,x,n){(typeof l==="string"?[l]:l).forEach(function(q){var m=/^([a-zA-Z]+):(.*)$/.exec(q);B.push(m&&whoName(m[1])?{who:m[1],t:fill(m[2],x,n)}:{t:fill(q,x,n)});});}
+  /* 天氣與情緒：只讀 G.wx 與過程紀錄 */
+  var W=G.wx,WT=W?wxTags(W):null,LN=wxLine(W),MD=moodRun(win),ta=G.cls==="it"?"他":"她";
+  function fill(t,x,n){return t.replace(/\{ta\}/g,ta).replace(/\{t\}/g,W?Math.round(W.temp):"").replace(/\{me\}/g,me).replace(/\{nk\}/g,nk).replace(/\{x\}/g,x===undefined?"":x).replace(/\{n\}/g,n===undefined?"":n);}
+  function put(l,x,n){(typeof l==="string"?[l]:l).forEach(function(q){var m=/^([a-zA-Z]+):(.*)$/.exec(q);if(m&&m[1]==="me")m[1]=G.cls;B.push(m&&whoName(m[1])?{who:m[1],t:fill(m[2],x,n)}:{t:fill(q,x,n)});});}
   function gap(){if(B.length&&!B[B.length-1].gap)B.push({gap:1});}
   var ch=[],fin=function(h){while(B.length&&B[B.length-1].gap)B.pop();ch.push({h:h,b:B});};
   /* 序幕：打卡、報到時說的話 */
   B=[];put(pick("op",ST_OPEN));gap();put(pick("he"+G.cls,ST_HERO[G.cls]));
-  var J=L.filter(function(x){return x.k==="報到";});[ST_JOIN,ST_WAGE].forEach(function(T,i){var c=J[i]&&J[i].choice||"",r=T.filter(function(q){return q[0].test(c);})[0];if(r){if(!i)gap();put(r[1]);}});fin("序幕　打卡");
+  var J=L.filter(function(x){return x.k==="報到";});[ST_JOIN,ST_WAGE].forEach(function(T,i){var c=J[i]&&J[i].choice||"",r=T.filter(function(q){return q[0].test(c);})[0];if(r){if(!i)gap();put(r[1]);}});
+  if(W){gap();var fe=WX_FEEL.filter(function(q){return q[0].split(" ").every(function(k){return WT.indexOf(k)>=0;});})[0],se=WX_SELF[G.cls].filter(function(q){return wxMatch(WT,q[0]);})[0];put("那天外面"+W.text+"，{t} 度。"+fe[1]);if(se)put(se[1]);put("這一天的起點，心情是「"+MOOD[moodKey(wxMood(W,G.cls))][0]+"」。");}
+  fin("序幕　打卡");
+  /* 同一條天氣線最近寫過的段落先跳過，同一天玩好幾輪才不會一直重複 */
+  function beat(i){var m=MD[i].v>0?"u":"d",id="wxl_"+LN+i+m,at=old.indexOf(id);if(at>=0&&at<50){var o="wxl_"+LN+i+(m==="u"?"d":"u"),ao=old.indexOf(o);if(Math.abs(MD[i].v)>1.2||(ao>=0&&ao<50))return;m=m==="u"?"d":"u";id=o;}used.push(id);put(WXLINE[LN].b[i][m]);gap();}
+  var WL=W?WX_LIFE[G.cls].map(function(q,i){return {t:q[0],v:q[1],k:"wxf_"+G.cls+i};}).filter(function(q){var at=old.indexOf(q.k);return wxMatch(WT,q.t)&&!(at>=0&&at<50);})[0]:0,wa=Math.floor(stRnd("wxa")*(( win?2:G.act)+1)),WA=W&&["wind","snow","fog"].filter(function(k){return WT.indexOf(k)>=0;})[0];
   /* 每一幕一章 */
   var fact=ST_FACT.filter(function(q){return q.f(s);}).sort(function(a,b){return stRnd("f"+a.k)-stRnd("f"+b.k);}),last=win?2:G.act,seenF=[],life=ST_LIFE[G.cls].map(function(v,i){return {v:v,k:"li"+G.cls+i};}).concat(ST_LIFE.all.map(function(v,i){return {v:v,k:"liall"+i,o:1};}));
   life.forEach(function(q){var at=old.indexOf(q.k);q.s=stRnd(q.k)-(at<0?0:2+at/50)+(q.o?0:.35);});life.sort(function(a,b){return b.s-a.s;});
   for(var a=0;a<=last;a++){B=[];
     var fl=L.filter(function(x){return Math.floor((x.f-1)/6)===a;}),fg=fl.filter(function(x){return x.k==="戰鬥"&&x.ids;}),ev=fl.filter(function(x){return x.k==="事件"&&x.title;});
-    put(pick("ac"+a,ST_ACT[a].open));gap();
+    put(pick("ac"+a,ST_ACT[a].open));put(pick("md"+MD[a].k,MOOD_LINE[MD[a].k]));gap();
+    if(WA&&a===wa){put(WX_ADD[WA]);gap();}
     /* 這一幕遇過、還沒寫過的鳥事：越傷的越值得寫 */
     var C0=[];fg.forEach(function(x){if(x.kind==="boss")return;x.ids.forEach(function(id){id=id==="mango"?"pine":id;if(ST_FOE[id]&&seenF.indexOf(id)<0&&!C0.some(function(q){return q.id===id;}))C0.push({id:id,s:(x.sanityLost||0)+stRnd("fo"+a+id)*14-ST_FOE[id].filter(function(v,i){return old.indexOf("fo"+id+i)>=0;}).length*5});});});
     C0.sort(function(p,q){return q.s-p.s;});var fs=C0.slice(0,2);
     function foeScene(q){seenF.push(q.id);B.push({pic:q.id});put(pick("fo"+q.id,ST_FOE[q.id]));gap();}
     if(fs[0])foeScene(fs[0]);
-    var lf=a===1&&(s.aunt||0)>0?{v:pick("liaunt",ST_LIFE.aunt)}:life.shift();if(lf){put(lf.v);if(lf.k)used.push(lf.k);gap();}
+    var lf=a===1&&(s.aunt||0)>0?{v:pick("liaunt",ST_LIFE.aunt)}:WL&&a===wa?WL:life.shift();if(WL&&lf===WL)WL=0;if(lf){put(lf.v);if(lf.k)used.push(lf.k);gap();}
     var es=ev.filter(function(x){return ST_EVT[x.title];}),e1=es.length?es[Math.floor(stRnd("ev"+a)*es.length)]:ev[ev.length-1];
     if(e1){if(ST_EVT[e1.title])put(ST_EVT[e1.title],e1.choice);else put("途中還有一段插曲，叫「"+e1.title+"」。{me}想了想，選了「{x}」。當下覺得很合理，事後每個人都這樣說。",e1.choice);gap();}
+    if(LN)beat(a);
     if(fs[1]&&a>0)foeScene(fs[1]);
     if(fact.length&&(a>0||last===0)){var q=fact.shift();put(q.t,"",q.f(s));gap();}
     var bo=fg.filter(function(x){return x.kind==="boss";})[0];
@@ -2035,27 +2214,27 @@ function buildStory(win){
     fin("第"+"一二三"[a]+"章　"+ST_ACT[a].h);}
   /* 尾聲 */
   B=[];var lf0=L.filter(function(x){return x.k==="戰鬥";}).pop(),by=!win&&lf0&&!lf0.win&&lf0.by;
-  if(win){put(pick("wa",ST_WIN.all));gap();put(pick("w"+G.cls,ST_WIN[G.cls]));gap();put(pick("wt",ST_WTAIL.map(function(t){return [t];})));gap();B.push({who:"chief",t:"辛苦了。明天……明天再說。"});}
+  if(win){put(pick("wa",ST_WIN.all));gap();put(pick("w"+G.cls,ST_WIN[G.cls]));gap();if(LN){put(WXLINE[LN].w);gap();}put(pick("wt",ST_WTAIL.map(function(t){return [t];})));gap();B.push({who:"chief",t:"辛苦了。明天……明天再說。"});}
   else{if(ST_BY[by]){put(ST_BY[by]);gap();}
     var fl0=FLOORS[Math.min(17,G.act*6+Math.max(0,G.row))];put("{me}在「"+fl0[0]+"」停了下來。理智線斷掉的聲音很小，像一條橡皮筋，只有自己聽得見。");gap();
-    var end=ST_LOSE[G.cls].concat(ST_LOSE.all);put(pick("l"+G.cls,end));gap();put(pick("la",ST_AFTER),me);gap();B.push({who:"chief",t:"辛苦了。明天見。"});}
+    var end=ST_LOSE[G.cls].concat(ST_LOSE.all);put(pick("l"+G.cls,end));gap();if(LN){put(WXLINE[LN].l);gap();}put(pick("la",ST_AFTER),me);gap();B.push({who:"chief",t:"辛苦了。明天見。"});}
   fin(win?"尾聲　准予下班":"尾聲　理智線斷了");
   /* 篇名：看這一輪最有特色的地方 */
-  var T=[];if((s.aunt||0)>0)T.push("地板每天都是亮的");if(by&&FOES[by])T.push("最後一個遇到的是"+FOES[by].n);if(G.vip)T.push("介紹人那一格");
+  var T=[];if((s.aunt||0)>0)T.push("地板每天都是亮的");if(by&&FOES[by])T.push("最後一個遇到的是"+FOES[by].n);if(G.vip)T.push("介紹人那一格");if(LN)T.push(WXLINE[LN].n,WXLINE[LN].n+"，和心情「"+MOOD[MD[MD.length-1].k][0]+"」");
   T=T.concat({nurse:["叫人鈴響了第幾次","她坐下來的那一分鐘"],diet:["全糖的下班","沒有人點的那一份餐"],it:["在我電腦是好的","沒有回應"],doc:["醫師，多久了？","只是有點累"]}[G.cls]).concat(win?["電梯第一次準時"]:["樓梯間往旁邊挪一格","那天，我們都還沒下班"]);
   var ti=pick("ti"+G.cls+(win?1:0),T);
-  META.st=used.concat(old.filter(function(k){return used.indexOf(k)<0;})).slice(0,90);lsS(KEY.meta,META);
-  return G.scene.story={title:ti,date:Date.now(),ch:ch};}
+  META.st=used.concat(old.filter(function(k){return used.indexOf(k)<0;})).slice(0,130);lsS(KEY.meta,META);
+  return G.scene.story={title:ti,date:Date.now(),ch:ch,mood:MD.map(function(q){return MOOD[q.k][0];})};}
 
 /* ================= 顯示 ================= */
 function stFace(k){if(k==="auntie")return '<span class="stF">'+auntPic()+'</span>';var i=CLS[k]?CLS[k].img:FOES[k]?FOES[k].img:"";return i&&IMG[i]?'<img class="stF" alt="" src="'+IMG[i]+'">':CAST[k]?'<i class="stF" style="background:'+CAST[k][2]+'">'+CAST[k][1]+'</i>':"";}
 function stLine(x){return x.gap?"<hr>":x.pic?'<figure><img alt="" src="'+IMG[FOES[x.pic].img]+'"><figcaption>'+esc(FOES[x.pic].n)+'</figcaption></figure>':x.who?'<div class="stS'+(x.who===G.cls?" me":"")+'">'+stFace(x.who)+'<p><b>'+esc(whoName(x.who))+'</b>「'+esc(x.t)+'」</p></div>':'<p>'+esc(x.t)+'</p>';}
 function stDate(t){var d=new Date(t);return d.getFullYear()+" 年 "+(d.getMonth()+1)+" 月 "+d.getDate()+" 日";}
-function stSub(S,win){return stDate(S.date)+"・"+esc(nickNow()||"無名氏")+"（"+CLS[G.cls].n+"）・"+(win?"准予下班":"停在"+FLOORS[Math.min(17,G.act*6+Math.max(0,G.row))][0]);}
+function stSub(S,win){return stDate(S.date)+"・"+esc(nickNow()||"無名氏")+"（"+CLS[G.cls].n+"）・"+(G.wx?esc(wxText(G.wx))+"・":"")+(win?"准予下班":"停在"+FLOORS[Math.min(17,G.act*6+Math.max(0,G.row))][0]);}
 function storyBody(win){var S=buildStory(win),s=G.st;
   return '<header><small>雪漢醫院・值班故事</small><h1>'+esc(S.title)+'</h1><p>'+stSub(S,win)+'</p></header>'+S.ch.map(function(c){return '<section><h2>'+esc(c.h)+'</h2>'+c.b.map(stLine).join("")+'</section>';}).join("")+
-    '<section class="stE"><h2>這一輪的紀錄</h2><div>'+[[s.kills,"處理鳥事"],[s.cards,"打出的牌"],[s.maxHit,"最重一擊"],[s.work,"替別人做的"],[s.turns,"回合"]].map(function(q){return '<span><b>'+q[0]+'</b>'+q[1]+'</span>';}).join("")+'</div><p>一個人處理不完的鳥事，換個人坐下來，就會有下一個人站起來。</p></section>';}
-function storyText(win){var S=buildStory(win),n="\n";return "《"+S.title+"》"+n+"雪漢醫院・值班故事　"+stSub(S,win)+n+n+S.ch.map(function(c){return "【"+c.h+"】"+n+c.b.filter(function(x){return !x.pic;}).map(function(x){return x.gap?"":x.who?whoName(x.who)+"：「"+x.t+"」":x.t;}).join(n);}).join(n+n)+n;}
+    '<section class="stE"><h2>這一輪的紀錄</h2><div>'+[[s.kills,"處理鳥事"],[s.cards,"打出的牌"],[s.maxHit,"最重一擊"],[s.work,"替別人做的"],[s.turns,"回合"]].map(function(q){return '<span><b>'+q[0]+'</b>'+q[1]+'</span>';}).join("")+'</div>'+(S.mood?'<p class="stM">心情：'+S.mood.join("　→　")+'</p>':"")+'<p>一個人處理不完的鳥事，換個人坐下來，就會有下一個人站起來。</p>'+(G.wx&&!G.wx.man?'<p class="stW">天氣資料：<a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo.com</a>（CC BY 4.0）</p>':"")+'</section>';}
+function storyText(win){var S=buildStory(win),n="\n";return "《"+S.title+"》"+n+"雪漢醫院・值班故事　"+stSub(S,win)+n+n+S.ch.map(function(c){return "【"+c.h+"】"+n+c.b.filter(function(x){return !x.pic;}).map(function(x){return x.gap?"":x.who?whoName(x.who)+"：「"+x.t+"」":x.t;}).join(n);}).join(n+n)+n+(S.mood?n+"心情："+S.mood.join(" → ")+n:"")+(G.wx&&!G.wx.man?"天氣資料：Open-Meteo.com（CC BY 4.0）"+n:"");}
 /* 結算頁上的預告：直接放尾聲，最想讓人看到的那一段 */
 function storyTeaser(win){var S=buildStory(win),c=S.ch[S.ch.length-1];return '<div class="stT story"><small>雪漢醫院・值班故事</small><h2>'+esc(S.title)+'</h2>'+c.b.map(stLine).join("")+'<button class="btn go" id="oS">從頭看這一輪的故事</button></div>';}
 function openStory(win){var v=el('<div id="storyV" role="dialog" aria-modal="true" aria-label="這一輪的故事"><div class="stB"><button class="btn" data-a="x">返回結算</button><span role="status"></span><button class="btn" data-a="c">複製文字</button>'+(NET?'<button class="btn go" data-a="d">下載</button>':"")+'</div><div class="stR" tabindex="0"><article class="story">'+storyBody(win)+'</article></div></div>');
@@ -2114,7 +2293,7 @@ var NICKMAX=12,NICK_A=["不想上班的","準時下班的","還沒吃飯的","�
 function cleanNick(x){return Array.from(String(x||"").replace(/[\u0000-\u001f\u007f\u200b-\u200f\u2028-\u202e\u2060-\u2069\ufeff]/g,"").replace(/\s+/g," ").trim()).slice(0,NICKMAX).join("").trim();}
 function autoNick(){var a=NICK_A[Math.floor(Math.random()*NICK_A.length)],b=NICK_B[Math.floor(Math.random()*NICK_B.length)];return cleanNick(a+b+(Math.random()<.5&&(a+b).length<=10?Math.floor(Math.random()*90+10):""));}
 function nickNow(){return cleanNick(G&&G.nick||lsG(KEY.nick));}
-function login(next){var o=modal("員工登入",'<div class="nk"><label for="nkI">今天怎麼稱呼你？</label><div class="nkR"><input id="nkI" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="done" placeholder="不填，人事室會幫你取一個"><button class="btn" id="nkD" type="button">幫我取</button></div><p class="note"><span id="nkN"></span>　這個名字會印在最後的出勤紀錄上。請用匿稱，不要填真名或員工編號。</p>'+(NET?'<p class="note">會記錄匿稱、遊玩過程、瀏覽器資訊和一組隨機裝置代號，用來改進遊戲。</p>':'')+'</div>',[["取消"],["登入",function(){done();return false;},"go"]]),i=$("nkI"),ime=0,gave="";
+function login(next){var o=modal("員工登入",'<div class="nk"><label for="nkI">今天怎麼稱呼你？</label><div class="nkR"><input id="nkI" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="done" placeholder="不填，人事室會幫你取一個"><button class="btn" id="nkD" type="button">幫我取</button></div><p class="note"><span id="nkN"></span>　這個名字會印在最後的出勤紀錄上。請用匿稱，不要填真名或員工編號。</p>'+(NET?'<p class="note">會記錄匿稱、遊玩過程、瀏覽器資訊和一組隨機裝置代號，用來改進遊戲。</p><p class="note">上班時瀏覽器會問一次位置，只拿來查當地天氣，位置不會儲存；不想給也能玩，設定裡可以關閉。</p>':'')+'</div>',[["取消"],["登入",function(){done();return false;},"go"]]),i=$("nkI"),ime=0,gave="";
   function cnt(){var n=Array.from(i.value.trim()).length;$("nkN").textContent=n+"／"+NICKMAX+" 字";}
   /* 注音還在選字時不能截斷，選完才處理 */
   function trim(){if(!ime&&Array.from(i.value).length>NICKMAX)i.value=Array.from(i.value).slice(0,NICKMAX).join("");cnt();}
@@ -2146,7 +2325,7 @@ function pickScr(){show("pick");var p=$("pick"),mx=ascMax(selC);if(selA>mx)selA=
   p.querySelectorAll(".clsC").forEach(function(b){b.onclick=function(){var k=b.dataset.k,t=Date.now();/* 同一個角色連點兩下：直接打卡 */if(k===pk2.k&&t-pk2.t<480){pk2.k="";$("pGo").click();return;}pk2={k:k,t:t};AU.ui();if(k!==selC){selC=k;selA=ascMax(selC);pickScr();}};});
   $("auB").onclick=function(ev0){if(!(META.aunt>0)){AU.cart();return;}var q=$("auB").querySelector("q");if(ev0.target.closest(".bdg"))q.textContent="看什麼，去忙啦。";else q.textContent=AUNTQ[++auntN%AUNTQ.length];AU.ui();an(q,[{transform:"scale(.92)"},{transform:"none"}],160);};
   $("pBack").onclick=function(){AU.ui();toTitle();};$("aM").disabled=selA<=0;$("aP").disabled=selA>=mx;$("aM").onclick=function(){selA--;AU.ui();pickScr();};$("aP").onclick=function(){selA++;AU.ui();pickScr();};
-  $("pGo").onclick=function(){AU.power();newRun(selC,selA,Math.floor(Math.random()*999999)+1);G.nick=cleanNick(lsG(KEY.nick))||autoNick();META.plays++;lsS(KEY.meta,META);netStart();saveRun();route();};}
+  $("pGo").onclick=function(){AU.power();newRun(selC,selA,Math.floor(Math.random()*999999)+1);G.nick=cleanNick(lsG(KEY.nick))||autoNick();META.plays++;lsS(KEY.meta,META);netStart();saveRun();route();wxFetch();};}
 
 /* ---------- 流程分派 ---------- */
 function route(){tipOff();var s=G.scene.t;$("modal").classList.remove("on");
@@ -2156,7 +2335,7 @@ function go(sc){G.scene=sc;saveRun();route();}
 function page(h,cls){show("gen");var g=$("genB");g.className="page "+(cls||"");g.innerHTML='<div class="inner">'+h+'</div>';$("gen").scrollTop=0;$("genB").scrollTop=0;return g;}
 /* 報到分兩題，選項存在場景裡，重新整理不會重抽 */
 function checkin(){var S=G.scene;if(!S.o)S.o=[deal(JOIN,3),deal(WAGE,3)];var w=S.s===1,L=w?WAGE:JOIN;
-  var g=page('<div class="evt"><div class="pic">'+icon(w?"calc":"badge")+'</div><div><h2>到職報到<small class="stp">第 '+(w?2:1)+' 題，共 2 題</small></h2><p>'+(w?"「期望待遇？」她的筆已經停在「面議」那一格上面了。":"人事室請你在表格上勾選一項。「你是怎麼進來的？」")+'</p><div class="opts"></div></div></div>');
+  var g=page('<div class="evt"><div class="pic">'+icon(w?"calc":"badge")+'</div><div><h2>到職報到<small class="stp">第 '+(w?2:1)+' 題，共 2 題</small></h2><p>'+(w?"「期望待遇？」她的筆已經停在「面議」那一格上面了。":"人事室請你在表格上勾選一項。「你是怎麼進來的？」")+'</p><div class="opts"></div></div></div><div id="wxL"></div>');wxUI();
   optList(g,S.o[w?1:0].map(function(i){return L[i];}),function(){if(w)go({t:"map"});else route();},w?0:{t:"checkin",s:1,o:S.o});}
 function optList(g,o,done,nx){var w=g.querySelector(".opts");o.forEach(function(x){var ok=!x[3]||x[3]();if(!ok&&(x[4]||x[0]==="插頭沒插"))return;var b=el('<button class="btn">'+esc(x[0])+'<small>'+esc(x[1])+'</small></button>');b.disabled=!ok;b.onclick=function(){AU.ui();var h=G.hp,sc=G.scene,ev0=sc.t==="event"&&EVENTS.find(function(q){return q.id===sc.id;});rec(sc.t==="checkin"?"報到":"事件",{title:ev0?ev0.t:undefined,choice:x[0]});var r=x[2]();if(G.hp>h)AU.heal();else if(G.hp<h)AU.bad();barUI();G.scene=nx||{t:"map"};
       var pend=G.pend;G.pend=0;saveRun();g.querySelector(".evt p").textContent=r;w.innerHTML="";var c=el('<button class="btn go">'+(pend==="remove"?"選一張牌刪掉":"繼續")+'</button>');c.onclick=function(){AU.ui();if(pend==="remove"){pend=0;showDeck("刪掉哪一張？",G.deck,function(cc){G.deck.splice(G.deck.indexOf(cc),1);done();});}else done();};w.appendChild(c);};w.appendChild(b);});}
@@ -2276,7 +2455,7 @@ function overScr(win){var s=G.st,first=!G.scene.done;if(first){G.scene.done=1;if
   var vd=verdict(win),ti=vd[0];
   var A=win?"下一站："+(G.asc<10?"第 "+(G.asc+1)+" 分院":"沒有了，真的"):"";
   var g=page((win?'<div class="evt"><div class="pic">'+icon("@tycoon")+'</div><div><h2>院長從剪綵布後面走出來</h2><p>「辛苦了！跟大家報告一個好消息……」</p><p>塔的上方傳來施工的聲音。'+(G.asc<10?"你解鎖了<b>第 "+(G.asc+1)+" 分院</b>。":"")+'</p></div></div>':"")+storyTeaser(win)+
-    '<div class="punch"><h2>出勤紀錄</h2><div class="idc"><div class="ava">'+avatar(G.cls,win?(G.hp/G.max>.5?0:G.hp/G.max>.25?1:2):3)+'</div><div><span class="nkS">'+esc(nickNow()||"無名氏")+'</span><b>'+CLS[G.cls].n+'</b><strong>「'+ti+'」</strong><p>'+vd[1]+'</p></div></div><dl><dt>'+CLS[G.cls].n+'</dt><dd>'+(G.asc?"第 "+G.asc+" 分院":"本院")+'</dd><dt>'+(win?"完成":"撐到")+'</dt><dd>'+(win?"三幕全勤":"第"+["一","二","三"][G.act]+"幕第 "+(G.row+1)+" 層")+'</dd><dt>處理鳥事</dt><dd>'+s.kills+' 件</dd><dt>打出的牌</dt><dd>'+s.cards+' 張</dd><dt>最重一擊</dt><dd>'+s.maxHit+'</dd><dt>爆擊／閃身步</dt><dd>'+(s.crit||0)+" 次／"+(s.dodge||0)+' 次</dd><dt>被塞雜事</dt><dd>'+s.junk+' 件</dd><dt>替別人做的工作</dt><dd>'+s.work+' 件</dd><dt>累積功德</dt><dd>'+((s.merit||0)+s.work)+' 點（不能折現）</dd><dt>「在我電腦是好的呀」</dt><dd>'+s.mypc+' 次</dd><dt>新開分院</dt><dd>'+s.branch+' 間</dd><dt>喝水</dt><dd>1 次</dd><dt>實際下班</dt><dd>'+T+'</dd><dt>系統登記下班</dt><dd>17:30</dd></dl><p class="note" style="margin-top:12px">種子 '+G.seed+(G.custom?"・自訂參數":"")+'　'+VER+'</p><div class="stamp">'+(win?"准予下班":"已斷線")+'</div></div><div style="display:flex;gap:12px;justify-content:center;flex-wrap:wrap"><button class="btn" id="oT">回主頁</button><button class="btn go" id="oA">'+(win?"再開一間":"明天再來")+'</button></div>');
+    '<div class="punch"><h2>出勤紀錄</h2><div class="idc"><div class="ava">'+avatar(G.cls,win?(G.hp/G.max>.5?0:G.hp/G.max>.25?1:2):3)+'</div><div><span class="nkS">'+esc(nickNow()||"無名氏")+'</span><b>'+CLS[G.cls].n+'</b><strong>「'+ti+'」</strong><p>'+vd[1]+'</p></div></div><dl><dt>'+CLS[G.cls].n+'</dt><dd>'+(G.asc?"第 "+G.asc+" 分院":"本院")+'</dd><dt>'+(win?"完成":"撐到")+'</dt><dd>'+(win?"三幕全勤":"第"+["一","二","三"][G.act]+"幕第 "+(G.row+1)+" 層")+'</dd><dt>處理鳥事</dt><dd>'+s.kills+' 件</dd><dt>打出的牌</dt><dd>'+s.cards+' 張</dd><dt>最重一擊</dt><dd>'+s.maxHit+'</dd><dt>爆擊／閃身步</dt><dd>'+(s.crit||0)+" 次／"+(s.dodge||0)+' 次</dd><dt>被塞雜事</dt><dd>'+s.junk+' 件</dd><dt>替別人做的工作</dt><dd>'+s.work+' 件</dd>'+(G.wx?'<dt>窗外</dt><dd>'+esc(wxText(G.wx))+'</dd>':'')+'<dt>心情</dt><dd>'+buildStory(win).mood.join(' → ')+'</dd><dt>累積功德</dt><dd>'+((s.merit||0)+s.work)+' 點（不能折現）</dd><dt>「在我電腦是好的呀」</dt><dd>'+s.mypc+' 次</dd><dt>新開分院</dt><dd>'+s.branch+' 間</dd><dt>喝水</dt><dd>1 次</dd><dt>實際下班</dt><dd>'+T+'</dd><dt>系統登記下班</dt><dd>17:30</dd></dl><p class="note" style="margin-top:12px">種子 '+G.seed+(G.custom?"・自訂參數":"")+'　'+VER+'</p><div class="stamp">'+(win?"准予下班":"已斷線")+'</div></div><div style="display:flex;gap:12px;justify-content:center;flex-wrap:wrap"><button class="btn" id="oT">回主頁</button><button class="btn go" id="oA">'+(win?"再開一間":"明天再來")+'</button></div>');
   if(!win)AU.scene("off2");$("bar").style.display="none";$("oS").onclick=function(){AU.ui();openStory(win);};$("oT").onclick=function(){AU.ui();toTitle();};$("oA").onclick=function(){AU.ui();AU.reset();AU.scene("title");selC=G.cls;selA=win?Math.min(10,G.asc+1):G.asc;pickScr();};if(win)setTimeout(AU.win,300);}
 
 /* ---------- 圖鑑 ---------- */
@@ -2303,6 +2482,7 @@ function settings(){var pf=setTab==="pref",T=pf?[]:PTABS,conf=0;
     var a=el('<div class="row"><div>演出速度<small>戰鬥動畫快慢</small></div><div></div><div class="num"></div></div>');[["慢",.75],["一般",1],["快",1.6]].forEach(function(s){var b=el('<button style="width:auto;padding:0 12px;'+(PREF.spd===s[1]?"background:#2f9a8a;color:#fff":"")+'">'+s[0]+'</button>');b.onclick=function(){PREF.spd=s[1];savePref();settings();};a.querySelector(".num").appendChild(b);});d.appendChild(a);
     var tx=el('<div class="row"><div>文字停留<small>招式名、台詞、提示停多久，不影響動作速度</small></div><div></div><div class="num"></div></div>');[["短",.75],["一般",1],["長",1.5]].forEach(function(s){var b=el('<button style="width:auto;padding:0 12px;'+((PREF.txt||1)===s[1]?"background:#2f9a8a;color:#fff":"")+'">'+s[0]+'</button>');b.onclick=function(){PREF.txt=s[1];savePref();settings();};tx.querySelector(".num").appendChild(b);});d.appendChild(tx);
     var c=el('<div class="row"><div>減少動態<small>關閉震動、閃白與推近，改用變形和音效</small></div><div></div><div class="num"><button style="width:auto;padding:0 14px">'+(PREF.calm?"開":"關")+'</button></div></div>');c.querySelector("button").onclick=function(){PREF.calm=!PREF.calm;savePref();settings();};d.appendChild(c);
+    var wr=el('<div class="row"><div>當地天氣<small id="wxS"></small><small>影響這一輪的心情與故事，不影響戰鬥。位置只傳給 Open-Meteo 查天氣，不會儲存。</small></div><div></div><div class="num"></div></div>');[["自動",WX.on&&!wxCurrent2(),function(){WX.man=null;lsS(WXK.man,null);if(G&&G.scene&&G.scene.t!=="over")delete G.wx;wxSet(true);settings();}],["自己選",WX.on&&wxCurrent2(),function(){wxModal(settings);}],["關",!WX.on,function(){wxSet(false);settings();}]].forEach(function(s){var b=el('<button style="width:auto;padding:0 12px;'+(s[1]?"background:#2f9a8a;color:#fff":"")+'">'+s[0]+'</button>');b.onclick=function(){AU.ui();s[2]();};wr.querySelector(".num").appendChild(b);});d.appendChild(wr);wxUI();
     d.appendChild(el('<div class="row"><div>線上紀錄<small id="netT">'+(NET?netText():"這個版本沒有連線功能，紀錄只存在這台裝置")+'</small></div><div></div><div class="num"></div></div>'));
     return;}
   d.insertAdjacentHTML("beforeend",'<p class="note">共 '+PDEF.length+' 項。改過的標成黃色，可單項、整頁或全部回復出廠值。理智上限下一輪生效，敵人待辦量下一場生效，其餘立即生效。</p>');
@@ -2364,6 +2544,7 @@ function report(status){var s=G.st,cnt={},n=floorNo();G.deck.forEach(function(c)
     job:CLS[G.cls].n,difficulty:G.asc?"第 "+G.asc+" 分院":"首刷",customParams:!!G.custom,seed:G.seed,
     act:G.act+1,floor:n,floorName:FLOORS[n-1][0],sanity:G.hp,maxSanity:G.max,hours:G.gold,branches:G.branch,
     comment:v?v[0]:null,story:over&&G.scene.story?G.scene.story.title:null,join:j[0]?j[0].choice:null,wage:j[1]?j[1].choice:null,boardChild:!!G.vip,
+    weather:wxReport(),mood:{start:MOOD[moodKey(wxMood(G.wx,G.cls))][0],acts:moodRun(status==="准予下班").map(function(q){return {name:MOOD[q.k][0],v:q.v,a:q.a};})},
     stats:{fights:s.fights,turns:s.turns,cardsPlayed:s.cards,foesDone:s.kills,workDone:s.done,maxHit:s.maxHit,crits:s.crit||0,dodges:s.dodge||0,sanityLost:s.lost,junkReceived:s.junk,othersWork:s.work,myPcIsFine:s.mypc,newBranches:s.branch,liverBooms:s.boom||0,auntieHelped:s.aunt||0,merit:s.merit||0},
     charms:G.charms.map(function(k){return CHARMS[k].n;}),deck:cnt,log:L};}
 function netSave(status){if(!NET||!G||!G.rid)return;netAdd("gamedata",{gameid:NET.game,playerid:nickNow()||"無名氏",playerdata:report(status)});}

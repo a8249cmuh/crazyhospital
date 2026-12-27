@@ -1192,7 +1192,7 @@
               <output id="sfxVolVal">60%</output>
             </div>
           </div>
-          <div class="prefRow"><span>線上紀錄</span><span class="bgmNote" style="margin:0"><span id="cloudStatus">連線中…</span><br>每次登入與每局遊玩內容會存到線上資料庫。</span></div>
+          <div class="prefRow"><span>線上紀錄</span><span class="bgmNote" style="margin:0"><span id="cloudStatus">連線中…</span><br>登入（暱稱、瀏覽器與螢幕資訊、隨機裝置代號）與每局遊玩內容會存到線上資料庫。</span></div>
           <div class="prefRow"><span>地圖</span>
             <button class="btn" id="btnSettingsMap" style="justify-self:start">🗺 選擇地圖・<span id="settingsMapName">門診大廳</span></button>
           </div>
@@ -2979,10 +2979,10 @@ setTimeout(function(){
   el.addEventListener("input",function(ev){if(!busy&&!ev.isComposing)trim();});
   el.addEventListener("keydown",function(ev){ev.stopPropagation();                     /* 空白鍵不要變成暫停 */
     if(ev.key==="Enter"&&!ev.isComposing&&ev.keyCode!==229){ev.preventDefault();el.blur();$("btnStartGame").click();}});
-  $("btnStartGame").addEventListener("click",function(){var v=badgeSet(el.value);if(!v)badgeName();el.value=BADGE.name;},true);
+  $("btnStartGame").addEventListener("click",function(){var was=BADGE.name,v=badgeSet(el.value);if(!v)badgeName();el.value=BADGE.name;cloudPunch(!v?"自動取名":v===was?"沿用上次":"玩家輸入");},true);
 },0);
 /* ================= 線上紀錄（Supabase） =================
-   登入次數、倒下人數 → gamecount；每局全紀錄 → gamedata。只在背景傳送，斷線或失敗都不影響遊戲。
+   登入次數、倒下人數 → gamecount；每局全紀錄 → gamedata；每次按「打卡上班」→ gamelogin。只在背景傳送，斷線或失敗都不影響遊戲。
    KEY 是可公開的 publishable key；絕對不要把 secret key 寫進來。 */
 var CLOUD={url:"https://xcejdjjlbrncmbmrzhvz.supabase.co",key:"sb_publishable_ylAAS3QrYzSnwdRAVbsAvQ_CwtSNCV2",
   game:"G001",timeout:12000,keep:10};
@@ -3102,6 +3102,25 @@ function cloudFlush(){                                          /* 依序補傳�
     cloudBusy=false;cloudMsg.save="最近一局已儲存。";cloudShow();cloudFlush();
   },function(e){cloudBusy=false;cloudMsg.save="有 "+cloudQueue().length+" 局待補傳（"+cloudWhy(e)+"）。";cloudShow();});
 }
+/* ---------- 打卡紀錄（gamelogin）----------
+   每按一次「打卡上班」新增一筆。id 由資料庫產生；logindata.loginId 是前端編號，斷線重送時用來核對，避免重複 */
+var cloudPunchBusy=false;
+function cloudPunch(from){                                     /* from＝暱稱來源 */
+  if(!CLOUD_ON||cloudBlocked)return;
+  var now=Date.now(),w=Math.min(screen.width,screen.height),touch=navigator.maxTouchPoints>0,q=cloudGet("kaobeiPunchQueue",[]);
+  q.push({k:now*1000+Math.floor(Math.random()*1000),who:badgeName(),tried:0,data:{gameid:CLOUD.game,version:APP_VERSION,loginAt:cloudTime(now),nameFrom:from,
+    map:MAPS[currentMap].name,device:!touch?"電腦":w<600?"手機":"平板或觸控電腦"}});
+  var d=q[q.length-1].data,v=devInfo();Object.keys(v).forEach(function(k){d[k]=v[k];});
+  cloudSet("kaobeiPunchQueue",q.slice(-50));cloudPunchFlush();
+}
+function cloudPunchFlush(){                                    /* 依序補傳；送過卻沒收到回覆的先查在不在 */
+  if(cloudPunchBusy||cloudBlocked)return;var q=cloudGet("kaobeiPunchQueue",[]);if(!q.length)return;
+  cloudPunchBusy=true;var x=q[0],was=x.tried;x.tried=1;cloudSet("kaobeiPunchQueue",q);x.data.loginId=x.k;
+  (was?cloudCall("GET","gamelogin?select=id&logindata->>loginId=eq."+x.k+"&limit=1"):Promise.resolve([])).then(function(r){
+    return r.length?r:cloudCall("POST","gamelogin",{playerid:x.who,logindata:x.data},"return=minimal");
+  }).then(function(){cloudSet("kaobeiPunchQueue",cloudGet("kaobeiPunchQueue",[]).filter(function(y){return y.k!==x.k;}));cloudPunchBusy=false;cloudPunchFlush();},
+    function(e){cloudPunchBusy=false;cloudMsg.save="打卡紀錄待補傳（"+cloudWhy(e)+"）。";cloudShow();});
+}
 /* 每秒看一次戰局：記錄每班結果、抓出結束與中途離開。只讀取，不改動戰局 */
 function cloudWatch(){
   var r=cloudRun;
@@ -3121,10 +3140,43 @@ function cloudWatch(){
 function cloudWorth(r){return !r.done&&(r.s.kills>0);}
 if(CLOUD_ON)setTimeout(function(){
   document.addEventListener("securitypolicyviolation",function(e){if(String(e.blockedURI).indexOf("supabase")>=0){cloudBlocked=true;cloudShow();}});
-  cloudLogin();cloudFlush();cloudCount(CLOUD.game+"-DOWN","kaobeiCloudDown",0).catch(function(){});setInterval(cloudWatch,1000);
-  window.addEventListener("online",cloudFlush);
+  cloudLogin();cloudFlush();cloudPunchFlush();cloudCount(CLOUD.game+"-DOWN","kaobeiCloudDown",0).catch(function(){});setInterval(cloudWatch,1000);
+  window.addEventListener("online",function(){cloudFlush();cloudPunchFlush();});
   window.addEventListener("pagehide",function(){cloudWatch();if(cloudRun&&cloudWorth(cloudRun))cloudSave(cloudRun,cloudRun.s.endless?"加班中途離開":"中途離開",true);});
 },0);
+/* ================= 裝置資訊（只用於打卡紀錄，協助查畫面問題） ================= */
+/* 從瀏覽器自報的字串判斷名稱與主版本；順序不能換，因為 Edge、Opera、LINE 的字串裡也有 Chrome */
+function devBrowser(ua){
+  var L=[["LINE 內建瀏覽器",/\bLine\/(\d+)/],["Facebook 內建瀏覽器",/FBAV\/(\d+)/],["Edge",/Edg(?:e|A|iOS)?\/(\d+)/],["Opera",/(?:OPR|OPiOS)\/(\d+)/],
+    ["Samsung Internet",/SamsungBrowser\/(\d+)/],["Firefox",/(?:Firefox|FxiOS)\/(\d+)/],["Chrome",/(?:Chrome|CriOS)\/(\d+)/],["Safari",/Version\/(\d+).*Safari/]],i,m;
+  for(i=0;i<L.length;i++)if((m=L[i][1].exec(ua)))return L[i][0]+" "+m[1];
+  return "其他";
+}
+/* pv＝Chrome 系列另外提供的系統版本（可能沒有）。Windows 10 與 11 的字串相同，只能靠它分辨 */
+function devOS(ua,touch,pv){
+  var m,v=pv?String(pv).split(".")[0]:"";
+  if(/Windows NT/.test(ua))return /NT 10/.test(ua)?(v===""?"Windows 10 或 11":+v>=13?"Windows 11":"Windows 10"):"Windows（舊版）";
+  if((m=/(?:iPhone|iPod).*? OS (\d+)/.exec(ua)))return "iOS "+Math.max(m[1],(/Version\/(\d+)/.exec(ua)||[0,0])[1]);   /* 新版 iOS 字串裡的系統版本會停在舊號碼，Safari 版本才準 */
+  if((m=/iPad.*? OS (\d+)/.exec(ua)))return "iPadOS "+m[1];
+  if(/Macintosh/.test(ua))return touch?"iPadOS":"macOS"+(v?" "+v:"");      /* iPad 預設自稱是 Mac，用觸控分辨 */
+  if((m=/Android (\d+)/.exec(ua)))return "Android"+(v?" "+v:/Android 10; K\)/.test(ua)?"":" "+m[1]);  /* 新版 Chrome 一律寫 10; K，不可信 */
+  if(/CrOS/.test(ua))return "ChromeOS";
+  return /Linux/.test(ua)?"Linux":"其他";
+}
+/* 隨機裝置代號：與硬體無關，清除瀏覽器資料後會重新產生 */
+var devTemp="";
+function devId(){
+  var id=cloudGet("kaobeiDevice","");if(/^[2-9A-HJKMNP-Z]{10}$/.test(id))return id;
+  if(!devTemp){var A="23456789ABCDEFGHJKMNPQRSTUVWXYZ",b=new Uint8Array(10);crypto.getRandomValues(b);devTemp=Array.from(b).map(function(x){return A[x%A.length];}).join("");}
+  cloudSet("kaobeiDevice",devTemp);return devTemp;
+}
+var devPV="";
+if(CLOUD_ON&&navigator.userAgentData&&navigator.userAgentData.getHighEntropyValues)navigator.userAgentData.getHighEntropyValues(["platformVersion"]).then(function(h){devPV=h.platformVersion||"";},function(){});
+function devInfo(){
+  var ua=navigator.userAgent,touch=navigator.maxTouchPoints>1;
+  return {deviceId:devId(),browser:devBrowser(ua),os:devOS(ua,touch,devPV),language:navigator.language||"",screen:screen.width+"x"+screen.height,
+    window:innerWidth+"x"+innerHeight,pixelRatio:Math.round((window.devicePixelRatio||1)*100)/100};
+}
 
 /* ================= 掛號櫃檯強化＋點名集火 =================
    PINK_PLUS=false 時，掛號櫃檯與原版完全相同（測試比對用）。 */
@@ -8308,7 +8360,7 @@ window.HospitalGame={state:function(){return S;},place:placeTower,start:startWav
 /* ================= 版本號 =================
    規則：ver.年月日.英文字母。每次更新都要改這一行；
    同一天第 1 版用 A，之後依序 B、C…Z，換日後從 A 重新開始。 */
-var APP_VERSION="ver.20261227.D";
+var APP_VERSION="ver.20261227.F";
 $("appVersion").textContent=APP_VERSION;
 /* ================= 開頭畫面 ================= */
 (function buildTitle(){

@@ -1211,7 +1211,7 @@ function resolvePick(us){var p=C.pick;if(!p)return;C.pick=null;var s=p.list.filt
 /* ============================================================
    一輪流程：地圖、獎勵、超商、事件用的工具
    ============================================================ */
-var VER="ver.20261227.D";
+var VER="ver.20261227.F";
 function newRun(cls,asc,seed){
   G={ver:VER,seed:seed,rng:seed|0,uid:0,cls:cls,asc:asc,hp:0,max:PV["hp."+cls]-(asc>=9?6:0),gold:PV.gStart,deck:[],charms:[CLS[cls].charm],act:0,row:-1,col:0,branch:asc>=2?1:0,next:{},steps:0,pts:0,fresh:0,photo:0,dels:0,seen:[],lastEnc:"",
     st:{turns:0,cards:0,done:0,kills:0,junk:0,work:0,mypc:0,branch:0,maxHit:0,lost:0,fights:0,ms:0},yr:0,remote:0,vip:0,scene:{t:"checkin",s:0},custom:Object.keys(PV).some(function(k){return PIDX[k].tab!=="feel"&&PIDX[k].tab!=="bgm"&&PV[k]!==PIDX[k].def;})};
@@ -1807,14 +1807,14 @@ var NICKMAX=12,NICK_A=["不想上班的","準時下班的","還沒吃飯的","�
 function cleanNick(x){return Array.from(String(x||"").replace(/[\u0000-\u001f\u007f\u200b-\u200f\u2028-\u202e\u2060-\u2069\ufeff]/g,"").replace(/\s+/g," ").trim()).slice(0,NICKMAX).join("").trim();}
 function autoNick(){var a=NICK_A[Math.floor(Math.random()*NICK_A.length)],b=NICK_B[Math.floor(Math.random()*NICK_B.length)];return cleanNick(a+b+(Math.random()<.5&&(a+b).length<=10?Math.floor(Math.random()*90+10):""));}
 function nickNow(){return cleanNick(G&&G.nick||lsG(KEY.nick));}
-function login(next){var o=modal("員工登入",'<div class="nk"><label for="nkI">今天怎麼稱呼你？</label><div class="nkR"><input id="nkI" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="done" placeholder="不填，人事室會幫你取一個"><button class="btn" id="nkD" type="button">幫我取</button></div><p class="note"><span id="nkN"></span>　這個名字會印在最後的出勤紀錄上。請用匿稱，不要填真名或員工編號。</p></div>',[["取消"],["登入",function(){done();return false;},"go"]]),i=$("nkI"),ime=0;
+function login(next){var o=modal("員工登入",'<div class="nk"><label for="nkI">今天怎麼稱呼你？</label><div class="nkR"><input id="nkI" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="done" placeholder="不填，人事室會幫你取一個"><button class="btn" id="nkD" type="button">幫我取</button></div><p class="note"><span id="nkN"></span>　這個名字會印在最後的出勤紀錄上。請用匿稱，不要填真名或員工編號。</p>'+(NET?'<p class="note">會記錄匿稱、遊玩過程、瀏覽器資訊和一組隨機裝置代號，用來改進遊戲。</p>':'')+'</div>',[["取消"],["登入",function(){done();return false;},"go"]]),i=$("nkI"),ime=0,gave="";
   function cnt(){var n=Array.from(i.value.trim()).length;$("nkN").textContent=n+"／"+NICKMAX+" 字";}
   /* 注音還在選字時不能截斷，選完才處理 */
   function trim(){if(!ime&&Array.from(i.value).length>NICKMAX)i.value=Array.from(i.value).slice(0,NICKMAX).join("");cnt();}
-  function done(){var n=cleanNick(i.value)||autoNick();lsS(KEY.nick,n);closeM();i.blur();next(n);}
+  function done(){var typed=cleanNick(i.value),n=typed||autoNick();lsS(KEY.nick,n);netLogin(n,!typed||typed===gave);closeM();i.blur();next(n);}
   i.value=cleanNick(lsG(KEY.nick));i.addEventListener("compositionstart",function(){ime=1;});i.addEventListener("compositionend",function(){ime=0;trim();});i.addEventListener("input",trim);
   i.addEventListener("keydown",function(e){if(e.key==="Enter"&&!e.isComposing&&!ime&&e.keyCode!==229){e.preventDefault();AU.ui();done();}});
-  $("nkD").onclick=function(){AU.ui();i.value=autoNick();cnt();};cnt();if(matchMedia("(hover:hover)").matches){i.focus();i.select();}}
+  $("nkD").onclick=function(){AU.ui();i.value=gave=autoNick();cnt();};cnt();if(matchMedia("(hover:hover)").matches){i.focus();i.select();}}
 /* ---------- 主頁 ---------- */
 /* 阿姨的圖與反著戴的名牌（背面朝外，正面以後才揭曉） */
 function auntPic(cls){return '<img alt="" class="'+(cls||"")+'" src="'+IMG.auntie+'"><i class="bdg"><s></s></i>';}
@@ -2044,21 +2044,34 @@ function netAdd(t,d){if(!NET)return;var b=netBox();b.push({id:netId(),t:t,d:d});
 /* 一筆一筆送；某一筆失敗就先跳過，不擋後面的，留著下次開遊戲或恢復連線再送 */
 function netFlush(skip){if(!NET||netS.busy)return;skip=Array.isArray(skip)?skip:[];if(!skip.length)netS.err="";var it=netBox().filter(function(x){return skip.indexOf(x.id)<0;})[0];if(!it){netUI();return;}netS.busy=1;
   var next=function(e){netS.busy=0;if(e){netS.err=e;skip.push(it.id);}else{netS.ok++;lsS(NETK.box,netBox().filter(function(x){return x.id!==it.id;}));}netUI();netFlush(skip);};
-  netPost(it).then(function(r){/* 409：這筆先前已經存過，視為成功 */next(r.ok||r.status===409?"":r.status===404?"資料庫少了次數函式，請先執行設定 SQL":"資料庫拒絕（"+r.status+"）");},function(){netS.busy=0;netS.err="連不上資料庫";netUI();});}
+  netPost(it).then(function(r){/* 409：這筆先前已經存過，視為成功 */next(r.ok||r.status===409?"":r.status===404?"資料庫缺少資料表或函式，請先執行設定 SQL":"資料庫拒絕（"+r.status+"）");},function(){netS.busy=0;netS.err="連不上資料庫";netUI();});}
 function netText(){var n=netBox().length;return netS.err?netS.err+"，"+n+" 筆先存在這台裝置，下次開啟會補送":n?"傳送中，還有 "+n+" 筆":netS.ok?"正常，這次已存 "+netS.ok+" 筆":"已開啟";}
 function netUI(){var x=$("netT");if(x)x.textContent=netText();}
 /* 整理一輪的上班狀況 */
 function report(status){var s=G.st,cnt={},n=floorNo();G.deck.forEach(function(c){var k=CARDS[c.id].n+(c.up?"+":"");cnt[k]=(cnt[k]||0)+1;});
   var over=status!=="離開",v=over?verdict(status==="准予下班"):null,L=G.log||[],j=L.filter(function(x){return x.k==="報到";});
-  return {recordId:netId(),runId:G.rid,nickname:nickNow(),version:VER,status:status,startedAt:G.t0?twTime(G.t0):null,endedAt:twTime(),fightMinutes:Math.round(s.ms/6000)/10,
+  return {recordId:netId(),runId:G.rid,loginId:G.lg||null,deviceId:deviceId(),nickname:nickNow(),version:VER,status:status,startedAt:G.t0?twTime(G.t0):null,endedAt:twTime(),fightMinutes:Math.round(s.ms/6000)/10,
     job:CLS[G.cls].n,difficulty:G.asc?"第 "+G.asc+" 分院":"首刷",customParams:!!G.custom,seed:G.seed,
     act:G.act+1,floor:n,floorName:FLOORS[n-1][0],sanity:G.hp,maxSanity:G.max,hours:G.gold,branches:G.branch,
     comment:v?v[0]:null,join:j[0]?j[0].choice:null,wage:j[1]?j[1].choice:null,boardChild:!!G.vip,
     stats:{fights:s.fights,turns:s.turns,cardsPlayed:s.cards,foesDone:s.kills,workDone:s.done,maxHit:s.maxHit,crits:s.crit||0,dodges:s.dodge||0,sanityLost:s.lost,junkReceived:s.junk,othersWork:s.work,myPcIsFine:s.mypc,newBranches:s.branch,liverBooms:s.boom||0,auntieHelped:s.aunt||0},
     charms:G.charms.map(function(k){return CHARMS[k].n;}),deck:cnt,log:L};}
 function netSave(status){if(!NET||!G||!G.rid)return;netAdd("gamedata",{gameid:NET.game,playerid:nickNow()||"無名氏",playerdata:report(status)});}
+/* 隨機裝置代號：分辨同名的人用，與硬體或身分無關；清除瀏覽器資料就會重新產生 */
+var devMem="";function deviceId(){var d=lsG("kbh_tower_device")||devMem;if(typeof d!=="string"||!d){d="d-"+netId();lsS("kbh_tower_device",d);}devMem=d;return d;}
+/* 瀏覽器資訊：只取排查畫面問題需要的項目，不存完整識別字串 */
+function clientInfo(ua,touch){ua=ua||navigator.userAgent||"";touch=touch===undefined?navigator.maxTouchPoints||0:touch;
+  var B=[["LINE",/\bLine\/(\d+)/],["Edge",/Edg(?:e|A|iOS)?\/(\d+)/],["Opera",/(?:OPR|OPT|OPiOS)\/(\d+)/],["Samsung Internet",/SamsungBrowser\/(\d+)/],["Firefox",/(?:Firefox|FxiOS)\/(\d+)/],["Chrome",/(?:Chrome|CriOS)\/(\d+)/],["Safari",/Version\/(\d+(?:\.\d+)?).*Safari/]],b=["其他",""];
+  for(var i=0;i<B.length;i++){var m=ua.match(B[i][1]);if(m){b=[B[i][0],m[1]];break;}}
+  var os=/iPhone|iPod/.test(ua)?"iOS":/iPad/.test(ua)||(/Macintosh/.test(ua)&&touch>1)?"iPadOS":/Android/.test(ua)?"Android":/Windows/.test(ua)?"Windows":/CrOS/.test(ua)?"ChromeOS":/Macintosh/.test(ua)?"macOS":/Linux/.test(ua)?"Linux":"其他";
+  var tz="";try{tz=Intl.DateTimeFormat().resolvedOptions().timeZone||"";}catch(e){}
+  return {browser:b[0],browserVersion:b[1],os:os,screen:screen.width+"x"+screen.height,window:innerWidth+"x"+innerHeight,pixelRatio:Math.round((devicePixelRatio||1)*100)/100,language:navigator.language||"",timezone:tz};}
+/* 登入：按下「登入」就存一筆，還沒選職業也算 */
+var netLg="";
+function netLogin(n,auto){if(!NET)return;netLg=netId();var w=Object.keys(META.asc).map(function(k){return CLS[k]?CLS[k].n:"";}).filter(Boolean);
+  netAdd("gamelogin",{playerid:n,logindata:{loginId:netLg,deviceId:deviceId(),gameid:NET.game,version:VER,loginAt:twTime(),autoName:!!auto,device:matchMedia("(pointer:coarse)").matches?"手機或平板":"電腦",client:clientInfo(),unfinishedRun:!!lsG(KEY.run),playsBefore:META.plays||0,winsBefore:META.wins||0,clearedJobs:w,auntieHelped:META.aunt||0}});}
 /* 上班：次數加一。由資料庫函式 add_play 處理：已有這個 game_id 就 count+1，沒有才新增 */
-function netStart(){if(!NET)return;G.rid=netId();G.t0=Date.now();G.log=[];netAdd("rpc/add_play",{p_game_id:NET.game});}
+function netStart(){if(!NET)return;G.rid=netId();G.lg=netLg;G.t0=Date.now();G.log=[];netAdd("rpc/add_play",{p_game_id:NET.game});}
 /* 離開：真的關閉或離開頁面才存；進度沒變就不重複存 */
 function playing(){return !!(NET&&G&&G.rid&&G.scene&&G.scene.t!=="over"&&!$("title").classList.contains("on")&&!$("pick").classList.contains("on"));}
 function netLeave(){if(!playing())return;var sig=G.rid+"|"+(G.log||[]).length+"|"+G.st.cards+"|"+G.scene.t;if(G.lv===sig)return;G.lv=sig;var r=lsG(KEY.run);if(r&&r.rid===G.rid){r.lv=sig;lsS(KEY.run,r);}lsS(NETK.leave,null);netSave("離開");}
@@ -2070,7 +2083,7 @@ if(NET){
   var add0=addCard;addCard=function(id,up){add0(id,up);rec("得到牌",{card:CARDS[id].n+(up?"+":"")});};
   var charm0=giveCharm;giveCharm=function(k){var n=G.charms.length,r=charm0(k);if(G.charms.length>n)rec("護班符",{name:CHARMS[G.charms[n]].n});return r;};
   /* 舊版留下的待送資料補上遊戲代號 */
-  lsS(NETK.box,netBox().map(function(x){if(x.t==="gamecount"||x.t==="rpc/add_play")return {id:x.id,t:"rpc/add_play",d:{p_game_id:NET.game}};x.d.gameid=NET.game;return x;}));
+  lsS(NETK.box,netBox().map(function(x){if(x.t==="gamecount"||x.t==="rpc/add_play")return {id:x.id,t:"rpc/add_play",d:{p_game_id:NET.game}};if(x.t==="gamedata")x.d.gameid=NET.game;return x;}));
   setTimeout(function(){var d=lsG(NETK.leave);if(d){lsS(NETK.leave,null);d.gameid=NET.game;netAdd("gamedata",d);}else netFlush();},600);}
 
 </script></body></html>

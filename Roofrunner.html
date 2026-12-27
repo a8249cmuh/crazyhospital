@@ -320,7 +320,7 @@ summary { cursor: pointer; color: var(--ink); }
 const W = 960, H = 540, GY = 430, PX = 170;
 const cv = document.getElementById('game');
 let ctx = cv.getContext('2d');
-const VER = 'ver.20261227.G';
+const VER = 'ver.20261227.I';
 let scale = 1;
 /* 畫風：A = 靠北醫院 Q 版，C = 病歷紙塗鴉。任何時候都能切，不影響遊戲進度 */
 let skin = 'A', role = 'it';
@@ -364,8 +364,8 @@ const saveBests = () => { try { localStorage.setItem('offduty-run-bests', JSON.s
    任何一步失敗都回傳 null，Music 會自動改用內建合成 BGM。 */
 const TRACK = { url: 'bgm.mp3', loopStart: 7.8019, loopEnd: 61.36073, gain: 0.5 };
 const MUSIC0 = 0.3;   // 音樂預設音量
-const vol = { ver: 2, music: MUSIC0, sfx: 1, shake: true, mutter: true };
-try { const v = JSON.parse(localStorage.getItem('offduty-run-prefs') || 'null'); if (v) { for (const k of ['music', 'sfx']) if (v[k] >= 0 && v[k] <= 1 && (k !== 'music' || v.ver >= 2)) vol[k] = +v[k]; vol.shake = v.shake !== false; vol.mutter = v.mutter !== false; } } catch (e) {}
+const vol = { ver: 2, music: MUSIC0, sfx: 1, shake: true, mutter: true, voice: false, voiceV: 0.8 };
+try { const v = JSON.parse(localStorage.getItem('offduty-run-prefs') || 'null'); if (v) { for (const k of ['music', 'sfx', 'voiceV']) if (v[k] >= 0 && v[k] <= 1 && (k !== 'music' || v.ver >= 2)) vol[k] = +v[k]; vol.shake = v.shake !== false; vol.mutter = v.mutter !== false; vol.voice = v.voice === true; } } catch (e) {}
 function saveVol() { try { localStorage.setItem('offduty-run-prefs', JSON.stringify(vol)); } catch (e) {} Music.apply(); }
 let wantFile = true;            // 玩家想聽自選曲？
 let fileState = 'loading';      // loading | ready | failed
@@ -387,10 +387,74 @@ async function loadTrack() {
 }
 
 /* ---------- music & sfx (Web Audio, no files) ---------- */
+/* ---------- 咕嚕語 ----------
+   不是真的說話：每個中文字換成一個短音節，所以聽不出內容，但聽得出是誰、什麼情緒。
+   做法：聲帶（鋸齒波）→ 兩個共鳴濾波器（模擬嘴型，決定母音）→ 音量包絡，再加一點氣音或沙啞。
+   f 音高 Hz、rate 每秒幾個字、size 共鳴倍率（越大越像小孩、越小越低沉）、breath 氣音、rasp 沙啞、
+   range 起伏、len 音節長度（短 = 俐落）、tail 句尾音高、gain 音量校正 */
+const VOICE = {
+  it:     { f: 150, rate: 7.6, size: 1.0,  breath: .05, rasp: 0,   range: .22, len: .78, tail: 1.22, gain: 0.96 },
+  diet:   { f: 285, rate: 8.8, size: 1.2,  breath: .04, rasp: 0,   range: .32, len: .8,  tail: 1.08, gain: 0.95 },
+  nurse:  { f: 232, rate: 7.4, size: 1.13, breath: .08, rasp: 0,   range: .16, len: .55, tail: .86,  gain: 0.99 },
+  doc:    { f: 196, rate: 4.7, size: 1.1,  breath: .5,  rasp: 0,   range: .1,  len: .98, tail: .9,   gain: 0.82, soft: 1 },
+  aunt:   { f: 212, rate: 6.6, size: 1.04, breath: .1,  rasp: .75, range: .4,  len: .85, tail: 1.12, gain: 1.30 },
+  chief:  { f: 184, rate: 5.6, size: 1.08, breath: .05, rasp: .1,  range: .1,  len: .8,  tail: .85,  gain: 0.95 },
+  yellow: { f: 128, rate: 6.4, size: .97,  breath: .04, rasp: .2,  range: .2,  len: .7,  tail: 1.05, gain: 1.22 },
+  cup:    { f: 172, rate: 7,   size: 1.04, breath: .05, rasp: 0,   range: .14, len: .7,  tail: 1,    gain: 0.94 },
+  pink:   { f: 330, rate: 8.4, size: 1.24, breath: .08, rasp: 0,   range: .3,  len: .75, tail: 1.2,  gain: 0.79 },
+  red:    { f: 218, rate: 7.8, size: 1.1,  breath: .06, rasp: .1,  range: .2,  len: .65, tail: .92,  gain: 0.98 },
+  ice:    { f: 246, rate: 5.4, size: 1.14, breath: .15, rasp: 0,   range: .08, len: .7,  tail: .95,  gain: 0.97 },
+  purple: { f: 108, rate: 5.6, size: .92,  breath: .05, rasp: .1,  range: .14, len: .85, tail: .95,  gain: 1.17 },
+  boss:   { f: 96,  rate: 5,   size: .9,   breath: .05, rasp: .3,  range: .12, len: .9,  tail: .9,   gain: 1.29 },
+  all:    { f: 260, rate: 7.5, size: 1.15, breath: .1,  rasp: 0,   range: .2,  len: .7,  tail: 1.1,  gain: 0.99 },
+  mob:    { f: 430, rate: 11,  size: 1.4,  breath: 0,   rasp: 0,   range: .5,  len: .6,  tail: 1.3,  gain: 0.43 },
+  wok:    { f: 118, rate: 6.4, size: .88,  breath: .05, rasp: .4,  range: .25, len: .85, tail: 1.1,  gain: 1.29 },
+  rush:   { f: 310, rate: 12,  size: 1.1,  breath: 0,   rasp: .3,  range: .2,  len: .6,  tail: 1.25, gain: 0.89 },
+  tea:    { f: 350, rate: 5.2, size: 1.26, breath: .3,  rasp: 0,   range: .36, len: .98, tail: 1.3,  gain: 0.69 },
+  tycoon: { f: 78,  rate: 5,   size: .8,   breath: .04, rasp: .45, range: .16, len: .92, tail: .88,  gain: 1.48 },
+  bossA:  { f: 84,  rate: 5.4, size: .82,  breath: .04, rasp: .5,  range: .14, len: .9,  tail: .85,  gain: 1.48 },     // 囂張
+  bossB:  { f: 150, rate: 8,   size: .95,  breath: .08, rasp: .3,  range: .3,  len: .75, tail: 1.2,  gain: 1.06 },     // 慌張
+  bossC:  { f: 330, rate: 9.6, size: 1.08, breath: .12, rasp: .1,  range: .42, len: .85, tail: 1.45, gain: 0.64, shake: 1 }   // 求饒：飆高又發抖
+};
+const VOWEL = [[800, 1250], [330, 2350], [370, 850], [520, 1850], [540, 960], [570, 1420]];
+/* 把一句話排進 Web Audio；回傳長度（秒）與可停止的節點。think = 內心 OS，悶一點、小聲一點 */
+function babble(ac, dest, t0, who, text, noise, o = {}) {
+  const v = VOICE[who] || VOICE.all, all = Array.from(String(text)).filter(c => /[\p{L}\p{N}]/u.test(c)), max = 2 + Math.min(3, Math.floor(all.length / 4)),
+    chars = all.length > max ? [...all.slice(0, max - 2), ...all.slice(-2)] : all,        // 只取開頭和句尾，最多 5 個音
+    out = ac.createGain(), osc = ac.createOscillator(), env = ac.createGain();
+  const f1 = ac.createBiquadFilter(), f2 = ac.createBiquadFilter(), low = ac.createBiquadFilter(), g1 = ac.createGain(), g2 = ac.createGain(), g0 = ac.createGain(), air = ac.createBufferSource(), airG = ac.createGain(), airF = ac.createBiquadFilter();
+  const vol0 = v.gain * (o.think ? 0.6 : 1) * (o.loud ? 1.25 : 1);
+  osc.type = 'sawtooth'; f1.type = f2.type = 'bandpass'; f1.Q.value = 5; f2.Q.value = 8; low.type = 'lowpass'; low.frequency.value = o.think ? 1100 : v.soft ? 2400 : 5200; low.Q.value = 0.4;
+  g1.gain.value = 1; g2.gain.value = 0.62; g0.gain.value = 0.1; env.gain.value = 0; out.gain.value = vol0;
+  osc.connect(f1); osc.connect(f2); osc.connect(g0); f1.connect(g1); f2.connect(g2); g1.connect(env); g2.connect(env); g0.connect(env);
+  air.buffer = noise; air.loop = true; airF.type = 'bandpass'; airF.frequency.value = 2300 * v.size; airF.Q.value = 0.7; airG.gain.value = v.breath * 0.55; air.connect(airF); airF.connect(airG); airG.connect(env);
+  const nodes = [osc, air];
+  if (v.rasp) {                                          // 沙啞：快速抖動音量
+    const am = ac.createGain(), l = ac.createOscillator(), lg = ac.createGain(); am.gain.value = 1 - v.rasp * 0.4; l.type = 'square'; l.frequency.value = v.f * 0.31; lg.gain.value = v.rasp * 0.4; l.connect(lg); lg.connect(am.gain); env.connect(am); am.connect(low); l.start(t0); nodes.push(l);
+  } else env.connect(low);
+  if (v.shake) { const l = ac.createOscillator(), lg = ac.createGain(); l.frequency.value = 9; lg.gain.value = v.f * 0.07; l.connect(lg); lg.connect(osc.frequency); l.start(t0); nodes.push(l); }
+  low.connect(out); out.connect(dest);
+  const said = chars.length || 1, ask = /[？?]/.test(text), step = Math.min(1 / (v.rate * 1.2), 0.6 * Math.max(0.75, Math.min(1.25, 7 / v.rate)) / (said + 0.6));   // 整句 0.35～0.75 秒，急性子短、慢郎中長
+  let t = t0 + 0.02, n = 0;
+  for (const c of chars) {
+    const h = c.codePointAt(0), k = n / said, vw = VOWEL[h % 6], tone = (h >> 3) % 4, last = n >= said - 2, d = step * v.len * (last ? 1.35 : 1);
+    // 整句慢慢往下，句尾依個性上揚或下沉；每個字再依「聲調」滑動：平、揚、抑、降
+    let p = v.f * (1 + v.range * (((h * 37) % 100) / 100 - 0.5)) * (1.06 - 0.12 * k) * (last ? (ask ? Math.max(1.25, v.tail) : v.tail) : 1);
+    const slide = [1, 1 + v.range * 0.7, 1 - v.range * 0.5, 1 - v.range * 0.8][tone];
+    osc.frequency.setValueAtTime(p, t); osc.frequency.linearRampToValueAtTime(p * slide, t + d);
+    f1.frequency.setTargetAtTime(vw[0] * v.size, t, 0.012); f2.frequency.setTargetAtTime(vw[1] * v.size, t, 0.018);
+    const peak = 0.85 + ((h * 13) % 30) / 100, atk = v.soft ? 0.03 : 0.01;
+    env.gain.setValueAtTime(0, t); env.gain.linearRampToValueAtTime(peak, t + atk); env.gain.setValueAtTime(peak, t + d * 0.6); env.gain.linearRampToValueAtTime(0, t + d);
+    if (h % 3 === 0) { airG.gain.setValueAtTime(v.breath * 0.55 + 0.5, t); airG.gain.setTargetAtTime(v.breath * 0.55, t + 0.02, 0.015); }   // 子音的摩擦聲
+    t += step * (last ? 1.3 : 1); n++;
+  }
+  osc.start(t0); air.start(t0); nodes.forEach(x => x.stop(t + 0.05));
+  return { dur: t - t0, stop(at) { out.gain.setTargetAtTime(0, at, 0.015); nodes.forEach(x => { try { x.stop(at + 0.09); } catch (e) {} }); } };
+}
 const Music = (() => {
   let ac, master, comp, synth, synthLP, bus, bassLP, noiseBuf, timer, nextT = 0, step = 0, running = false;
   let intensity = 0, level = 1;
-  let fileBuf = null, src = null, fileG, fileLP, sfxG, chase = 0;
+  let fileBuf = null, src = null, fileG, fileLP, sfxG, voiceG, talkOn = { end: 0, pri: 0 }, previewT = 0, chase = 0;
   const mtof = m => 440 * Math.pow(2, (m - 69) / 12);
   const chords = [
     { r: 45, n: [57, 60, 64] }, { r: 41, n: [53, 57, 60] },
@@ -407,7 +471,7 @@ const Music = (() => {
     ac = new (window.AudioContext || window.webkitAudioContext)();
     comp = ac.createDynamicsCompressor();
     master = ac.createGain(); master.gain.value = 0;
-    master.connect(comp); sfxG = ac.createGain(); sfxG.gain.value = 0.55 * vol.sfx; sfxG.connect(comp); comp.connect(ac.destination);
+    master.connect(comp); sfxG = ac.createGain(); sfxG.gain.value = 0.55 * vol.sfx; sfxG.connect(comp); voiceG = ac.createGain(); voiceG.gain.value = 0.5 * vol.voiceV; voiceG.connect(comp); comp.connect(ac.destination);
     bus = ac.createGain(); bus.connect(master);
     synthLP = ac.createBiquadFilter(); synthLP.type = 'lowpass'; synthLP.frequency.value = 1800; synthLP.Q.value = 3;
     synth = ac.createGain(); synth.connect(synthLP); synthLP.connect(master);
@@ -486,6 +550,7 @@ const Music = (() => {
   }
   function apply() {
     if (!ac) return;
+    voiceG.gain.setTargetAtTime(muted ? 0 : 0.5 * vol.voiceV, ac.currentTime, 0.05);
     sfxG.gain.setTargetAtTime(0.55 * vol.sfx, ac.currentTime, 0.05);
     fileLP.frequency.setTargetAtTime(level < 1 ? 900 : 18000, ac.currentTime, 0.15);
     if (src) src.playbackRate.setTargetAtTime(1 + 0.05 * chase, ac.currentTime, 0.4);   // 被追時整首歌微微加速
@@ -510,6 +575,18 @@ const Music = (() => {
     setIntensity(v) { intensity = Math.max(0, Math.min(1, v)); apply(); },
     setLevel(v) { level = v; apply(); },
     apply,
+    // 說一句咕嚕語。同時只有一個聲音：重要的會打斷不重要的，其餘直接略過，絕不排隊
+    say(who, text, ch = 'me', o = {}) {
+      if (!ac || muted) return 0; const now = ac.currentTime, pri = o.loud ? 4 : { mob: 0, reply: 1, foe: 1, talk: 2, me: 2, try: 9 }[ch] || 0;
+      if (now < talkOn.end && pri <= talkOn.pri && ch !== 'try') return 0;
+      if (now < (talkOn[ch] || 0)) return 0;                                  // 追兵、BOSS、小鳥事不要一直叫
+      if (talkOn.cur && now < talkOn.end) talkOn.cur.stop(now);
+      const b = babble(ac, voiceG, now + 0.01, who, text, noiseBuf, o); talkOn.cur = b; talkOn.pri = pri; talkOn.end = now + b.dur; talkOn[ch] = now + ({ foe: 1.6, mob: 2.2 }[ch] || 0); return b.dur;
+    },
+    hush() { if (ac && talkOn.cur) { talkOn.cur.stop(ac.currentTime); talkOn.cur = null; talkOn.end = 0; } },
+    // 設定頁試聽：音樂先靜音，只聽聲音
+    preview(who, text) { init(); clearTimeout(previewT); master.gain.cancelScheduledValues(ac.currentTime); master.gain.setValueAtTime(0, ac.currentTime); voiceG.gain.cancelScheduledValues(ac.currentTime); voiceG.gain.setValueAtTime(0.5 * vol.voiceV, ac.currentTime); const go = () => { this.hush(); const m = muted; muted = false; const d = this.say(who, text, 'try'); muted = m; previewT = setTimeout(() => this.previewEnd(), d * 1000 + 250); }; ac.state === 'suspended' ? ac.resume().then(go) : go(); },
+    previewEnd() { if (!previewT) return; clearTimeout(previewT); previewT = 0; this.hush(); if (state === 'pause') ac.suspend(); if (running) apply(); },
     setMuted(m) { muted = m; apply(); },
     sfx(kind) {
       if (!ac || muted || ac.state !== 'running') return;
@@ -661,7 +738,7 @@ function bannerFor(stage) {
 }
 function reset() {
   const d = D();
-  Music.setChase(0);
+  Music.setChase(0); Music.hush();
   G = {
     cam: 0, speed: d.base, t: 0, coins: 0, earned: 0, shake: 0, flip: 0, deadAt: 0, inv: 0,
     stage: 1, banner: null, nextChestM: Math.round(d.stageM * 0.62), chests: [],
@@ -987,7 +1064,12 @@ function pickHeart() {                                  // 內心 OS：沒看過
   const l = HEART[role], fresh = l.map((_, i) => i).filter(i => !seen[`h_${role}_${i}`]), i = fresh.length ? fresh[Math.floor(Math.random() * fresh.length)] : Math.floor(Math.random() * l.length);
   markSeen(`h_${role}_${i}`); return osLine(l[i]);
 }
+// 咕嚕語：同時只有一個聲音，不排隊
+const say = (who, s, ch, o) => { if (vol.voice) Music.say(who, s, ch, o); };
+function sayTalk(l) { const m = l.map(s => /^(\w+):(.*)$/.exec(s)).find(Boolean); if (m) say(m[1] === 'os' ? role : m[1], m[2], 'talk'); }   // 對話只由第一個開口的人出一聲
 function updateMutter(dt) {
+  if (G.mut && !G.mut.said) { G.mut.said = 1; say(role, G.mut.s, 'me', { think: G.mut.think }); }
+  if (G.mut && G.mut.rep && !G.mut.rep.said && G.mut.t >= G.mut.rep.at) { G.mut.rep.said = 1; say(G.mut.rep.who, G.mut.rep.s, 'reply'); }
   if (G.osQ && G.t >= G.osQ.at && !G.cameo && !G.boss && !(G.pop && G.pop.t < 1)) { G.mut = { t: 0, s: G.osQ.s, T: 3.2 + G.osQ.s.length * 0.08, rep: null, think: true }; G.osQ = null; }
   if (G.mut && (G.mut.t += dt) > G.mut.T) { G.mut = null; G.mutAt = G.t + rnd(8, 18); }
   if (G.mut || !vol.mutter || G.t < G.mutAt || G.cameo || G.boss || G.banner || (G.pop && G.pop.t < 1.2)) return;
@@ -999,8 +1081,8 @@ function updateMutter(dt) {
 let seen = {}; try { seen = JSON.parse(localStorage.getItem('offduty-run-story') || '{}') || {}; } catch (e) {}
 function markSeen(k) { if (G && G.rid && !G.got.some(q => q[0] === k)) G.got.push([k, !seen[k]]); if (!seen[k]) { seen[k] = 1; try { localStorage.setItem('offduty-run-story', JSON.stringify(seen)); } catch (e) {} } }
 const talkHtml = l => `<div class="talk">${l.map(s => { if (s.startsWith('os:')) return `<p class="say os"><b>內心 OS</b><span>${s.slice(3)}</span></p>`; const m = /^(\w+):(.*)$/.exec(s); return m && WHO[m[1]] ? `<p class="say"><b class="w-${m[1]}">${WHO[m[1]]}</b><span>${m[2]}</span></p>` : `<p>${s}</p>`; }).join('')}</div>`;
-function shopTalk() { const l = SCENE_TALK[role], i = (G.stage - 2) % l.length; rec('福利社', { story: i + 1 }); markSeen(`s_${role}_${i}`); return talkHtml(l[i]); }
-function endTalk() { const l = END_TALK[role], fresh = l.map((_, i) => i).filter(i => !seen[`e_${role}_${i}`]), i = fresh.length ? fresh[0] : Math.floor(Math.random() * l.length); markSeen(`e_${role}_${i}`); G.endStory = l[i].map(s => { const m = /^(\w+):(.*)$/.exec(s); return m ? `${m[1] === 'os' ? '內心 OS' : WHO[m[1]] || m[1]}：${m[2]}` : s; }).join('\n'); return talkHtml(l[i]); }
+function shopTalk() { const l = SCENE_TALK[role], i = (G.stage - 2) % l.length; rec('福利社', { story: i + 1 }); markSeen(`s_${role}_${i}`); sayTalk(l[i]); return talkHtml(l[i]); }
+function endTalk() { const l = END_TALK[role], fresh = l.map((_, i) => i).filter(i => !seen[`e_${role}_${i}`]), i = fresh.length ? fresh[0] : Math.floor(Math.random() * l.length); markSeen(`e_${role}_${i}`); sayTalk(l[i]); G.endStory = l[i].map(s => { const m = /^(\w+):(.*)$/.exec(s); return m ? `${m[1] === 'os' ? '內心 OS' : WHO[m[1]] || m[1]}：${m[2]}` : s; }).join('\n'); return talkHtml(l[i]); }
 /* ---------- 內心 OS ----------
    BOSS_OS：對上每位大咖之後的心聲，w = 打退、l = 沒打退。
    HEART：跑步途中隨機想到的事，看過就收進故事。
@@ -1044,7 +1126,7 @@ const HEART = {
     ['有同事替他抱不平：「她是不是都在欺負你？」', 'it:會嗎？', 'os:別講那麼大聲，等一下她改了怎麼辦。'],
     ['他把學姐罵過他的話，存成一個文字檔，檔名叫「客戶回饋」。', 'os:一共四百一十二筆，沒有一筆想刪。'],
     ['阿姨停下拖把，盯著他看了很久。', 'aunt:少年仔，三樓新來那個，比你還帥。', 'it:……阿姨，我本人站在這裡。', 'os:她還幫我打了折。那個人七分的話，我是六分半。'],
-    ['他回去照了一下機房玻璃門，撥了撥頭髮。', 'it:學姐，三樓那個真的比較帥嗎？', 'diet:誰？我沒看過。', 'os:她沒看過。她說她沒看過。今天系統可以不用修了。'],
+    ['他回去照了一下機房玻璃門，撥了撥頭髮。', 'it:學姐，三樓那個真的比較帥嗎？', 'diet:不知道，我又不看那個。', 'it:那學姐都看什麼？', 'diet:看你什麼時候要閉嘴。', 'os:她笑了。她不看臉，她看我講笑話。那我贏了，我有四百多個。'],
     ['她叫他「笨蛋」的時候，尾音會往上揚一點點。', 'os:只有叫我的時候會。我做過對照組。'],
     ['她三個小時沒有欺負他了。他開始檢查網路是不是斷線。', 'os:連線正常。那是我做錯什麼了嗎？拜託，罵一句也好。'],
     ['櫃台小妹問他：「你喜歡學姐哪一點？」', 'it:她很溫柔啊。', '話剛說完，後腦勺被一本衛教手冊敲了一下。', 'os:妳看，多溫柔。她用的是平裝本。'],
@@ -1056,7 +1138,10 @@ const HEART = {
     ['她今天故意不叫他的名字，看他多久會發現。', 'it:學姐，我哪裡做錯了？妳講，我改。', 'os:七分鐘。比上禮拜進步。'],
     ['她在他螢幕上貼了一張「笨蛋專用」。隔天，便利貼的四個角都用膠帶固定好了。', 'os:他是怕掉下來嗎？這個人沒救了。……明天換一張新的。'],
     ['有新人想學她，也叫了他一聲笨蛋。', 'diet:那個只有我可以叫。', '走廊安靜了一下。', 'os:我剛剛說了什麼？誰聽到了？全部的人都聽到了。'],
-    ['阿姨說三樓有個同事比他還帥。她特地繞去三樓看了一眼。', 'os:還好嘛。……我是去看菜單有沒有貼歪。'],
+    ['阿姨跟她說，三樓新來的那個，比資訊大學長還帥。', 'diet:喔。那他會講笑話嗎？', 'aunt:不會耶，很安靜。', 'os:那就不用看了。臉又不能陪我笑。'],
+    ['櫃台小妹問她，喜歡什麼樣的人。', 'diet:有趣的。', 'pink:都不看臉喔？', 'os:臉看三天就習慣了。那個笨蛋我看了這麼久，還是猜不到他下一句要講什麼。'],
+    ['系統當機那天，他把錯誤畫面改成一行字：「我累了，你也休息一下。」', 'os:會修電腦的人很多。會讓電腦講這種話的，只有一個。'],
+    ['他今天穿錯兩隻不同色的襪子，自己沒有發現，還認真跟她介紹新來的小鴨。', 'os:襪子我不會說。他講到小鴨的時候，眼睛會發亮，那個比較重要。'],
     ['他被唸了十分鐘，嘴角一直是往上的。', 'diet:你是不是有點喜歡被罵？', 'it:報告學姐，沒有。只有一點。', 'os:「只有一點」。這個人連承認都不會說謊。'],
     ['她點餐時多點了一份，說是「不小心」。', 'os:不要香菜，飯少一點，湯要燙。我只是記性好。'],
     ['他說她凶起來像老虎。', 'diet:Roar。', 'it:……可以再一次嗎？', 'os:正常人會怕，他要求加場。'],
@@ -1112,7 +1197,7 @@ for (const k in MORE_SCENE) { SCENE_TALK[k].push(...MORE_SCENE[k]); END_TALK[k].
 MUTTER.nurse.push('房貸還有二十九年，我先跑再說。', '以前跑是為了下班，現在跑是為了十號扣款。', '我買房子了，我只是沒空住。');
 MUTTER.doc.push('回家還有一張畫沒畫完。', '昨天那首曲子，結尾有了……忘了。', '不要睡，我只是在講話。|red:妳再說一次，我錄音。');
 MUTTER.it.push('學姐今天還沒罵我，有點不習慣。', '阿姨，三樓那個到底有多帥？|aunt:你想聽實話喔？', '被罵也沒關係，有回我就好。|diet:笨蛋。');
-MUTTER.diet.push('等一下要用什麼理由罵他呢。', '我這是關心，不是欺負。……好啦，是欺負。', '不准比我晚到。|it:遵命，學姐。');
+MUTTER.diet.push('長得帥有什麼用，又不會講笑話。', '有趣的靈魂，通常都很會惹我生氣。|it:學姐妳找我？', '看人要看裡面，便當也是。', '等一下要用什麼理由罵他呢。', '我這是關心，不是欺負。……好啦，是欺負。', '不准比我晚到。|it:遵命，學姐。');
 MUTTER.aunt.push('三樓那個喔，真的比較帥，我沒騙人。', '資訊那個走路都在笑，地板都被他踩亮了。|it:阿姨，我有聽到。');
 const osLine = l => { const s = l.find(q => q.startsWith('os:')); return s ? s.slice(3) : ''; };
 function think(s, delay) { if (vol.mutter && s) G.osQ = { s, at: G.t + (delay || 0) }; }
@@ -1424,7 +1509,7 @@ function refreshShop() {
 }
 function leaveShop() {
   if (state !== 'shop') return;
-  state = 'play'; hide();
+  state = 'play'; hide(); Music.hush();
   if (G.lastCol) gainFx();
   G.banner = bannerFor(G.stage);
   G.inv = Math.max(G.inv, 1.2);
@@ -1592,7 +1677,7 @@ const BOSSES = {
   exam: { name: '評鑑大魔王', img: 'b_exam', hp: 24, h: 156, coin: 60, from: 3, col: 'p', tag: '評鑑',
     a: ['第一項，笑容', '請附佐證資料', '獎狀歪了，扣一分'], b: ['這題跳過！', '算你合格！'], c: ['全部優等！免複評！', '評鑑延期！延十年！', '九百頁我自己看！', '獎狀歪著也好看！'] }
 };
-const cry = (x, y, s, big) => { G.cries.push({ x, y, s, t: 0, big }); if (G.cries.length > 5) G.cries.shift(); };
+const cry = (x, y, s, big) => { say('mob', s, 'mob'); G.cries.push({ x, y, s, t: 0, big }); if (G.cries.length > 5) G.cries.shift(); };
 function smashMob(o, how) {
   if (!G.obs.includes(o)) return; removeObs(o);
   const x = o.x + 20, y = o.gy - 26;
@@ -1652,6 +1737,7 @@ function hurtBoss(n, x, y) {
 function updateBoss(dt, wx) {
   const b = G.boss, ph = phaseAt(G.cam);
   if (!b) { if (!G.ghost && !G.banner && meters() >= G.nextBossM && ph > 0.06 && ph < 0.5) spawnBoss(); return; }
+  if (b.said !== b.line) { b.said = b.line; say(b.end ? 'bossC' : { a: 'bossA', b: 'bossB', c: 'bossC' }[bossPhase(b)], b.line, 'foe'); }
   b.t += dt; b.lineT += dt; b.cd -= dt; if (b.hit > 0) b.hit -= dt;
   const bx = G.cam + b.rel, pl = platAt(bx), nx = G.plats.find(q => q.x > bx);
   b.y += ((pl ? groundAt(pl, bx) : nx ? nx.y - 70 : b.y) - b.y) * Math.min(1, dt * 9);
@@ -1709,7 +1795,7 @@ function wreck(o) {          // 清掉一個障礙；便當照規則爆炸
 function hurtFoe(n, line) {
   const g = G.ghost; if (!g) return;
   g.hp -= n; g.d = Math.min(GHOST_MAX, g.d + 70); if (g.cap) g.cap = Math.max(g.cap, g.d); g.stun = Math.max(g.stun, 0.9); g.say = '唔！';
-  hitFx(G.cam + PX - g.d - 10, g.y - 60, '啪！');
+  hitFx(G.cam + PX - g.d - 10, g.y - 60, '啪！'); if (!G.cameo) say(role, line, 'me');
   if (g.hp <= 0) { G.beaten++; banish(`「${line}」罵跑了！`, g.kind === 'tycoon' ? 40 : 20); }
   else G.pop = { t: 0, s: `「${line}」` };
 }
@@ -1727,7 +1813,7 @@ function updateShots(dt) {
 }
 function sweep() { const wx = G.cam; for (const o of G.obs.slice()) if (!['plank', 'awning'].includes(o.type) && o.x > wx - 60 && o.x < wx + W + 80) { if (o.type === 'mob') { smashMob(o, 'throw'); continue; } removeObs(o); dropCoins(o.x + o.w / 2, o.gy - 16, 2); burst(o.x - G.cam, o.gy - 24, 8, 'rgba(255,180,60,'); } }
 function ultimate() {
-  G.ults++; rec('大絕'); G.rageM = 0; G.cameo = { ...ULT[role], t: 0, T: 1.15 }; G.inv = Math.max(G.inv, 1.9); G.shake = 14; Music.sfx('boom'); Music.sfx('combo');
+  G.ults++; rec('大絕'); G.rageM = 0; G.cameo = { ...ULT[role], t: 0, T: 1.15 }; G.inv = Math.max(G.inv, 1.9); G.shake = 14; Music.sfx('boom'); Music.sfx('combo'); say(role, ULT[role].say, 'me', { loud: true });
   sweep(); if (G.boss && !G.boss.end) hurtBoss(7 + G.power * 2, G.boss.rel, G.boss.y - 70); if (G.ghost) hurtFoe(3 + G.power, ULT[role].say);
 }
 // 保潔阿姨：本來要結束時救一次
@@ -1735,7 +1821,7 @@ function auntSave() {
   rec('阿姨救援'); G.relics.aunt = 0; G.auntUsed = true; derive();
   if (G.ghost) banish('被阿姨掃走了！');
   const wx = G.cam + PX; if (!platAt(wx) || G.p.y > groundAt(platAt(wx), wx) + 10) { G.shield++; rescue(wx); }
-  sweep(); G.cameo = { img: 'auntie', who: '阿姨', say: '老娘不幹了！', sub: role === 'aunt' ? '（明天還是會來）' : '（但還是先把你救起來）', bg: '#ffc1d8', t: 0, T: 1.6 }; G.inv = Math.max(G.inv, 3); G.shake = 14; Music.sfx('boom'); Music.sfx('chest');
+  sweep(); G.cameo = { img: 'auntie', who: '阿姨', say: '老娘不幹了！', sub: role === 'aunt' ? '（明天還是會來）' : '（但還是先把你救起來）', bg: '#ffc1d8', t: 0, T: 1.6 }; G.inv = Math.max(G.inv, 3); G.shake = 14; Music.sfx('boom'); Music.sfx('chest'); say('aunt', '老娘不幹了！', 'me', { loud: true });
 }
 // 反擊按鈕同時是火氣表
 const btnHit = document.getElementById('btnHit'); let hitKey = '';
@@ -1775,6 +1861,7 @@ function banish(text, extra = 0) {
 }
 function updateGhost(dt, wx, down) {
   const g = G.ghost, ph = phaseAt(G.cam);
+  if (g && !g.said) { g.said = 1; say(g.kind, FOES[g.kind].hi.replace(/[「」]/g, ''), 'foe'); }
   if (!g) {
     if (!G.boss && meters() >= G.nextGhostM && ph > 0.08 && ph < 0.72 && !G.banner) spawnGhost();
     return false;
@@ -2665,18 +2752,23 @@ const PAGES = {
     <div class="pr"><label for="volM"><b>音樂音量</b></label><input id="volM" type="range" min="0" max="100" step="5" value="${Math.round(vol.music * 100)}"><output>${Math.round(vol.music * 100)}%</output></div>
     <div class="pr"><label for="volS"><b>音效音量</b></label><input id="volS" type="range" min="0" max="100" step="5" value="${Math.round(vol.sfx * 100)}"><output>${Math.round(vol.sfx * 100)}%</output></div>
     <div class="pr"><b>碎碎唸</b>${seg('mutter', [['1', '開', vol.mutter], ['0', '關', !vol.mutter]])}</div>
+    <div class="pr"><b>角色語音</b>${seg('voice', [['1', '咕嚕語', vol.voice], ['0', '關', !vol.voice]])}<small>咕嚕語是像小動物講話的嘰哩咕嚕聲，每個角色音色不同。</small></div>
+    <div class="pr"><label for="volV"><b>語音音量</b></label><input id="volV" type="range" min="0" max="100" step="5" value="${Math.round(vol.voiceV * 100)}"><output>${Math.round(vol.voiceV * 100)}%</output></div>
+    <div class="pr"><b>試聽</b><div class="seg">${[...Object.keys(ROLES).map(k => [k, ROLES[k].name]), ['bossA', 'BOSS 囂張'], ['bossC', 'BOSS 求饒']].map(([k, n]) => `<button type="button" data-try="${k}">${n}</button>`).join('')}</div><small id="tryT" aria-live="polite">關閉時也可以先試聽。</small></div>
     <div class="pr"><b>畫面震動</b>${seg('shake', [['1', '開', vol.shake], ['0', '關', !vol.shake]])}</div>
     <div class="pr"><b>匿稱</b><span>${nick ? escH(nick) : '還沒登入'}</span></div>
     <div class="pr"><b>線上紀錄</b><span id="netT">${netText()}</span></div>
     <div class="pr"><b>回復預設</b><button type="button" class="ghost" data-set="reset" data-v="1">全部回復預設值</button></div><p class="note">這裡的設定會記在這台裝置上，不影響最高分。</p>`; }]
 };
+const TRY = { it: '快點下班，等等還要和學姐去吃飯。', diet: '薪水小偷真難當，趕快下班我要去吃火鍋了。', nurse: '上次去廁所，是上一班的事。', doc: '多喝水，多休息。我說的是別人。', aunt: '才剛掃過，又髒了！', bossA: '我們以員工為重。', bossC: '加薪！我加薪！' };
 function renderBook() {
   bookTabs.innerHTML = Object.entries(PAGES).map(([k, v]) => `<button type="button" role="tab" id="tab_${k}" aria-selected="${k === bookTab}" tabindex="${k === bookTab ? 0 : -1}" data-tab="${k}">${v[0]}</button>`).join('');
   bookBody.innerHTML = PAGES[bookTab][1](); bookBody.setAttribute('aria-labelledby', 'tab_' + bookTab);
   bookTabs.querySelectorAll('button').forEach(b => b.onclick = () => goTab(b.dataset.tab));
   bookBody.querySelectorAll('[data-demo]').forEach(c => { const w = Math.min(640, Math.round((c.clientWidth || 200) * Math.min(2, devicePixelRatio || 1))); c.width = w; c.height = Math.round(w * c.dataset.r); });
   bookBody.querySelectorAll('[data-set]').forEach(b => b.onclick = () => setPref(b.dataset.set, b.dataset.v));
-  for (const [id, k] of [['volM', 'music'], ['volS', 'sfx']]) { const e = document.getElementById(id); if (e) e.oninput = () => { vol[k] = e.value / 100; e.nextElementSibling.textContent = e.value + '%'; saveVol(); if (k === 'sfx') Music.sfx('coin'); }; }
+  for (const [id, k] of [['volM', 'music'], ['volS', 'sfx'], ['volV', 'voiceV']]) { const e = document.getElementById(id); if (e) e.oninput = () => { vol[k] = e.value / 100; e.nextElementSibling.textContent = e.value + '%'; saveVol(); if (k === 'sfx') Music.sfx('coin'); }; }
+  bookBody.querySelectorAll('[data-try]').forEach(b => b.onclick = () => { const k = b.dataset.try, s = TRY[k]; document.getElementById('tryT').textContent = `「${s}」`; Music.preview(k, s); });
   paintIcons(); bookDraw = 0; tickBook(0);
 }
 function goTab(k, focus) { bookTab = k; renderBook(); bookBody.scrollTop = 0; const b = document.getElementById('tab_' + k); b.scrollIntoView({ block: 'nearest', inline: 'nearest' }); if (focus) b.focus({ preventScroll: true }); }
@@ -2685,16 +2777,17 @@ function setPref(k, v) {
   if (k === 'track') { if (v === 'file' && fileState === 'failed') toggleTrack(); else if ((v === 'file') !== wantFile) toggleTrack(); }
   if (k === 'mute' && (v === '1') !== muted) toggleMute();
   if (k === 'mutter') { vol.mutter = v === '1'; saveVol(); }
+  if (k === 'voice') { vol.voice = v === '1'; saveVol(); if (!vol.voice) Music.hush(); }
   if (k === 'shake') { vol.shake = v === '1'; saveVol(); }
-  if (k === 'reset') { Object.assign(vol, { music: MUSIC0, sfx: 1, shake: true, mutter: true }); saveVol(); if (skin !== 'A') toggleSkin(); if (muted) toggleMute(); if (!wantFile) toggleTrack(); }
+  if (k === 'reset') { Object.assign(vol, { music: MUSIC0, sfx: 1, shake: true, mutter: true, voice: false, voiceV: 0.8 }); saveVol(); Music.hush(); if (skin !== 'A') toggleSkin(); if (muted) toggleMute(); if (!wantFile) toggleTrack(); }
   const y = bookBody.scrollTop; renderBook(); bookBody.scrollTop = y;
   const again = bookBody.querySelector(`[data-set="${k}"][data-v="${v}"]`); if (again) again.focus({ preventScroll: true });
 }
 function openBook(tab) {
-  if (bookOpen) return; if (state === 'play') pause();
+  if (bookOpen) return; if (state === 'play') pause(); else Music.hush();
   bookOpen = true; bookFrom = document.activeElement; if (tab) bookTab = tab; book.hidden = false; renderBook(); bookBody.scrollTop = 0; document.getElementById('tab_' + bookTab).focus({ preventScroll: true });
 }
-function closeBook() { if (!bookOpen) return; bookOpen = false; book.hidden = true; bookBody.innerHTML = ''; (bookFrom && bookFrom.isConnected ? bookFrom : document.getElementById('btnSet')).focus({ preventScroll: true }); }
+function closeBook() { if (!bookOpen) return; bookOpen = false; Music.previewEnd(); book.hidden = true; bookBody.innerHTML = ''; (bookFrom && bookFrom.isConnected ? bookFrom : document.getElementById('btnSet')).focus({ preventScroll: true }); }
 // 只畫看得到的示範圖，約每秒 30 格
 function tickBook(dt) {
   if (!bookOpen) return; bookT += dt; bookDraw -= dt; if (bookDraw > 0) return; bookDraw = 1 / 32;

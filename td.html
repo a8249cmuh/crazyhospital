@@ -3056,17 +3056,18 @@ setTimeout(function(){
   $("btnStartGame").addEventListener("click",function(){var was=BADGE.name,v=badgeSet(el.value);if(!v)badgeName();el.value=BADGE.name;cloudPunch(!v?"自動取名":v===was?"沿用上次":"玩家輸入");},true);
 },0);
 /* ================= 線上紀錄（Supabase） =================
-   登入次數、倒下人數 → gamecount；每局全紀錄 → gamedata；每次按「打卡上班」→ gamelogin。只在背景傳送，斷線或失敗都不影響遊戲。
+   一進入遊戲就產生 uuid，代表這一次登入。按「打卡上班」算登入：gamecount 次數 +1 並更新時間、gamelogin 新增一筆；
+   遊戲過程與結束 → gamedata，同一個 uuid＋gameid 只有一筆，有就更新。只在背景傳送，斷線或失敗都不影響遊戲。
    KEY 是可公開的 publishable key；絕對不要把 secret key 寫進來。 */
 var CLOUD={url:"https://xcejdjjlbrncmbmrzhvz.supabase.co",key:"sb_publishable_ylAAS3QrYzSnwdRAVbsAvQ_CwtSNCV2",
   game:"G001",timeout:12000,keep:10};
 /* 自動測試的瀏覽器不連線，避免把測試資料寫進正式資料庫 */
 var CLOUD_ON=!navigator.webdriver||/[?&]cloudtest/.test(location.search);
-var cloudBlocked=false,cloudMsg={login:"連線中…",save:""},cloudRun=null,cloudBusy=false;
+var cloudBlocked=false,cloudMsg={login:"按「打卡上班」後開始記錄。",save:""},cloudRun=null,cloudBusy=false;
 function cloudGet(k,d){try{var v=JSON.parse(localStorage.getItem(k));return v===null?d:v;}catch(err){return d;}}
 function cloudSet(k,v){try{localStorage.setItem(k,JSON.stringify(v));return true;}catch(err){return false;}}
 function cloudShow(){var el=$("cloudStatus");if(el)el.textContent=cloudBlocked?"這個網頁版不能連到外部資料庫，請改用下載的「靠北醫院.html」。":cloudMsg.login+(cloudMsg.save?"　"+cloudMsg.save:"");}
-function cloudWhy(err){return err&&err.code?(err.code===401||err.code===403?"資料庫沒有開放權限（"+err.code+"）":err.code===404?"找不到資料表（404）":"資料庫回應 "+err.code):"目前連不上";}
+function cloudWhy(err){return err&&err.noUpdate?"資料庫允許新增，但不允許更新 gamedata，請檢查 RLS 的 update 規則":err&&err.code?(err.code===401||err.code===403?"資料庫沒有開放權限（"+err.code+"）":err.code===404?"找不到資料表（404）":"資料庫回應 "+err.code):"目前連不上";}
 /* 呼叫 REST 介面。leaving＝關閉網頁時用 keepalive 送出（瀏覽器限制 64KB） */
 function cloudCall(method,path,body,prefer,leaving){
   var h={apikey:CLOUD.key};if(body!==undefined)h["Content-Type"]="application/json";if(prefer)h.Prefer=prefer;
@@ -3075,19 +3076,34 @@ function cloudCall(method,path,body,prefer,leaving){
     return r.text().then(function(t){clearTimeout(tm);if(!r.ok){var e=new Error(t);e.code=r.status;throw e;}return t?JSON.parse(t):[];});
   },function(e){clearTimeout(tm);throw e;});
 }
-/* gamecount 某一列 +1，回傳加完的數字。更新時帶上「原本的數字」當條件，兩人同時送出也不會少算或撞號；斷線時先記在 key，下次一起補 */
+/* 這一次登入：uuid、暱稱、是否已打卡、前面幾局的摘要 */
+function cloudUuid(){
+  if(window.crypto&&crypto.randomUUID)return crypto.randomUUID();                /* 只有 https 才有 randomUUID，其他用亂數組出 v4 */
+  var b=crypto.getRandomValues(new Uint8Array(16));b[6]=b[6]&15|64;b[8]=b[8]&63|128;
+  return Array.from(b).map(function(x,i){return ([4,6,8,10].indexOf(i)>=0?"-":"")+("0"+x.toString(16)).slice(-2);}).join("");
+}
+var LOGIN={uuid:cloudUuid(),who:"",on:false,past:[]};
+/* gamecount 某個 gameid 的次數 +1、時間更新為台灣時間，回傳加完的數字。
+   更新時帶上「原本的數字」當條件，兩人同時送出也不會少算或撞號；斷線時先記在 key，下次一起補；同一頁的呼叫排隊執行 */
+var cloudLine=Promise.resolve(),cloudLast={};
 function cloudCount(game,key,more){
-  var add=(+cloudGet(key,0)||0)+more;cloudSet(key,add);if(!add)return Promise.resolve(0);
-  function go(left){
-    return cloudCall("GET","gamecount?select=id,count&game_id=eq."+game+"&order=id.asc&limit=1").then(function(r){
-      if(!r.length)return cloudCall("POST","gamecount",{game_id:game,count:add},"return=representation");
-      var c=r[0].count;
-      return cloudCall("PATCH","gamecount?id=eq."+r[0].id+"&count="+(c===null?"is.null":"eq."+c),{count:(c||0)+add},"return=representation");
-    }).then(function(r){if(r.length)return +r[0].count;if(left>0)return go(left-1);throw new Error("busy");});
-  }
-  return go(4).then(function(n){cloudSet(key,Math.max(0,(+cloudGet(key,0)||0)-add));return n;});
+  cloudSet(key,(+cloudGet(key,0)||0)+more);
+  var job=cloudLine.then(function(){
+    var add=+cloudGet(key,0)||0;if(!add)return cloudLast[game]||0;
+    function go(left){
+      return cloudCall("GET","gamecount?select=id,count&gameid=eq."+game+"&order=id.asc&limit=1").then(function(r){
+        var now=cloudTime(Date.now()).slice(0,19)+"Z";           /* 與資料表預設值同一種寫法：在 Supabase 直接看就是台灣時間 */
+        if(!r.length)return cloudCall("POST","gamecount",{gameid:game,count:add,created_at:now},"return=representation");
+        var c=r[0].count;
+        return cloudCall("PATCH","gamecount?id=eq."+r[0].id+"&count="+(c===null?"is.null":"eq."+c),{count:(c||0)+add,created_at:now},"return=representation");
+      }).then(function(r){if(r.length)return +r[0].count;if(left>0)return go(left-1);throw new Error("busy");});
+    }
+    return go(4).then(function(n){cloudSet(key,Math.max(0,(+cloudGet(key,0)||0)-add));return cloudLast[game]=n;});
+  });
+  cloudLine=job.catch(function(){});return job;
 }
 function cloudLogin(){
+  cloudMsg.login="連線中…";cloudShow();
   return cloudCount(CLOUD.game,"kaobeiCloudLogin",1).then(function(n){cloudMsg.login="已連線，累計登入 "+n+" 次。";},function(e){cloudMsg.login=cloudWhy(e)+"，下次開啟會自動補傳。";}).then(cloudShow);
 }
 /* ---------- 第幾位過勞倒下的員工 ----------
@@ -3122,7 +3138,7 @@ function downShow(){var el=$("downLine");if(el)el.innerHTML=downHTML();}
 /* 台灣時間字串 */
 function cloudTime(ms){return new Date(ms+288e5).toISOString().slice(0,19)+"+08:00";}
 /* 整理一局的全紀錄。離開的那局 S 已換新，所以暫時換回舊的 S 與地圖來計算 */
-function cloudPack(run,result){
+function cloudPack(run,result,going){
   var keepS=S,keepM=currentMap;S=run.s;currentMap=run.map;
   try{
     var win=S.phase==="won",Z=storySummary(win),V=Z.mvp,crew=function(m){return m.map(function(k){return TOWERS[k].name;});};
@@ -3134,87 +3150,99 @@ function cloudPack(run,result){
       crew:Z.crew.map(function(c){return {name:c.n,hired:c.c,maxLevel:c.lv,did:c.t};}),
       board:S.towers.map(function(t){return {name:TOWERS[t.type].name,level:t.level,col:t.c,row:t.r,chief:t.chief?CHIEF[t.type][t.chief==="a"?0:1][0]:undefined,raise:t.rank||undefined};}),
       perks:Object.keys(S.perk||{}).map(function(k){return {name:PERK[k].n,layers:S.perk[k]};}),
-      waves:run.log,events:S.story||{},story:storyText(win)};
+      waves:run.log,events:S.story||{},title:going?undefined:storyTitle(win),story:going?undefined:storyText(win)};
   }finally{S=keepS;currentMap=keepM;}
 }
-/* 存一局：先放進本機待傳區再送出，成功才移除。
-   資料列的 id 由資料庫產生；k＝這局在前端的編號（也寫在 playerdata.runId），用來認出同一局，避免重複新增 */
-var cloudIds={};                                               /* k → 資料庫回傳的 id */
-function cloudQueue(){                                         /* 舊版待傳資料（直接帶 id）轉成新格式 */
-  return cloudGet("kaobeiCloudQueue",[]).map(function(x){return x.k?x:{k:x.id,who:x.playerid,data:x.playerdata,tried:1};});
+/* 存檔：先放進本機待傳區再送出，成功才移除。待傳區每個 uuid 只留最新的一份 */
+var cloudSent={};                                              /* uuid → 資料庫已有這一筆 */
+function cloudQueue(){                                         /* 舊版待傳資料（一局一筆、沒有 uuid）轉成新格式，k 用來找已存在的舊列 */
+  return cloudGet("kaobeiCloudQueue",[]).map(function(x){return x.u?x:{u:cloudUuid(),k:x.k||x.id,who:x.who||x.playerid,data:x.data||x.playerdata};});
 }
 function cloudSave(run,result,leaving){
-  if(cloudBlocked)return;var d;
-  try{d=cloudPack(run,result);}catch(err){return;}
-  var old=cloudQueue(),same=old.filter(function(x){return x.k===run.id;})[0],q=old.filter(function(x){return x.k!==run.id;}),
-    row={k:run.id,who:run.who||badgeName(),data:d,tried:same||cloudIds[run.id]||leaving?1:0};
-  if(cloudIds[run.id])row.db=cloudIds[run.id];
+  if(cloudBlocked)return;var d,going=/^進行中|^加班中$/.test(result);
+  try{d=cloudPack(run,result,going);}catch(err){return;}
+  if(going)d.story=run.story;else run.story=d.story;             /* 還在打：不重組故事，保留上次完成的那一篇 */
+  d.round=LOGIN.past.length+1;d.past=LOGIN.past;run.data=d;
+  var q=cloudQueue().filter(function(x){return x.u!==run.u;}),row={u:run.u,who:run.who||badgeName(),data:d};
   q.push(row);var kept=cloudSet("kaobeiCloudQueue",q.slice(-CLOUD.keep));
-  if(leaving){                                                 /* 正在關閉網頁：來不及查詢，直接送；留在待傳區，下次開啟時核對 */
-    if(same&&!row.db)return;
-    row=JSON.parse(JSON.stringify(row));if(new Blob([JSON.stringify(row)]).size>6e4)delete row.data.story;
-    (row.db?cloudUpdate(row,row.db,true):cloudInsert(row,true)).catch(function(){});return;}
+  if(leaving){                                                 /* 正在關閉網頁：直接送；仍留在待傳區，下次開啟時再核對一次 */
+    if(cloudBusy&&!cloudSent[row.u])return;
+    row=JSON.parse(JSON.stringify(row));var big=function(){return new Blob([JSON.stringify(row)]).size>6e4;};
+    if(big())row.data.past.forEach(function(p){delete p.story;});if(big())delete row.data.story;
+    (cloudSent[row.u]?cloudUpdate(row,true):cloudInsert(row,true)).catch(function(){});return;}
   if(kept)cloudFlush();else cloudSend(row).then(function(){cloudMsg.save="最近一局已儲存。";},function(e){cloudMsg.save="最近一局沒有存到："+cloudWhy(e)+"。";}).then(cloudShow);
 }
-function cloudBody(row){return {gameid:CLOUD.game,playerid:row.who,playerdata:row.data};}
+function cloudBody(row){return {gameid:CLOUD.game,uuid:row.u,playerid:row.who,playerdata:row.data};}
 function cloudInsert(row,leaving){return cloudCall("POST","gamedata?select=id",cloudBody(row),"return=representation",leaving);}
-function cloudUpdate(row,id,leaving){return cloudCall("PATCH","gamedata?select=id&id=eq."+id,cloudBody(row),"return=representation",leaving);}
-/* 知道 id 就更新；以前送過但沒收到回覆，先查這局在不在；都沒有才新增 */
+function cloudUpdate(row,leaving){return cloudCall("PATCH","gamedata?select=id&"+(row.k?"playerdata->>runId=eq."+row.k:"uuid=eq."+row.u+"&gameid=eq."+CLOUD.game),cloudBody(row),"return=representation",leaving);}
+/* 先更新同一個 uuid＋gameid 的那一筆，沒有才新增。
+   更新到 0 筆有兩種可能：真的沒有，或資料庫開了 RLS 卻沒有 update 規則（不會報錯）。所以新增前一定先查，已存在就不再新增 */
 function cloudSend(row){
-  var id=row.db||cloudIds[row.k];
-  return (id?Promise.resolve([{id:id}]):row.tried?cloudCall("GET","gamedata?select=id&or=(id.eq."+row.k+",playerdata->>runId.eq."+row.k+")&limit=1"):Promise.resolve([])).then(function(r){
-    return r.length?cloudUpdate(row,r[0].id):[];
-  }).then(function(r){return r.length?r:cloudInsert(row);}).then(function(r){if(r.length)cloudIds[row.k]=r[0].id;});
+  return cloudUpdate(row).then(function(r){
+    if(r.length)return r;
+    return cloudCall("GET","gamedata?select=id&uuid=eq."+row.u+"&gameid=eq."+CLOUD.game+"&limit=1").then(function(f){
+      if(f.length){var e=new Error("rls");e.noUpdate=true;throw e;}
+      return cloudInsert(row).catch(function(e){if(e.code===409)return cloudUpdate(row);throw e;});     /* 409＝設了唯一索引，別的請求剛好先新增 */
+    });
+  }).then(function(){cloudSent[row.u]=1;});
 }
 function cloudFlush(){                                          /* 依序補傳待傳區 */
   if(cloudBusy||cloudBlocked)return;var q=cloudQueue();if(!q.length)return;
-  cloudBusy=true;var row=q[0],was=row.tried,sent=JSON.stringify(row.data);
-  if(!was){row.tried=1;cloudSet("kaobeiCloudQueue",q);}          /* 先記下「送過了」，萬一中途斷線才知道要核對 */
-  cloudSend({k:row.k,who:row.who,data:row.data,db:row.db,tried:was}).then(function(){
-    /* 傳送途中若同一局又更新過，內容不同就留著再傳一次 */
-    cloudSet("kaobeiCloudQueue",cloudQueue().filter(function(x){return x.k!==row.k||JSON.stringify(x.data)!==sent;}));
+  cloudSet("kaobeiCloudQueue",q);cloudBusy=true;var row=q[0],sent=JSON.stringify(row.data);
+  cloudSend(row).then(function(){
+    /* 傳送途中若又更新過，內容不同就留著再傳一次 */
+    cloudSet("kaobeiCloudQueue",cloudQueue().filter(function(x){return x.u!==row.u||JSON.stringify(x.data)!==sent;}));
     cloudBusy=false;cloudMsg.save="最近一局已儲存。";cloudShow();cloudFlush();
-  },function(e){cloudBusy=false;cloudMsg.save="有 "+cloudQueue().length+" 局待補傳（"+cloudWhy(e)+"）。";cloudShow();});
+  },function(e){cloudBusy=false;cloudMsg.save="有 "+cloudQueue().length+" 筆待補傳（"+cloudWhy(e)+"）。";cloudShow();});
 }
-/* ---------- 打卡紀錄（gamelogin）----------
-   每按一次「打卡上班」新增一筆。id 由資料庫產生；logindata.loginId 是前端編號，斷線重送時用來核對，避免重複 */
+/* ---------- 登入紀錄（gamelogin）----------
+   一次登入一筆，以 uuid 識別；斷線重送時先查 uuid 在不在，避免重複 */
 var cloudPunchBusy=false;
-function cloudPunch(from){                                     /* from＝暱稱來源 */
-  if(!CLOUD_ON||cloudBlocked)return;
-  var now=Date.now(),w=Math.min(screen.width,screen.height),touch=navigator.maxTouchPoints>0,q=cloudGet("kaobeiPunchQueue",[]);
-  q.push({k:now*1000+Math.floor(Math.random()*1000),who:badgeName(),tried:0,data:{gameid:CLOUD.game,version:APP_VERSION,loginAt:cloudTime(now),nameFrom:from,
-    map:MAPS[currentMap].name,device:!touch?"電腦":w<600?"手機":"平板或觸控電腦"}});
-  var d=q[q.length-1].data,v=devInfo();Object.keys(v).forEach(function(k){d[k]=v[k];});
-  cloudSet("kaobeiPunchQueue",q.slice(-50));cloudPunchFlush();
+function cloudPunch(from){                                     /* 按下「打卡上班」。from＝暱稱來源 */
+  var name=badgeName();
+  if(LOGIN.on&&LOGIN.who===name)return;                         /* 同一次登入回到大門再進來，不重複計算 */
+  if(LOGIN.on)LOGIN={uuid:cloudUuid(),past:[]};                 /* 換了暱稱：視為另一位玩家重新登入 */
+  LOGIN.on=true;LOGIN.who=name;if(!CLOUD_ON||cloudBlocked)return;
+  cloudLogin();
+  var now=Date.now(),w=Math.min(screen.width,screen.height),touch=navigator.maxTouchPoints>0,q=cloudGet("kaobeiPunchQueue",[]),
+    d={version:APP_VERSION,loginAt:cloudTime(now),nameFrom:from,map:MAPS[currentMap].name,device:!touch?"電腦":w<600?"手機":"平板或觸控電腦"},v=devInfo();
+  Object.keys(v).forEach(function(k){d[k]=v[k];});
+  q.push({u:LOGIN.uuid,who:name,tried:0,data:d});cloudSet("kaobeiPunchQueue",q.slice(-50));cloudPunchFlush();
 }
-function cloudPunchFlush(){                                    /* 依序補傳；送過卻沒收到回覆的先查在不在 */
+function cloudPunchPost(x){return cloudCall("POST","gamelogin",{uuid:x.u,gameid:CLOUD.game,playerid:x.who,logindata:x.data},"return=minimal");}
+function cloudPunchFlush(){
   if(cloudPunchBusy||cloudBlocked)return;var q=cloudGet("kaobeiPunchQueue",[]);if(!q.length)return;
-  cloudPunchBusy=true;var x=q[0],was=x.tried;x.tried=1;cloudSet("kaobeiPunchQueue",q);x.data.loginId=x.k;
-  (was?cloudCall("GET","gamelogin?select=id&logindata->>loginId=eq."+x.k+"&limit=1"):Promise.resolve([])).then(function(r){
-    return r.length?r:cloudCall("POST","gamelogin",{playerid:x.who,logindata:x.data},"return=minimal");
-  }).then(function(){cloudSet("kaobeiPunchQueue",cloudGet("kaobeiPunchQueue",[]).filter(function(y){return y.k!==x.k;}));cloudPunchBusy=false;cloudPunchFlush();},
-    function(e){cloudPunchBusy=false;cloudMsg.save="打卡紀錄待補傳（"+cloudWhy(e)+"）。";cloudShow();});
+  cloudPunchBusy=true;q.forEach(function(x){if(!x.u)x.u=cloudUuid();});var x=q[0],was=x.tried;x.tried=1;cloudSet("kaobeiPunchQueue",q);
+  (was?cloudCall("GET","gamelogin?select=id&uuid=eq."+x.u+"&limit=1"):Promise.resolve([])).then(function(r){return r.length?r:cloudPunchPost(x);})
+  .then(function(){cloudSet("kaobeiPunchQueue",cloudGet("kaobeiPunchQueue",[]).filter(function(y){return y.u!==x.u;}));cloudPunchBusy=false;cloudPunchFlush();},
+    function(e){cloudPunchBusy=false;cloudMsg.save="登入紀錄待補傳（"+cloudWhy(e)+"）。";cloudShow();});
 }
 /* 每秒看一次戰局：記錄每班結果、抓出結束與中途離開。只讀取，不改動戰局 */
 function cloudWatch(){
   var r=cloudRun;
   if(!r||r.s!==S){
     if(r&&cloudWorth(r))cloudSave(r,r.s.endless?"加班中途離開":"中途離開");
-    r=cloudRun={s:S,map:currentMap,id:Date.now()*1000+Math.floor(Math.random()*1000),t0:Date.now(),sec:0,log:[],wave:S.wave,phase:"",done:false};
+    if(r&&r.data&&r.u===LOGIN.uuid){                            /* 同一次登入又開新局：上一局收成摘要，故事只留最近三篇 */
+      var o=r.data;LOGIN.past.push({runId:o.runId,result:o.result,title:o.title,map:o.map,wave:o.wave,kills:o.kills,playSeconds:o.playSeconds,startedAt:o.startedAt,savedAt:o.savedAt,mvp:o.mvp&&o.mvp.who,story:o.story});
+      LOGIN.past.slice(0,-3).forEach(function(p){delete p.story;});}
+    r=cloudRun={s:S,map:currentMap,id:Date.now()*1000+Math.floor(Math.random()*1000),t0:Date.now(),sec:0,log:[],wave:S.wave,phase:"",done:false,saved:0};
   }
-  r.who=BADGE.name;
+  r.who=BADGE.name;if(!r.data)r.u=LOGIN.uuid;
   if(!S.kills&&!S.towers.length){r.t0=Date.now();r.map=currentMap;}       /* 還沒開始：等第一位員工上班才起算 */
   else if(!S.paused&&!document.hidden&&S.phase!=="won"&&S.phase!=="lost")r.sec++;
   var end=S.phase==="won"||S.phase==="lost";
   if(S.wave!==r.wave||(end&&S.phase!==r.phase)){
     r.log.push({wave:r.wave,sanity:Math.max(0,S.lives),coffee:Math.floor(S.nectar),kills:S.kills,staff:S.towers.length,sec:Math.round(r.sec)});r.wave=S.wave;}
+  var step=r.log.length!==r.saved&&!end;r.saved=r.log.length;
+  if(step&&S.kills>0)cloudSave(r,S.endless?"加班中":"進行中");      /* 每守完一班更新一次 */
   if(S.phase!==r.phase){r.phase=S.phase;
     if(end){r.done=true;cloudSave(r,S.phase==="won"?"準時下班":S.endless?"加班到理智線斷了":"理智線斷了");}else r.done=false;}
 }
 function cloudWorth(r){return !r.done&&(r.s.kills>0);}
 if(CLOUD_ON)setTimeout(function(){
   document.addEventListener("securitypolicyviolation",function(e){if(String(e.blockedURI).indexOf("supabase")>=0){cloudBlocked=true;cloudShow();}});
-  cloudLogin();cloudFlush();cloudPunchFlush();cloudCount(CLOUD.game+"-DOWN","kaobeiCloudDown",0).catch(function(){});setInterval(cloudWatch,1000);
+  cloudShow();setTimeout(cloudFlush,3000);cloudPunchFlush();              /* 晚三秒：等上一頁關閉時送出的那筆先寫完 */
+  cloudCount(CLOUD.game,"kaobeiCloudLogin",0).catch(function(){});cloudCount(CLOUD.game+"-DOWN","kaobeiCloudDown",0).catch(function(){});setInterval(cloudWatch,1000);
   window.addEventListener("online",function(){cloudFlush();cloudPunchFlush();});
   window.addEventListener("pagehide",function(){cloudWatch();if(cloudRun&&cloudWorth(cloudRun))cloudSave(cloudRun,cloudRun.s.endless?"加班中途離開":"中途離開",true);});
 },0);
@@ -8995,7 +9023,7 @@ window.HospitalGame={state:function(){return S;},place:placeTower,start:startWav
 /* ================= 版本號 =================
    規則：ver.年月日.英文字母。每次更新都要改這一行；
    同一天第 1 版用 A，之後依序 B、C…Z，換日後從 A 重新開始。 */
-var APP_VERSION="ver.20261227.J";
+var APP_VERSION="ver.20261227.M";
 $("appVersion").textContent=APP_VERSION;
 /* ================= 開頭畫面 ================= */
 (function buildTitle(){

@@ -320,7 +320,7 @@ summary { cursor: pointer; color: var(--ink); }
 const W = 960, H = 540, GY = 430, PX = 170;
 const cv = document.getElementById('game');
 let ctx = cv.getContext('2d');
-const VER = 'ver.20261227.I';
+const VER = 'ver.20261227.J';
 let scale = 1;
 /* 畫風：A = 靠北醫院 Q 版，C = 病歷紙塗鴉。任何時候都能切，不影響遊戲進度 */
 let skin = 'A', role = 'it';
@@ -990,7 +990,7 @@ const SCENE_TALK = {
     ['營養師剛好也在福利社，手上拿著兩瓶飲料。', 'diet:多買的，本來要丟掉。', 'it:謝謝學姐。', '吸管已經幫他插好了。'],
     ['藥師在結帳，旁邊的病人看了看兩個人。「你爸在排隊耶。」', 'cup:他不是我爸。', 'it:兒子，幫我拿一包綠色零食。'],
     ['福利社的收銀機當機了。所有人慢慢轉頭，看著同一個人。', 'it:……我下班了。', '三十秒後，他蹲在櫃檯後面。插頭沒插。'],
-    ['手機跳出提醒：「重大節日，系統自動停機維護」。', 'boss:這是什麼節？', 'it:例行性的。', '人事室查了行事曆，那天是某個人的生日。'],
+    ['手機跳出提醒：「重大節日，系統自動停機維護」。', 'boss:這是什麼節？', 'it:例行性的。', '人事室查了行事曆，那天什麼節日也不是。', '營養師在旁邊喝珍奶，那天特別安靜。'],
     ['營養師站在門口，看了一下手錶。', 'diet:你走太慢了。', 'it:學姐在等我？', 'diet:我在等紅綠燈。', '福利社門口沒有紅綠燈。']
   ],
   diet: [
@@ -1081,8 +1081,21 @@ function updateMutter(dt) {
 let seen = {}; try { seen = JSON.parse(localStorage.getItem('offduty-run-story') || '{}') || {}; } catch (e) {}
 function markSeen(k) { if (G && G.rid && !G.got.some(q => q[0] === k)) G.got.push([k, !seen[k]]); if (!seen[k]) { seen[k] = 1; try { localStorage.setItem('offduty-run-story', JSON.stringify(seen)); } catch (e) {} } }
 const talkHtml = l => `<div class="talk">${l.map(s => { if (s.startsWith('os:')) return `<p class="say os"><b>內心 OS</b><span>${s.slice(3)}</span></p>`; const m = /^(\w+):(.*)$/.exec(s); return m && WHO[m[1]] ? `<p class="say"><b class="w-${m[1]}">${WHO[m[1]]}</b><span>${m[2]}</span></p>` : `<p>${s}</p>`; }).join('')}</div>`;
-function shopTalk() { const l = SCENE_TALK[role], i = (G.stage - 2) % l.length; rec('福利社', { story: i + 1 }); markSeen(`s_${role}_${i}`); sayTalk(l[i]); return talkHtml(l[i]); }
-function endTalk() { const l = END_TALK[role], fresh = l.map((_, i) => i).filter(i => !seen[`e_${role}_${i}`]), i = fresh.length ? fresh[0] : Math.floor(Math.random() * l.length); markSeen(`e_${role}_${i}`); sayTalk(l[i]); G.endStory = l[i].map(s => { const m = /^(\w+):(.*)$/.exec(s); return m ? `${m[1] === 'os' ? '內心 OS' : WHO[m[1]] || m[1]}：${m[2]}` : s; }).join('\n'); return talkHtml(l[i]); }
+// 特殊日子：當天第一次進福利社（或沒走到福利社就結束）時，換成那天的插曲。不說明原因；網址加 ?day=0422 可以預覽
+const DAY_TALK = {"0422":[{"h":"來都來了","t":["資訊大學長今天在門口站了很久，好像在等什麼，又好像隨時準備逃走。","diet:站在這裡幹嘛？","it:來都來了，想說見一面。","diet:我們每天都見面。","it:對啊，好險。","營養師歪著頭笑了出來。後面有人要借過，他說不好意思，腳麻了，走不掉。"]},{"h":"永久保留","t":["有人來找營養師，結果找錯了人，找到一個同名同姓的。","diet:有些人啊，連找人都會找錯。","資訊大學長在旁邊，忽然站得很直。","it:學姐，這張單子可以結案了嗎？","diet:不行，永久保留。","沒有人聽得懂他們在說什麼。"]},{"h":"鉛筆畫的圈","t":["茶水間的月曆上，今天那一格被人用鉛筆畫了一個很小的圈。","有人問是不是要開會，有人問是不是要評鑑。大家查了半天，什麼都不是。","下班前，圈的旁邊多了一個笑臉。筆跡不一樣，是另一個人畫的。"]}],
+  "0723":[{"h":"也是吃飯","t":["中午，資訊大學長換了一件燙過的襯衫。全院都看見了，沒有人敢問。","diet:你今天要開會？","it:沒有，吃飯。","diet:員工餐廳而已。","it:那也是吃飯。","她說無聊，卻把盤子裡最好看的那一塊夾給了他。那天中午，她難得沒有嫌菜，他難得沒有講話。"]},{"h":"嘴支付","t":["吃完飯，營養師把帳單推到資訊大學長面前。","it:學姐，上次妳說這餐換妳付。","diet:我有說要付啊。","it:妳那個叫嘴支付。","她伸出手掌，叫他掃描。掌心什麼都沒有，他還是很認真地掃了三次。"]},{"h":"鉛筆畫的圈","t":["茶水間的月曆上，今天那一格被人用鉛筆畫了一個很小的圈。","有人問是不是要開會，有人問是不是要評鑑。大家查了半天，什麼都不是。","下班前，圈的旁邊多了一個笑臉。筆跡不一樣，是另一個人畫的。"]}],
+  "1201":[{"h":"今天又限定","q":["cup"],
+  "t":["藥師一早就收到一個便當，袋子上寫著：「記得吃飯。爸。」","cup:……學長，不是說一日限定嗎？","it:對啊，今天。","藥師嘆了一口氣，把便當吃完，傳了一張空盒子的照片回去。"]},{"h":"爸爸的氣質","q":["cup"],
+  "t":["資訊大學長今天講話特別慢，走路還把手背在後面。","diet:你在幹嘛？","it:培養氣質。","藥師剛好經過，停下來，很自然地伸出手。","cup:爸，零用錢。","diet:……還真的有。"]},{"h":"你爸今天沒來","t":["有位病人在藥局窗口等藥，看了看四周，忽然問：「今天你爸沒來喔？」","窗口裡面安靜了一秒。有人低頭數藥，數到一半，自己笑了出來，只好從頭再數。"]}]};
+const storyDay = () => { const q = /[?&]day=(\d{4})/.exec(location.search), d = new Date(); return q ? q[1] : String(d.getMonth() + 1).padStart(2, '0') + String(d.getDate()).padStart(2, '0'); };
+function dayTalk() {
+  const k = storyDay(), l = DAY_TALK[k]; if (!l || G.dayTold) return null; G.dayTold = 1;
+  const id = i => `d_${role}_${k}_${i}`, fresh = l.map((_, i) => i).filter(i => !seen[id(i)]), i = fresh.length ? fresh[0] : Math.floor(Math.random() * l.length);
+  markSeen(id(i)); sayTalk(l[i].t); return l[i].t;
+}
+const plain = l => l.map(s => { const m = /^(\w+):(.*)$/.exec(s); return m ? `${m[1] === 'os' ? '內心 OS' : WHO[m[1]] || m[1]}：${m[2]}` : s; }).join('\n');
+function shopTalk() { const day = dayTalk(); if (day) { rec('福利社', { story: '插曲' }); return talkHtml(day); } const l = SCENE_TALK[role], i = (G.stage - 2) % l.length; rec('福利社', { story: i + 1 }); markSeen(`s_${role}_${i}`); sayTalk(l[i]); return talkHtml(l[i]); }
+function endTalk() { const day = dayTalk(); if (day) { G.endStory = plain(day); return talkHtml(day); } const l = END_TALK[role], fresh = l.map((_, i) => i).filter(i => !seen[`e_${role}_${i}`]), i = fresh.length ? fresh[0] : Math.floor(Math.random() * l.length); markSeen(`e_${role}_${i}`); sayTalk(l[i]); G.endStory = l[i].map(s => { const m = /^(\w+):(.*)$/.exec(s); return m ? `${m[1] === 'os' ? '內心 OS' : WHO[m[1]] || m[1]}：${m[2]}` : s; }).join('\n'); return talkHtml(l[i]); }
 /* ---------- 內心 OS ----------
    BOSS_OS：對上每位大咖之後的心聲，w = 打退、l = 沒打退。
    HEART：跑步途中隨機想到的事，看過就收進故事。
@@ -1205,7 +1218,8 @@ function bossOS(k, won) { markSeen(`b_${role}_${k}_${won ? 'w' : 'l'}`); think(o
 // 依角色列出全部片段：[代號, 內容, 分類]
 const storyList = k => [
   ...SCENE_TALK[k].map((l, i) => [`s_${k}_${i}`, l, '福利社']), ...HEART[k].map((l, i) => [`h_${k}_${i}`, l, '內心 OS']),
-  ...Object.keys(BOSSES).flatMap(b => ['w', 'l'].map(r => [`b_${k}_${b}_${r}`, BOSS_OS[k][b][r], `${BOSSES[b].name}・${r === 'w' ? '打退' : '沒打退'}`])), ...END_TALK[k].map((l, i) => [`e_${k}_${i}`, l, '結局'])];
+  ...Object.keys(BOSSES).flatMap(b => ['w', 'l'].map(r => [`b_${k}_${b}_${r}`, BOSS_OS[k][b][r], `${BOSSES[b].name}・${r === 'w' ? '打退' : '沒打退'}`])), ...END_TALK[k].map((l, i) => [`e_${k}_${i}`, l, '結局']),
+  ...Object.entries(DAY_TALK).flatMap(([d, l]) => l.map((q, i) => [`d_${k}_${d}_${i}`, q.t, '插曲'])).filter(q => seen[q[0]])]   // 特殊日子看過才列出，不預告;
 /* ---------- 線上紀錄（Supabase，與靠北醫院系列共用資料表） ----------
    gamelogin：每次按「登入」一筆　gamecount：每開一局 +1（資料庫函式 add_play）　gamedata：每局結束或離開一筆
    NET 由打包線上版時填入；頁面版沒有連線，整個功能關閉。

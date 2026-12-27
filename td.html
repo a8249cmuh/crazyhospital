@@ -1192,7 +1192,7 @@
               <output id="sfxVolVal">60%</output>
             </div>
           </div>
-          <div class="prefRow"><span>當地天氣</span><span class="bgmNote" style="margin:0"><label><input type="checkbox" id="wxOn" checked> 把今天的天氣寫進故事</label><br><span id="wxStatus"></span><br>位置（約 1 公里精度）只傳給 Open-Meteo 查天氣，不會儲存。</span></div>
+          <div class="prefRow"><span>當地天氣</span><span class="bgmNote" style="margin:0"><label><input type="checkbox" id="wxOn" checked> 把今天的天氣和心情寫進故事</label><br><span id="wxStatus"></span><br>位置（約 1 公里精度）只傳給 Open-Meteo 查天氣，不會儲存。</span></div>
           <div class="prefRow"><span>線上紀錄</span><span class="bgmNote" style="margin:0"><span id="cloudStatus">連線中…</span><br>登入（暱稱、瀏覽器與螢幕資訊、隨機裝置代號）與每局遊玩內容、天氣會存到線上資料庫。</span></div>
           <div class="prefRow"><span>地圖</span>
             <button class="btn" id="btnSettingsMap" style="justify-self:start">🗺 選擇地圖・<span id="settingsMapName">門診大廳</span></button>
@@ -2725,7 +2725,7 @@ function duoTick(dt){
   if(!it||!di){S.duoT=undefined;return;}
   S.duoT=(S.duoT===undefined?6:S.duoT)-dt;
   if(S.duoT<=0&&!(di.pkgT>0)){
-    S.duoT=DU.gap;S.duoN=S.duoN===undefined?(storyLog().seed||0)%BANTER.length:S.duoN+1;var p=BANTER[S.duoN%BANTER.length];
+    S.duoT=DU.gap;S.duoN=S.duoN===undefined?(storyLog().seed||0)%BANTER.length:S.duoN+1;var mb=MOOD_BANTER[moodNow()],p=mb&&S.duoN%2?mb[(S.duoN>>1)%mb.length]:BANTER[S.duoN%BANTER.length];
     addFloat(di.x,di.y,p[0],"#d6457a",15,1.6);S.duoQ={tw:it,s:p[1],t:.9};storyNote("tease");
   }
   if(!EXTRA_ON||!duoNight(S.wave))return;
@@ -3791,7 +3791,7 @@ function vipBubble(g,m,x,y,a){
   g.fillStyle="#22314f";g.fillText(m,bx,y-11);g.restore();
 }
 function extraTick(dt){
-  otTick(dt);ceoStaff(dt);cultureStaff(dt);duoTick(dt);if(!EXTRA_ON)return;loveBrainTick(dt);pkgTick(dt);pitTick();vipTick(dt);}
+  otTick(dt);ceoStaff(dt);cultureStaff(dt);duoTick(dt);moodTick(dt);if(!EXTRA_ON)return;loveBrainTick(dt);pkgTick(dt);pitTick();vipTick(dt);}
 function extraWaveStart(){hackStart();vipWaveStart();}
 function extraWaveEnd(){
   otWaveEnd();
@@ -3987,17 +3987,17 @@ function nvHash(s){for(var h=2166136261,i=0;i<s.length;i++){h^=s.charCodeAt(i);h
 function nvOne(t){return typeof t==="string"?[t]:t;}
 function nvSeed(L){                                            /* 開局時決定種子，並記下最近幾局用過的橋段 */
   if(L.seed)return;L.wx=wxCurrent();var a=new Uint32Array(1);crypto.getRandomValues(a);L.seed=a[0]||1;
-  try{L.old=JSON.parse(localStorage.getItem("kaobeiNovel")||"[]").slice(0,160);}catch(err){L.old=[];}
+  try{L.old=JSON.parse(localStorage.getItem("kaobeiNovel")||"[]").slice(0,260);}catch(err){L.old=[];}
 }
 /* 記住這局用過的橋段，下次優先換別的。只在結束後寫入；同一局重複呼叫結果相同 */
 function nvSave(nv,more){
   if(S.phase!=="won"&&S.phase!=="lost")return;var u=nv.used.concat(more);
-  try{localStorage.setItem("kaobeiNovel",JSON.stringify(u.concat(nv.old.filter(function(k){return u.indexOf(k)<0;})).slice(0,160)));}catch(err){}
+  try{localStorage.setItem("kaobeiNovel",JSON.stringify(u.concat(nv.old.filter(function(k){return u.indexOf(k)<0;})).slice(0,260)));}catch(err){}
 }
 /* last＝最後一班、size＝一章幾班、N＝幾章。回傳書名、開場、每章的橋段與結尾 */
 function novelPlan(L,last,size,N,win){
   nvSeed(L);
-  var rnd=function(k){return nvHash(L.seed+"|"+k);},old=L.old||[],used=[],wx=L.wx,tags=wx?wxTags(wx):[],pr={t:wx?Math.round(wx.temp):"",snack:NV_SNACK[Math.floor(rnd("snack")*NV_SNACK.length)],day:11+Math.floor(rnd("day")*80),spot:NV_SPOT[currentMap]||"走道轉角",me:badgeName()};
+  var rnd=function(k){return nvHash(L.seed+"|"+k);},old=L.old||[],used=[],wx=L.wx,tags=wx?wxTags(wx):[],spec=wx?wxSpecial(wx):[],mood=wx?wxMood(wx):"",path="",pr={t:wx?Math.round(wx.temp):"",snack:NV_SNACK[Math.floor(rnd("snack")*NV_SNACK.length)],day:11+Math.floor(rnd("day")*80),spot:NV_SPOT[currentMap]||"走道轉角",me:badgeName()};
   var join={},w,has=function(k,z){return join[k]&&join[k]<=z;};                 /* 每個人第一次上班是第幾班 */
   for(w=1;w<=last;w++)Object.keys(L.w[w]||{}).forEach(function(k){if(k.indexOf("hire_")===0&&!join[k.slice(5)])join[k.slice(5)]=w;});
   var end=function(i){return Math.min(last,(i+1)*size);},start=function(i){return i*size+1;};
@@ -4009,17 +4009,18 @@ function novelPlan(L,last,size,N,win){
       var t=v.t||v,key=id+n,who=(v.q||[]).slice();if(used.indexOf(key)>=0)return;
       if(v.on&&!(i>=0&&hit(i,v.on)))return;
       if(v.wx&&(wx?!v.wx.split(" ").some(function(q){return tags.indexOf(q)>=0;}):!v.wxn))return;   /* wx＝限定天氣；wxn＝不知道天氣時也能用 */
+      if(v.mo&&v.mo.split(" ").indexOf(mood)<0)return;if(v.p&&v.p!==path)return;                  /* mo＝限定心情；p＝吵架路線 */
       if(v.time){var ok=false;for(var x=start(i);x<=end(i);x++)if(kind(x).indexOf(v.time)>=0)ok=true;if(!ok)return;}
       t.forEach(function(s){var m=/^(\w+):/.exec(s);if(m)who.push(m[1]);});
       if(!who.every(function(k){return has(k,z);}))return;
-      var at=old.indexOf(key),s=rnd(key)+(v.on?.9:v.time?.4:0)+(v.wx&&wx?.9:0)-(at<0?0:3-at/60);
+      var at=old.indexOf(key),s=rnd(key)+(v.on?.9:v.time?.4:0)+(v.wx&&wx?.6:0)+(v.mo?.9:0)+(v.p?9:0)-(at<0?0:3-at/60);
       if(!best||s>best.s)best={s:s,t:t,key:key,time:v.time,f:v.f,h:v.h};});
     if(best)used.push(best.key);return best;
   }
   /* 決定主線與副線 */
   var A=Object.keys(NV_ARC).map(function(k){var from=-1;for(var i=0;i<N;i++)if(NV_ARC[k].m.every(function(q){return has(q,end(i));})){from=i;break;}
-      var at=old.indexOf("lead_"+k);return {k:k,from:from,s:rnd("lead"+k)-(at<0?0:2-at/60)-(from>N/2?1:0)+(k==="signal"?.4:0)};}).filter(function(a){return a.from>=0;}).sort(function(a,b){return b.s-a.s;});
-  var ch=[],i;for(i=0;i<N;i++)ch.push({s:[],foe:null});
+      var at=old.indexOf("lead_"+k);return {k:k,from:from,s:rnd("lead"+k)-(at<0?0:[1.3,.5,.2][old.filter(function(x,n){return n<at&&x.indexOf("lead_")===0;}).length]||0)-(from>N/2?1:0)+(k==="signal"?.4:0)+(mood&&MOOD_LEAD[mood][k]||0)};}).filter(function(a){return a.from>=0;}).sort(function(a,b){return b.s-a.s;});
+  var lead1="",ch=[],i;for(i=0;i<N;i++)ch.push({s:[],foe:null});
   function place(a,beats,cap){                                 /* 依序放進各章，順序不會顛倒 */
     var free=[];for(var i=a.from;i<N;i++)if(ch[i].s.length<cap)free.push(i);
     if(free.length<beats.length){beats=beats.slice(0,free.length);}
@@ -4027,8 +4028,12 @@ function novelPlan(L,last,size,N,win){
       if(p){ch[i].s.push({h:p.h||arc.h[b],t:p.t,arc:a.k,time:p.time});a.n=(a.n||0)+1;}});
   }
   A=A.slice(0,1).concat(A.slice(1).sort(function(p,q){return (q.k==="signal")-(p.k==="signal");}));   /* 當副線時也排最前面 */
+  /* 天氣定起點、戰況來推動：漏得夠多，主線那一對就吵架再和好。心情越差越容易吵，心情好則要漏更多 */
+  var leak=0;for(w=1;w<=last;w++)leak+=((L.w[w]||{}).leak||{n:0}).n;
+  if(A[0]&&N-A[0].from>=3&&/^(signal|spark|bed)$/.test(A[0].k)&&leak>=({edgy:2,spark:2,wild:2,close:7,bright:7,idle:5,daze:5}[mood]||4))path=rnd("path")<.5?"fight1":"fight2";
   A.forEach(function(a,n){
-    if(!n){var c=N-a.from;place(a,c>=4?[0,1,2,3]:c===3?[0,1,3]:c===2?[0,2]:[0],1);used.push("lead_"+a.k);return;}
+    if(n)path="";
+    if(!n){var keep=path,c=N-a.from;place(a,c>=4?[0,1,2,3]:c===3?(path?[0,2,3]:[0,1,3]):c===2?[0,2]:[0],1);used.push("lead_"+a.k);lead1=keep;return;}
     place(a,N-a.from>=4&&n<3?[0,1+Math.floor(rnd("mid"+a.k)*2),3]:N-a.from>=2?[0,1+Math.floor(rnd("mid"+a.k)*3)]:[0],2);});
   /* 營養師和資訊大學長再多一段日常，放在他們戲份之外的章節 */
   var duo=A.filter(function(a){return a.k==="signal"&&a.n;})[0];
@@ -4042,13 +4047,21 @@ function novelPlan(L,last,size,N,win){
   gap.sort(function(p,q){return (hit(q,"met_greentea")-hit(p,"met_greentea"))||(hit(q,"toady")-hit(p,"toady"))||rnd("tea"+p)-rnd("tea"+q);}).slice(0,Math.max(0,(N>4?2:1)-(cnt.tea||0))).forEach(function(i){if(N>1||rnd("tea")<.5)foe("tea",i);});
   /* 每章開頭 */
   ch.forEach(function(c,i){var x=start(i)+Math.floor(rnd("when"+i)*(end(i)-start(i)+1)),k=kind(x),p=pick("time_"+k,NV_TIME[k].map(nvOne),-1,0);c.open=p?p.t:[];c.at=x;});
+  /* 今日心情：第一章每人反應、中段一段全員橋段、最後一章前的戰況感想 */
+  if(mood){
+    var re=function(i,n){for(var o=[],p;n-->0&&(p=pick("re_"+mood,MOOD_REACT[mood],-1,end(i)));)o=o.concat(p.t);return o;};
+    ch[0].open=ch[0].open.concat(re(0,2));if(N>2)ch[N>>1].open=ch[N>>1].open.concat(re(N>>1,1));
+    if(N>1){var mi=1+Math.floor(rnd("mood")*(N-1)),ms=pick("ms_"+mood,MOOD_SCENE[mood],-1,end(mi));if(ms)ch[mi].s.push({h:ms.h,t:ms.t});}
+    var ti1=N>1?Math.max(0,N-2):0,bad=0;for(w=start(ti1);w<=end(ti1);w++)bad+=((L.w[w]||{}).leak||{n:0}).n;ch[ti1].late=[MOOD_TREND[mood][bad?1:0]];
+  }
   /* 結尾：主線一定寫，副線最多再兩條，反派一位 */
-  var tail=[];A.filter(function(a){return a.n;}).slice(0,3).forEach(function(a){var p=pick(a.k+(win?"W":"L"),NV_ARC[a.k][win?"win":"lose"],-1,last);if(p)tail.push(p.t);});
+  var tail=[];A.filter(function(a){return a.n;}).slice(0,3).forEach(function(a){path=a===A[0]?lead1:"";var p=pick(a.k+(win?"W":"L"),NV_ARC[a.k][win?"win":"lose"],-1,last);if(p)tail.push(p.t);});
   var F=Object.keys(cnt).sort(function(p,q){return rnd("out"+p)-rnd("out"+q);})[0],fo=F&&pick("out_"+F,NV_FOE[F].out.map(nvOne),-1,last);
   var op=pick("open",NV_OPEN.map(nvOne),-1,0),fin=pick(win?"fw":"fl",win?NV_WIN:NV_LOSE,-1,0),lead=A[0]&&A[0].n?NV_ARC[A[0].k].t:null,ti=lead&&pick("title_"+A[0].k,lead.map(nvOne),-1,0);
   /* 天氣的開場與結尾各一句 */
-  var W=tags[Math.floor(rnd("wx")*tags.length)],w1=W&&pick("wx_"+W,NV_WX[W].map(nvOne),-1,0),w2=W?[NV_WXEND[W][win?0:1]]:[];
-  return {wx1:w1?w1.t:[],wx2:w2,rnd:rnd,old:old,used:used,pr:pr,open:op?op.t:[],ch:ch,tail:tail,foe:fo?fo.t:[],fin:fin.t,title:ti?ti.t[0].replace(/\{snack\}/g,pr.snack):""};
+  var W=spec.length&&rnd("spec")<.8?spec[Math.floor(rnd("wx")*spec.length)]:tags[Math.floor(rnd("wx")*tags.length)],w1=W&&pick("wx_"+W,NV_WX[W].map(nvOne),-1,0),w2=W?[NV_WXEND[W][win?0:1]]:[];
+  if(mood&&rnd("mt")<.45)ti=pick("mt_"+mood,MOOD_TITLE[mood].map(nvOne),-1,0)||ti;
+  return {mood:mood,path:lead1,wx1:w1?w1.t:[],wx2:w2,rnd:rnd,old:old,used:used,pr:pr,open:op?op.t:[],ch:ch,tail:tail,foe:fo?fo.t:[],fin:fin.t,title:ti?ti.t[0].replace(/\{snack\}/g,pr.snack):""};
 }
 /* ================= 當地天氣 =================
    第一次按「打卡上班」時抓一次：瀏覽器定位 → Open-Meteo（免金鑰，非商業用途免費，需標示來源）。
@@ -4064,15 +4077,15 @@ function wxKind(c){
   return ["cloud","多雲"];
 }
 function wxIcon(k){return {clear:"☀️",cloud:"☁️",fog:"🌫",rain:"🌧",storm:"⛈",snow:"❄️"}[k]||"🌤";}
-/* 一種天氣可有多個標籤：基本分類，加上熱（體感 33 度以上）、冷（體感 14 度以下）、風大（時速 39 公里以上） */
-function wxTags(w){var t=[w.k];if(w.feel>=33)t.push("hot");if(w.feel<=14)t.push("cold");if(w.wind>=39)t.push("wind");return t;}
+/* 一種天氣可有多個標籤：基本分類，加上熱（體感 33 度以上）、冷（體感 16 度以下）、風大（時速 39 公里以上） */
+function wxTags(w){var t=[w.k];if(w.feel>=33)t.push("hot");if(w.feel<=16)t.push("cold");if(w.wind>=39)t.push("wind");return t;}
 function wxText(w){return w.text+"，"+Math.round(w.temp)+"°C";}
 function wxCurrent(){return WX.on&&WX.now?WX.now:undefined;}
 /* 抓到時這局還在進行，就補進這局的故事；已經結束的局不改 */
 function wxAttach(){if(S&&S.story&&!S.story.wx&&S.phase!=="won"&&S.phase!=="lost"&&wxCurrent())S.story.wx=WX.now;}
 function wxShow(){
   var el=$("wxStatus"),b=$("wxOn");if(b)b.checked=WX.on;if(!el)return;
-  el.textContent=!WX.on?"已關閉，不會詢問位置。":WX.state==="ok"?wxIcon(WX.now.k)+" "+wxText(WX.now)+"（體感 "+Math.round(WX.now.feel)+"°C）。天氣資料：Open-Meteo.com":
+  el.textContent=!WX.on?"已關閉，不會詢問位置。":WX.state==="ok"?wxIcon(WX.now.k)+" "+wxText(WX.now)+"（體感 "+Math.round(WX.now.feel)+"°C），今日心情："+MOOD[wxMood(WX.now)]+"。天氣資料：Open-Meteo.com":
     {idle:"按「打卡上班」後會詢問一次位置。",busy:"查詢中…",http:"網址不是 https 開頭，瀏覽器不提供位置。遊戲照常進行。",deny:"沒有拿到位置。遊戲照常進行；要重試，請先在瀏覽器允許位置，再關閉並重開這個選項。",net:"連不上天氣服務。遊戲照常進行；要重試，請關閉並重開這個選項。"}[WX.state];
 }
 function wxEnd(state){WX.state=state;wxShow();}
@@ -4092,7 +4105,7 @@ function wxFetch(){
         WX.now={k:k[0],text:k[1],temp:u.temperature_2m,feel:typeof u.apparent_temperature==="number"?u.apparent_temperature:u.temperature_2m,wind:+u.wind_speed_10m||0,rain:+u.precipitation||0,code:+u.weather_code,at:Date.now()};
         try{localStorage.setItem("kaobeiWx",JSON.stringify(WX.now));}catch(err){}
         if(!WX.on){wxEnd("idle");return;}
-        wxAttach();wxEnd("ok");if(S.phase==="idle"&&!modalIsOpen())setMsg(wxIcon(WX.now.k)+" 外面"+wxText(WX.now)+"，會寫進今天的故事。");
+        wxAttach();wxEnd("ok");if(S.phase==="idle"&&!modalIsOpen())setMsg(wxIcon(WX.now.k)+" 外面"+wxText(WX.now)+"，今日心情："+MOOD[wxMood(WX.now)]+"。會寫進今天的故事。");
       }).catch(function(){clearTimeout(tm);wxEnd("net");});
   },function(){wxEnd("deny");},{enableHighAccuracy:false,timeout:WX.geoMs,maximumAge:36e5});}catch(err){wxEnd("deny");}
 }
@@ -4154,6 +4167,143 @@ var NV_WXEND={
   f("ceo","storm wind rain",["外面風大雨大，有人問要不要提早讓大家回家。","「本院一向以員工為重，」白袍CEO說，「所以更不能讓你們出去淋雨。都留下來吧。」"]);
   f("wok","rain storm",["屋頂漏水了。甩鍋怪立刻召集會議，討論這個水是誰的。","水滴了兩個小時，全部滴進一個鍋子裡。那個鍋子上，寫著別人的名字。"]);
   f("branch","clear cloud",["大老闆站在窗邊，指著遠方的一塊空地。","「那裡視野真好。」他說。所有人都嘆了一口氣，因為大家知道，那裡要變成分院了。"]);
+})();
+/* ================= 今日心情 =================
+   天氣組合成心情，心情再推動故事：主線機率、每個人的反應、限定橋段、書名；戰況決定會不會吵架再和好。
+   只影響故事與飄字，不影響戰鬥數值。沒有天氣時沒有心情，其餘照常。
+   以台灣的天氣為主：悶熱、濕冷、寒流、梅雨、午後雷陣雨、風大雨大、舒服的好天氣。 */
+var MOOD={close:"想靠近",edgy:"有點煩躁",spark:"一觸即發",daze:"恍恍惚惚",bright:"心情很好",idle:"想太多",wild:"風雨同舟"};
+/* 特殊天氣標籤，比「雨」「晴」優先拿來開場 */
+function wxSpecial(w){
+  var d=new Date(w.at),m=d.getMonth()+1,h=d.getHours(),wet=w.k==="rain"||w.k==="storm",t=[];
+  if(wet&&w.wind>=45)t.push("typhoon");
+  if(w.k==="storm"&&m>=5&&m<=10&&h>=12&&h<=19)t.push("pm");
+  if(w.temp<=12)t.push("chill");else if(wet&&w.feel<=17)t.push("wetcold");
+  if(w.temp>=27&&w.feel-w.temp>=4)t.push("muggy");
+  if(w.k==="rain"&&(m===5||m===6))t.push("plum");
+  if(w.k==="clear"&&w.feel>=18&&w.feel<=27)t.push("fine");
+  return t;
+}
+/* 先看最強烈的，再看冷熱，最後才看陰晴 */
+function wxMood(w){
+  var t=wxTags(w).concat(wxSpecial(w)),is=function(k){return t.indexOf(k)>=0;};
+  return is("typhoon")?"wild":is("cold")||is("chill")||is("wetcold")||is("snow")?"close":is("storm")?"spark":is("hot")||is("muggy")?"edgy":is("fog")?"daze":is("clear")?"bright":"idle";
+}
+/* 心情讓哪條支線比較容易當主線 */
+var MOOD_LEAD={close:{signal:.5,bed:.5},edgy:{signal:.4,snack:.4,son:.2},spark:{spark:.9},daze:{son:1,snack:.3},bright:{spark:.5,signal:.3},idle:{bed:.6,snack:.4},wild:{bed:.4,son:.4,signal:.2}};
+var MOOD_TITLE={close:["適合靠近的氣溫","往中間擠一點"],edgy:["冷氣開二十八度的那一天","不要跟我說話，但不要走"],spark:["雷陣雨之前","停電的第二秒"],daze:["看不清楚也沒關係","今天全部送錯"],bright:["天氣這麼好，我們在上班","五分鐘郊遊"],idle:["百分之九十九","請耐心等候"],wild:["到底有沒有放假","風雨同舟，也同班"]};
+
+Object.assign(NV_WX,{
+ snow:["外面竟然下雪了，{t} 度。全院衝到門口拍照，拍完才想起來，自己是在上班。"],
+ muggy:["外面 {t} 度，體感又再熱了好幾度。空氣像一條沒擰乾的毛巾，正披在每個人的肩膀上。","悶熱，{t} 度。明明沒有下雨，大家的制服卻全濕了，看起來像剛被急救過。"],
+ wetcold:["外面又濕又冷，{t} 度。溫度計說不算太低，每個人的膝蓋都說溫度計在說謊。","濕冷，{t} 度。外套不會乾，襪子不會乾，待辦事項也做不完。"],
+ chill:["寒流來了，只剩 {t} 度。全院都穿得像要去爬山，結果只是從走道這一頭走到那一頭。","今天 {t} 度。新聞提醒大家注意保暖，院方也提醒大家：暖氣用電，請節約。"],
+ plum:["梅雨季，{t} 度，雨下到沒有人記得上一次看見太陽是什麼時候。公布欄的角落，好像長出了什麼東西。"],
+ pm:["午後雷陣雨，{t} 度。一分鐘前還出大太陽，一分鐘後，躲雨的人把候診區坐滿了，沒有一個要掛號。"],
+ typhoon:["外面風大雨大，{t} 度。群組裡每個人都在問同一件事：明天放不放假？這間醫院的答案一向是：你還想有明天？","風大雨大，{t} 度。路樹倒了兩棵，招牌飛了一塊，只有排隊的人一動也不動。"],
+ fine:["不冷不熱，{t} 度，風也剛剛好。這種天氣一年沒有幾天，全院決定用上班來紀念它。","舒服的好天氣，{t} 度。有人在走道上深呼吸，吸到的是酒精。"]});
+Object.assign(NV_WXEND,{
+ muggy:["一走出門就流汗。但這是下班的汗，感覺不一樣。","冷氣壞了，牆也沒了，終於有一點風。大家說，這大概是今天唯一的改善方案。"],
+ wetcold:["又濕又冷的風吹過來，有人喊了一聲「薑母鴨！」，全隊立刻改變方向。","雨從上面下來，冷風從旁邊進來。大家擠在唯一還站著的那面牆下，剛好擠得下。"],
+ chill:["寒流還沒有走，但羊肉爐的店還開著。這樣就夠了。","寒流從破掉的屋頂灌進來。有人點起一小堆火，燒的是會議紀錄，燒得很旺。"],
+ plum:["雨還在下。梅雨季的好處是，沒有人會問你眼睛為什麼濕濕的。","屋頂破了，雨直接下在病歷上。字都暈開了，反正本來也沒有人看得懂。"],
+ pm:["雷陣雨來得快，去得也快。路面亮亮的，映著一群終於下班的人。","雷陣雨停了，護理站也沒了。兩件事都發生得很快。"],
+ typhoon:["風還很大，大家手勾著手走出大門。沒有人被吹走，因為每個人身上都背著加班的重量。","不知道是風吹倒的，還是鳥事弄倒的。報告上寫著：天災。大家都覺得寫得很委婉。"],
+ fine:["天氣還是一樣好。幸好，還留了一點給下班的人。","護理站倒了，天氣還是很好。有人說，那就當作是露營吧。"]});
+
+/* 同一種心情，每個人的反應不一樣。q 是被提到的人，都要在場 */
+var MOOD_REACT={
+ close:[{q:["diet","it"],t:["營養師說她一點都不冷，然後坐到資訊大學長的主機旁邊，因為那裡會散熱。"]},{q:["rock"],t:["骨科醫師說，天氣一冷關節就會痛。他說的是自己的。"]},{q:["white"],t:["感控護理師把酒精溫過才噴，說這樣比較有人情味。"]},{q:["pink"],t:["櫃台小妹的毯子從肩膀蓋到腳，只露出一隻手發號碼牌。"]},{q:["red"],t:["急診醫師今天特別受歡迎，大家有事沒事都站到他旁邊取暖。"]},{q:["ice"],t:["醫檢師打開液氮桶看了一眼，說裡面跟外面差不多。"]},{q:["oatchi"],t:["護理長發下暖暖包，一人一個，要簽名，還要歸還。"]}],
+ edgy:[{q:["red"],t:["急診醫師說他沒有在生氣。他說這句話的時候，旁邊的咖啡自己滾了。"]},{q:["white"],t:["感控護理師的酒精還沒落地就蒸發了，說這樣連空氣也順便消毒。"]},{q:["ice"],t:["醫檢師整天待在液氮旁邊，問什麼事，一律回答還在等報告。"]},{q:["purple"],t:["推床被曬得燙手，傳送大哥說，今天躺上去的鳥事都自己跳下來。"]},{q:["pink"],t:["櫃台小妹今天說的「請稍候」，每一個字都咬得特別清楚。"]},{q:["diet"],t:["營養師宣布今天的熱量不算，因為都流汗流掉了。"]},{q:["rock"],t:["骨科醫師的石膏三秒就乾，他說這是今天唯一順利的事。"]}],
+ spark:[{q:["yellow"],t:["電擊技術員今天不用插電。大家請他離插座遠一點，插座看起來也是這個意思。"]},{q:["it"],t:["資訊大學長每聽到一聲雷就存一次檔，那份空白文件已經存了四十七次。"]},{q:["blue"],t:["護理師說她不怕打雷，然後把廣播的音量調到最大。"]},{q:["cup"],t:["藥師數藥數到一半，打了一聲雷，只好從頭再數。今天是第六次從頭。"]},{q:["red"],t:["急診醫師對著天空喊了一聲「小聲一點」，雷真的停了三秒。"]},{q:["oatchi"],t:["護理長規定，誰都不准說「今天很平靜」。話才說完，燈就閃了一下。"]}],
+ daze:[{q:["cup"],t:["藥師對著自動販賣機衛教了五分鐘。飲料掉下來，他還說了聲不客氣。"]},{q:["purple"],t:["傳送大哥把一張空床推到目的地，才想起來病人還在起點。"]},{q:["pink"],t:["櫃台小妹叫了一個號碼，然後自己答了「有」。"]},{q:["it","diet"],t:["資訊大學長找眼鏡找了二十分鐘，眼鏡在他臉上。營養師早就看到了，沒有說。"]},{q:["blue"],t:["護理師把點滴架當成傘架，收了三把傘，還幫它們排了號。"]},{q:["rock"],t:["骨科醫師打好了一塊石膏，打得很完美，打在桌腳上。"]}],
+ bright:[{q:["blue"],t:["護理師的腳步輕得像要去郊遊，手上提的是一袋食鹽水。"]},{q:["diet"],t:["營養師已經在想下班要吃什麼。她上班才三分鐘。"]},{q:["it"],t:["資訊大學長把全院的電腦桌布換成今天的天空，說這樣大家都看得到。"]},{q:["red"],t:["急診醫師難得笑了。實習生以為出事，按了急救鈴。"]},{q:["pink"],t:["櫃台小妹對每個人說「祝您有美好的一天」，有位病人感動得不想看病了。"]},{q:["purple"],t:["傳送大哥推著床吹口哨。床上的病人說這段很好玩，可不可以再來一趟。"]},{q:["white"],t:["感控護理師說陽光可以殺菌，建議大家出去站著。沒有人可以出去。"]}],
+ idle:[{q:["it"],t:["資訊大學長盯著進度條，說人生也差不多是這樣，停在百分之九十九最久。"]},{q:["cup"],t:["藥師忽然問：如果一直沒有吃飯，是不是就永遠都在飯前？"]},{q:["rock"],t:["骨科醫師說，骨頭斷了會長好，人心不會。說完，他繼續打石膏。"]},{q:["purple"],t:["傳送大哥說，推床推久了就知道，大家都只是從一扇門到另一扇門。旁邊的人請他推快一點。"]},{q:["ice"],t:["醫檢師看著檢體，問它是不是也在等一個結果。檢體沒有回答。"]},{q:["pink"],t:["櫃台小妹算了算，自己一年說四萬次「下一位」，卻從來沒有輪到她。"]},{q:["yellow","blue"],t:["電擊技術員說，有些話講出來會觸電。護理師問他要講什麼，他說沒有。"]}],
+ wild:[{q:["oatchi"],t:["護理長拿著點名表站在門口。全院的人一個也沒有少，因為根本沒有人回得了家。"]},{q:["pink"],t:["櫃台小妹接了三十通電話，都是問今天有沒有看診。第三十一通是她媽媽，問她要不要回家。"]},{q:["purple"],t:["傳送大哥把所有推床綁在一起，說這樣比較有安全感。他說的是床。"]},{q:["diet"],t:["營養師清點了泡麵：數量足夠，口味不足。她認為後者比較嚴重。"]},{q:["it"],t:["資訊大學長抱著不斷電系統，像抱著一隻貓。"]},{q:["cup"],t:["藥師在窗口貼上公告：暈車藥有，膽子沒有，請自備。"]}]};
+/* 全員橋段 */
+var MOOD_SCENE={
+ close:[{h:"一台暖風機",t:["護理站只有一台暖風機，大家說好輪流吹，一人五分鐘。","後來所有人都擠在同一個方向，誰也沒有看時間。","有隻鳥事經過，也想擠進來。大家讓了一個位置給牠，然後把牠處理掉了。"]},{h:"第二碗湯",t:["營養師煮了一大鍋湯，說是衛教示範。","diet:一人一碗，不可以說不好喝。","沒有人說不好喝，因為每個人都去盛了第二碗。"]}],
+ edgy:[{h:"冷氣遙控器",t:["冷氣遙控器不見了。三個科別互相懷疑，茶水間的氣氛比外面還熱。","最後在冰箱裡找到。沒有人承認是自己放的，但大家都承認，把手伸進去的那一刻很舒服。"]},{h:"布丁",t:["兩位同事為了一支原子筆吵了起來，從筆吵到三年前的值班，再吵到誰吃了冰箱裡的布丁。","布丁一出來，全場都安靜了。","因為那個布丁，是大家一人一口吃掉的。"]}],
+ spark:[{h:"停電的第二秒",t:["一聲雷，全院暗了三秒。","第一秒，有人尖叫。第二秒，有人說：「其實我……」第三秒，燈亮了。","沒有人承認第二秒的那句話是誰說的，但那天有好幾個人的耳朵都是紅的。"]},{h:"多出來的兩小時",t:["雷打得很密，打卡鐘跳了一下，倒退了兩個小時。","大家看著多出來的兩小時，沒有人高興得起來。","因為那兩小時，要重新再上一次。"]}],
+ daze:[{h:"今天全部送錯",q:["it","diet"],t:["今天的便當全部送錯了。骨科拿到素食，藥局拿到兒童餐，資訊室拿到一盒喜餅。","沒有人去換。大家看了看手上的，覺得好像也可以。","只有那盒喜餅被傳來傳去，最後很自然地，停在營養師和資訊大學長中間的桌子上。"]},{h:"玻璃門",t:["有人遠遠地跟自己打招呼，走近才發現是玻璃門。","他還是揮了揮手，因為對方看起來也很累。"]}],
+ bright:[{h:"奶奶又過生日",q:["oatchi"],t:["天氣太好，護理長的桌上多了九張請假單。理由分別是頭痛、牙痛、奶奶過生日，和奶奶又過生日。","護理長全部退件，在最後一張寫上：奶奶昨天來看診，說她生日是下個月。"]},{h:"五分鐘郊遊",t:["趁著空檔，大家把便當搬到{spot}，鋪了一張看診用的紙墊，說這樣就是野餐。","野餐持續了五分鐘。有人帶了水果，有人帶了病歷，帶病歷的那位被罰收垃圾。"]}],
+ idle:[{h:"請耐心等候",t:["有十分鐘，誰都沒有說話，只有牆上的跑馬燈一直在跑：請耐心等候。","有人看著看著，忽然說，這好像不是寫給病人看的。","大家點點頭，又安靜了十分鐘。"]},{h:"沒有名字的離職信",t:["影印機裡卡著一張離職信的草稿，沒有寫名字，內容寫得很好。","大家傳閱了一圈，有人改了錯字，有人補了一段，最後每個人都說：「這應該是我寫的。」","那張紙後來被貼在冰箱上，當作員工守則。"]}],
+ wild:[{h:"隔壁縣市",t:["群組傳來消息：放假了。全院歡呼了四秒。","第五秒，有人把圖片放大。那是隔壁縣市的。","大家默默把包包放回原位，動作整齊得像排練過。"]},{h:"最可怕的鬼故事",t:["電被風吹斷了。大家打開手電筒，圍成一圈，開始講鬼故事。","第一個人說：「有一天，人事室打電話來，說你的加班時數不見了。」","有人當場哭了出來。後面的故事，就沒有人敢再講了。"]}]};
+/* 心情遇上戰況：[沒有漏, 漏了] */
+var MOOD_TREND={
+ close:["冷是冷，但一件鳥事都沒有漏。大家的手圍著同一杯熱水，誰也不急著拿開。","漏掉的鳥事帶進來一陣冷風。沒有人怪誰，只是把位置再往中間挪了一點。"],
+ edgy:["熱成這樣，居然一件都沒漏。大家看彼此的眼神，從「不要跟我說話」變成了「要不要喝冰的」。","天氣熱，鳥事又漏了。這段時間沒有人講話超過三個字，其中兩個字是「讓開」。"],
+ spark:["雷聲那麼大，大家的默契反而特別好，好得讓人有一點心虛。","雷聲、警報聲和主管的聲音混在一起。漏掉的那幾件鳥事，成了現場最安靜的東西。"],
+ daze:["大家都恍恍惚惚的，鳥事卻一件也沒漏。檢討的結論是：平常清醒的時候，想太多了。","鳥事從兩個人中間走過去，兩個人都以為那是對方的家屬。"],
+ bright:["天氣好，手感也好，一件都沒漏。有人提議慶祝，慶祝的方式是多坐一分鐘。","漏了幾件鳥事。牠們走得特別快，大家猜，牠們也想出去玩。"],
+ idle:["一件都沒漏，卻沒有人特別開心。有人說這就是大人的感覺，旁邊的人請他去倒垃圾。","漏掉的鳥事走遠了。有人看著牠的背影說，至少牠知道自己要去哪裡。"],
+ wild:["外面越亂，裡面越穩。一件都沒漏，連護理站的盆栽都站得很直。","門被風吹開的那一秒，鳥事跟著雨一起進來了。大家先關門，再追鳥事，最後才發現自己也濕了。"]};
+/* 戰鬥中的飄字：每班開始後，一位在場的員工說一句 */
+var MOOD_QUIP={close:[["red","過來取暖不收費"],["pink","毯子借你一半"],["ice","裡面比外面溫暖"],["blue","手好冰…"],["rock","關節在預報天氣"]],edgy:[["red","我沒有在生氣"],["pink","請，稍，候。"],["purple","床好燙！"],["white","酒精蒸發了"],["yellow","冷氣誰關的？"]],
+ spark:[["it","存檔存檔存檔"],["yellow","這次不是我"],["cup","又要重數了…"],["blue","我不怕打雷"],["red","小聲一點！"]],daze:[["cup","咦，數到幾了？"],["pink","幾號？我幾號？"],["purple","病人呢？"],["rock","這是誰的腳"],["it","我的眼鏡呢"]],
+ bright:[["blue","好想出去玩"],["diet","下班吃什麼？"],["red","（難得微笑）"],["purple","今天推得很順"],["pink","祝您有美好的一天"]],idle:[["it","人生停在 99%"],["cup","沒吃飯＝永遠飯前"],["purple","門的後面還是門"],["pink","什麼時候輪到我"],["rock","骨頭會好，人心不會"]],
+ wild:[["pink","有看診喔（嘆氣）"],["diet","泡麵還有幾碗？"],["it","抱緊不斷電"],["purple","床都綁好了"],["cup","膽子請自備"]]};
+/* 營養師與資訊大學長的心情限定鬥嘴 */
+var MOOD_BANTER={close:[["手借我放一下","口袋隨便用"],["才不是因為冷","好的學姐"]],edgy:[["不要跟我說話","（遞冰棒）"],["你害我更熱","我去調冷氣"]],spark:[["你怕不怕打雷","怕，學姐保護我"],["靠過來一點","存檔中…"]],daze:[["你是誰？","妳的學弟"],["我剛剛要幹嘛","要欺負我"]],
+ bright:[["下班去走走？","我請客！"],["今天放過你","不要啊學姐"]],idle:[["你在想什麼","想學姐在想什麼"],["陪我發呆","已加入行程"]],wild:[["今天回得去嗎","我背妳回去"],["泡麵分你一口","學姐最好了"]]};
+function moodNow(){var w=S.story&&S.story.wx;return w?wxMood(w):"";}
+function moodTick(dt){
+  if(S.phase!=="running")return;
+  if(S.moodW!==S.wave){S.moodW=S.wave;S.moodT=3.5;}
+  if(!(S.moodT>0))return;S.moodT-=dt;if(S.moodT>0)return;
+  var m=moodNow(),Q=m&&MOOD_QUIP[m];if(!Q)return;
+  for(var i=0;i<Q.length;i++){var q=Q[(S.wave+i)%Q.length],tw=S.towers.filter(function(t){return t.type===q[0]&&!(t.stunT>0);})[0];if(tw){addFloat(tw.x,tw.y,q[1],"#3d5a80",15,1.8);return;}}
+}
+
+/* ---------- 心情限定的支線橋段 ----------
+   mo＝今日心情符合才用；p＝吵架路線（fight1／fight2，第三、四幕成對） */
+(function(){
+  function a(arc,beat,mo,h,t){NV_ARC[arc].b[beat].push({mo:mo,h:h,t:t});}
+  function f(arc,beat,p,h,t){NV_ARC[arc].b[beat].push({p:p,h:h,t:t});}
+  a("signal",1,"edgy","你呼吸太大聲",["營養師今天看誰都不順眼，看資訊大學長最不順眼，因為他離得最近。","diet:你呼吸太大聲了。","it:那我小聲一點。","diet:……你不要真的憋氣啦！"]);
+  a("signal",1,"bright","放你一天假",["營養師心情很好，宣布放資訊大學長一天假，今天不欺負他。","過了十分鐘。","it:學姐，妳還好嗎？","diet:你很煩耶，怎麼連放假都不會！"]);
+  a("signal",2,"close","在找筆",["營養師把手塞進資訊大學長的外套口袋，說是在找筆。","it:筆在另一邊。","diet:我知道。","她找了很久，沒有找到，也沒有把手拿出來。"]);
+  a("signal",2,"idle","輕鬆很無聊",["營養師看著湯匙發呆，忽然問了一個問題。","diet:如果我沒有來這間醫院，你會不會比較輕鬆？","it:會啊，會輕鬆很多。","diet:……喔。","it:可是輕鬆很無聊。","她踢了他一腳。那是她踢過最輕的一腳。"]);
+  a("signal",2,"daze","怎麼是你",["營養師迷迷糊糊地走過來，把頭靠在一個人的肩膀上，說好睏。","過了半分鐘，她才想起來看看那是誰。","diet:……怎麼是你？","it:學姐，妳剛剛叫的就是我的名字。"]);
+  a("signal",3,"wild","兩張椅子",["風太大，誰都回不了家。資訊大學長把兩張椅子併在一起，鋪好外套。","diet:那你睡哪裡？","it:我值班，不用睡。","營養師想了一下，又拉了一張椅子過來，放在旁邊。","diet:學姐命令你，坐下。"]);
+  a("signal",3,"spark","沒有存檔",["停電的前一秒，資訊大學長正要說一句話。燈亮了以後，他沒有繼續。","diet:你剛剛要說什麼？","it:沒有存檔，不見了。","diet:那你重打一次啊。","他張開嘴，又是一聲雷。營養師抬頭瞪著天花板，瞪了很久。"]);
+  a("spark",1,"edgy","電風扇的方向",["電擊技術員和護理師為了一台電風扇的方向，吵了起來。","blue:轉過去啦，都沒有吹到你！","yellow:妳才轉過去，妳都流汗了！","旁邊的人聽了很久才聽懂，他們是在搶著把風讓給對方。"]);
+  a("spark",2,"spark","我是照明",["停電三秒，電擊技術員的頭髮亮了起來，剛好照著護理師的臉。","blue:你看什麼？","yellow:我是照明。","燈亮了以後，他還是看著同一個方向。"]);
+  a("spark",2,"close","圍巾的另一半",["護理師的圍巾很長，長到可以分給別人。","blue:你脖子不冷嗎？","yellow:不冷。","他的牙齒在打架。圍巾的另一半飛過來，連他的嘴巴也一起蓋住，省得他再說謊。"]);
+  a("spark",3,"bright","今天天氣很好",["電擊技術員深呼吸了三次，走到護理師面前。","yellow:那個……今天天氣很好。","blue:嗯，很好。","兩個人把天氣討論了二十分鐘，連下週的都討論完了。賭盤上，又有三個人改押「退休那天」。"]);
+  a("bed",0,"daze","另一個版本",["關於他們是怎麼認識的，傳送大哥今天說了另一個版本。","purple:那天是我把醫師推錯病房。","rock:是我自己走錯的。","purple:你那時候躺在床上。","rock:……對。是我故意沒有說。"]);
+  a("bed",1,"edgy","有事寫紙條",["大熱天，骨科醫師誰都不理，門上貼著：有事寫紙條。","傳送大哥寫了一張，從門縫塞進去：「沒事。」","過了一會兒，紙條傳了回來，背面寫著：「進來吹冷氣。」"]);
+  a("bed",2,"idle","告白還是詛咒",["傳送大哥靠著推床，看著走道的盡頭。","purple:我推了那麼多人，還沒有人推過我。","骨科醫師想了很久。","rock:以後你坐輪椅，我來推。","purple:醫師，這是告白還是詛咒？","rock:都可以。"]);
+  a("bed",3,"wild","追的不是床",["風把大門吹開，一整排推床往外滑。傳送大哥追了出去，骨科醫師也追了出去。","rock:床丟了可以再買！","purple:那你在追什麼？","rock:……追會推床的。"]);
+  a("son",0,"daze","你兒子迷路了",["一位伯伯瞇著眼睛看了很久，牽起藥師的手，走到資訊大學長面前。","「你兒子迷路了，我幫你帶回來。」","it:謝謝伯伯。","cup:我是在上班……","it:回來就好，爸爸很擔心你。"]);
+  a("son",1,"edgy","叛逆期",["天氣一熱，藥師的叛逆期就來了。","it:少喝冰的。","cup:你又不是我真的爸爸！","全場安靜。資訊大學長低下頭，慢慢把那杯冰的推了過去。","cup:……爸，我開玩笑的，你不要這樣。"]);
+  a("son",2,"idle","橘子汽水",["資訊大學長說要去買個東西，叫藥師站在原地，不要走動。","藥師看著他的背影走遠，忽然有點鼻酸。","cup:等一下，他只是去地下街的便利商店啊。","他買回來兩罐橘子汽水。藥師喝了一口，說是氣泡太多，眼睛才會紅。"]);
+  a("son",3,"wild","爸爸不餓",["風大雨大，誰也走不了。資訊大學長分配僅剩的泡麵，把大碗的推給藥師。","cup:爸，你不吃嗎？","it:爸爸不餓。","他的肚子叫得比風還大聲。藥師把麵分成兩碗，連蛋也切成兩半。"]);
+  a("snack",1,"close","口袋裡的零食",["天氣冷，櫃台小妹把{snack}放在口袋裡暖著，說這樣比較好吃。","等到有空檔的時候，它已經全部變成了粉。","pink:沒關係，可以拌飯。"]);
+  a("snack",1,"bright","一整台遊覽車",["天氣好，看病的人少了一點。櫃台小妹打開{snack}，聞了一下，幸福地閉上眼睛。","睜開眼睛的時候，面前站著一整台遊覽車的阿公阿嬤。","pink:……歡迎光臨。"]);
+  a("snack",2,"daze","請避免陽光直射",["櫃台小妹把{snack}的包裝紙放進了印表機，號碼牌上印著：淨重八十公克，請避免陽光直射。","拿到的病人看了很久，找了一個陰涼的位置坐下來等。"]);
+  a("snack",2,"wild","防災物資",["停電了，電腦不能用，叫號燈不會亮，連電話都斷了。櫃台小妹呆坐了五秒，慢慢轉頭看向抽屜。","pink:這是……空檔？","她打開抽屜。{snack}已經被登記成防災物資，列管中。"]);
+  /* 吵架路線：漏掉的鳥事夠多，心情又不好，主線那一對就會先吵架再和好 */
+  f("signal",2,"fight1","冷戰第一個小時",["鳥事漏了一地，營養師和資訊大學長第一次真的吵了起來。","diet:你剛剛為什麼沒有攔住？","it:我在看妳那邊有沒有事。","diet:誰要你看我這邊！","那之後，兩個人隔著一整條走道，誰也沒有說話。全院的網路跟著斷斷續續。"]);
+  f("signal",3,"fight1","一半的青椒",["冷戰進入第三個小時。資訊大學長的桌上，無聲無息地出現一個便當，青椒只有平常的一半。","全院都看得懂，那是道歉。","他把青椒全部吃完，又跑去多要了一份。","it:學姐，不夠。","diet:……笨蛋，你不是不吃嗎？"]);
+  f("signal",2,"fight2","他叫了她的名字",["又漏了一件鳥事。資訊大學長沒有叫學姐，直接叫了營養師的名字。","走道上的人全部停了下來。那個名字，他平常不敢叫。","it:妳這樣下去會累倒的。","diet:……不用你管。","她轉身就走，走得很快，快到忘了拿她的湯匙。"]);
+  f("signal",3,"fight2","百分之二的錯",["營養師回來拿她的湯匙。湯匙握在資訊大學長的手裡，擦得很亮。","it:對不起，學姐。","diet:你又沒有錯，道什麼歉？","it:學姐生氣，就是我錯。","diet:不准這樣講。……我也有一點點錯，大概百分之二。"]);
+  ["fight1","fight2"].forEach(function(p){
+    f("spark",2,p,"頭髮垂下來了",["鳥事漏掉的那一刻，電擊技術員把電放錯了方向，護理師的點滴架黑了一半。","blue:你到底在看哪裡？","yellow:我在看……沒有。對不起。","blue:每次都說沒有！","護理師把點滴架推走了。電擊技術員的頭髮，第一次全部垂了下來。"]);
+    f("spark",3,p,"保固一輩子",["護理師的點滴架修好了，還上了新的漆，旁邊放著一張保固卡，期限寫著：一輩子。","blue:這什麼保固期？誰寫的？","yellow:……廠商規定的。","blue:那壞了要找誰？","yellow:找我。","他的頭髮，又一根一根翹了起來。"]);
+    f("bed",2,p,"近的那條路",["忙亂之中，推床撞到了骨科醫師的鎚子，鎚柄裂了一條縫。","purple:醫師，對不起，我賠你。","rock:不用。你去忙。","他的語氣很平，平到傳送大哥從那之後，都改走近的那條路。"]);
+    f("bed",3,p,"施工中",["骨科醫師站在走道上，用石膏把近的那條路封了起來。","purple:醫師，你在做什麼？","rock:施工。","purple:那我要走哪裡？","rock:走遠的。跟以前一樣。","他的鎚柄上纏了一圈石膏，包得很小心，上面有兩個人的指紋。"]);
+    NV_ARC.spark.win.push({p:p,t:["護理師把那張「保固一輩子」的卡片收進了錢包。","blue:我只是怕弄丟，到時候找不到人修。","yellow:喔。","兩個人都知道，一個點滴架，不值得收得這麼仔細。"]});
+    NV_ARC.spark.lose.push({p:p,t:["點滴架在爆炸裡斷成了兩截。護理師看著電擊技術員。","blue:保固還算數嗎？","yellow:算。","他坐在瓦礫上，用膠帶一圈一圈地纏，纏得比任何一條線路都仔細。"]});
+    NV_ARC.bed.win.push({p:p,t:["下班的時候，走道上的石膏還沒有拆，近路依然走不通。","rock:明天再拆。","明天之後還有明天。那道石膏牆，後來被人畫滿了小小的推床。"]});
+    NV_ARC.bed.lose.push({p:p,t:["爆炸把兩條路都炸開了，近的和遠的，再也分不出來。","purple:醫師，現在走哪一條，都會經過你了。","rock:很好。"]});
+    NV_ARC.signal.win.push({p:p,t:["資訊大學長的值班日誌今天只寫了一行：跟學姐吵架，修復完成，沒有資料遺失。","營養師在旁邊用筆批改：是你惹我，不是我跟你吵。","最後面，畫了一個很小的笑臉。"]});
+    NV_ARC.signal.lose.push({p:p,t:["牆都倒了，隔在兩個人中間的那條走道也沒有了。","diet:這樣你就沒辦法離我那麼遠了。","it:剛剛是學姐自己走掉的……","diet:嗯？","it:是我走掉的。"]});});
+  function e(k,mo,t,x){var o={mo:mo,t:t};if(x!==undefined)o.f=x;NV_FOE[k].v.push(o);}
+  e("ceo","bright",["天氣好，白袍CEO決定帶大家親近大自然。地點在停車場，活動內容是拔草。","「曬太陽有益健康，」他說，「所以這個不算工時，算福利。」"]);
+  e("wok","idle",["甩鍋怪說今天很適合反省，請大家輪流說出自己最近的錯誤。","她負責記錄，記得非常詳細。輪到她的時候，時間剛好到了。"]);
+  e("tea","close",["天氣冷，綠茶說人家手冰冰，把手伸進主管的口袋。","拿出來的時候，手上多了一張已經簽好的假單。"],0);
+  e("branch","wild",["風把分院的招牌吹走了，飛過三條街，落在一塊空地上。","大老闆看著手機裡的照片，非常感動：「這是天意。」"]);
 })();
 
 /* ================= 併肩作戰的故事 =================
@@ -4324,6 +4474,8 @@ function buildStory(win){
   first.slice(0,3).forEach(function(k){b.push({who:k,t:QUOTES[k]});});
   out.push({h:"序幕　打卡",b:b});
   /* 事件的順位：重要度為主，加上種子的變化；同一局寫過、最近幾局寫過的往後排 */
+  /* 章名取這一章的橋段，已經用過就換下一個 */
+  var heads=[];function headOf(c){var H=c.s.concat(c.foe||[]).map(function(q){return q.h;}).concat(["還沒下班","又是忙碌的一天","誰去關一下電話","交班之前"]).filter(function(h){return heads.indexOf(h)<0;}),h=H[0]||"還沒下班";heads.push(h);return h;}
   function rank(c){var at=Math.max.apply(null,EV[c.k].v.map(function(v,i){var x=nv.old.indexOf("ev_"+c.k+i);return x<0?-1:90-x;}));return EV[c.k].p-(used[c.k]||0)*3+nv.rnd("rank"+c.k+out.length)*3-(at<0?0:at/22);}
   var tally=[0,0];
   for(var a=1;a<=last;a+=size){
@@ -4344,7 +4496,7 @@ function buildStory(win){
     pick.forEach(function(c){var i=storyPick(c.k,used,c.n,nv);used[c.k]=(used[c.k]||0)+1;used[c.k+i]=1;put(b,EV[c.k].v[i],c,c.w);b.push({gap:1});});
     cards=cards.filter(function(k){return !used["c_"+k];});
     if(chp.foe)scene(chp.foe);
-    chp.s.slice(1).forEach(scene);
+    chp.s.slice(1).forEach(scene);if(chp.late)scene({t:chp.late});
     if(cards.length&&b.length<26){used["c_"+cards[0]]=1;b.push({t:CARD_LINE[cards[0]]},{gap:1});}
     boss.slice(-1).forEach(function(q){
       var i=used["b_"+q[1]];used["b_"+q[1]]=1;
@@ -4354,7 +4506,7 @@ function buildStory(win){
     else if(!lost&&z<=done)b.push({t:["交班時清點，一件都沒有漏。","值班日誌的「異常」那一欄，畫了一條漂亮的斜線。","漏掉的鳥事：零。漏掉的晚餐：全部。","交班的時候，下一班的人看著空空的走道，以為自己走錯了樓層。","一件都沒漏。有人想拍照留念，手機早就沒電了。","清點完畢，全數處理。沒有人歡呼，大家只是一起坐下來，坐了整整一分鐘。","主管問有沒有漏，大家說沒有。主管看起來有一點失望。"][(Math.floor(nv.rnd("clean")*7)+tally[0]++)%7]});
     else if(lost>=3)b.push({t:"漏了 "+lost+" 件鳥事。"+["沒有人怪誰，只是下一班站得更近了一點。","有人說是自己沒看到，另一個人說是自己站太遠，兩個人搶著認錯。","護理站的馬克杯震掉了一個，大家把碎片掃起來，繼續。","檢討會排在下週，但大家當晚就把位置換好了。","有人在白板上寫下「下次會更好」，旁邊的人補了一句「先下班再說」。","坐鎮的人揮揮手說沒事，繃帶又多纏了一圈。"][(Math.floor(nv.rnd("leak")*6)+tally[1]++)%6]});
     while(b.length&&b[b.length-1].gap)b.pop();
-    out.push({h:"第"+"一二三四五六七八九"[out.length-1]+"章　"+((chp.s[0]||chp.foe||{h:"還沒下班"}).h)+"（"+(a===z?shiftName(a):shiftName(a)+"～"+shiftName(z))+"）",b:b});
+    out.push({h:"第"+"一二三四五六七八九"[out.length-1]+"章　"+headOf(chp)+"（"+(a===z?shiftName(a):shiftName(a)+"～"+shiftName(z))+"）",b:b});
   }
   /* 結尾 */
   b=[];
@@ -4404,7 +4556,7 @@ function storyFace(k,big){
 function storyFig(k){var u=storyFace(k,true);return u?'<figure><img alt="" src="'+u+'"><figcaption>'+(k==="tea0"?"綠茶・清新":k==="tea1"?"綠茶・心機":esc(FOES[k].name))+"</figcaption></figure>":"";}
 function storyBody(win){
   var A=buildStory(win),Z=storySummary(win),face=function(k){var u=storyFace(k);return u?'<img alt="" src="'+u+'">':"";};
-  return '<header><small>靠北醫院・值班故事</small><h1>'+esc(storyTitle(win))+"</h1><p>"+storyDate().s+"・"+esc(MAPS[currentMap].name)+(S.story.wx?"・"+wxIcon(S.story.wx.k)+esc(wxText(S.story.wx)):"")+"・"+(win?"準時下班":"倒在"+esc(shiftName(S.wave)))+"</p></header>"+
+  return '<header><small>靠北醫院・值班故事</small><h1>'+esc(storyTitle(win))+"</h1><p>"+storyDate().s+"・"+esc(MAPS[currentMap].name)+(S.story.wx?"・"+wxIcon(S.story.wx.k)+esc(wxText(S.story.wx))+"・今日心情："+MOOD[wxMood(S.story.wx)]:"")+"・"+(win?"準時下班":"倒在"+esc(shiftName(S.wave)))+"</p></header>"+
     A.map(function(c){return "<section><h2>"+esc(c.h)+"</h2>"+c.b.map(function(x){return x.gap?'<hr>':x.pic?storyFig(x.pic):x.who?'<div class="say">'+face(x.who)+"<p><b>"+esc(TOWERS[x.who].name)+"</b>「"+esc(x.t)+"」</p></div>":"<p>"+esc(x.t)+"</p>";}).join("")+"</section>";}).join("")+
     '<section class="sum"><h2>團隊合作摘要</h2><div class="nums">'+Z.nums.map(function(n){return "<span><b>"+n[0]+"</b>"+n[1]+"</span>";}).join("")+"</div>"+
     mvpHTML(function(k,big){return storyFace(k,big);})+
@@ -4414,7 +4566,7 @@ function storyBody(win){
 }
 function storyText(win){
   var A=buildStory(win),Z=storySummary(win),n="\n";
-  return "《"+storyTitle(win)+"》"+n+"靠北醫院・值班故事　"+storyDate().s+"・"+MAPS[currentMap].name+(S.story.wx?"・"+wxText(S.story.wx):"")+n+n+
+  return "《"+storyTitle(win)+"》"+n+"靠北醫院・值班故事　"+storyDate().s+"・"+MAPS[currentMap].name+(S.story.wx?"・"+wxText(S.story.wx)+"・今日心情："+MOOD[wxMood(S.story.wx)]:"")+n+n+
     A.map(function(c){return "【"+c.h+"】"+n+c.b.filter(function(x){return !x.pic;}).map(function(x){return x.gap?"":x.who?TOWERS[x.who].name+"：「"+x.t+"」":x.t;}).join(n);}).join(n+n)+n+n+
     "【團隊合作摘要】"+n+Z.nums.map(function(q){return q[1]+" "+q[0];}).join("｜")+n+(Z.mvp?"本局 MVP："+Z.mvp.m.map(function(k){return TOWERS[k].name;}).join("＋")+"（"+Z.mvp.why.join("、")+"）"+n+Z.mvp.list.map(function(x){return x.t+"："+x.m.map(function(k){return TOWERS[k].name;}).join("＋")+"（"+x.s+"）"+n;}).join(""):"")+
     Z.combo.map(function(c){return "・"+c.n+"（"+c.m+"）"+c.c+" 次";}).join(n)+n+n+Z.crew.map(function(c){return "・"+c.n+" ×"+c.c+"，最高 Lv."+c.lv+"："+c.t;}).join(n)+n+
@@ -8843,7 +8995,7 @@ window.HospitalGame={state:function(){return S;},place:placeTower,start:startWav
 /* ================= 版本號 =================
    規則：ver.年月日.英文字母。每次更新都要改這一行；
    同一天第 1 版用 A，之後依序 B、C…Z，換日後從 A 重新開始。 */
-var APP_VERSION="ver.20261227.I";
+var APP_VERSION="ver.20261227.J";
 $("appVersion").textContent=APP_VERSION;
 /* ================= 開頭畫面 ================= */
 (function buildTitle(){

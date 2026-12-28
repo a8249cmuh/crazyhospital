@@ -277,6 +277,45 @@ summary { cursor: pointer; color: var(--ink); }
 .actions .go { flex-basis: 120px; } .actions .ghost { white-space: nowrap; }
 /* 手機直拿：視窗用滿螢幕，不擠在小小的遊戲畫面裡 */
 @media (max-width: 620px) and (orientation: portrait) { .overlay { position: fixed; z-index: 20; padding: 14px; } }
+/* ---------- 福利箱與手機按鍵 ----------
+   電腦：反擊、福利箱疊在遊戲畫面下緣。觸控裝置（html.touch-ui）：全部移到 #pad，不擋畫面。 */
+#btnBox { position: absolute; left: 10px; bottom: 10px; min-height: 46px; padding: 4px 14px 6px; font: inherit; font-weight: 700; font-size: 1rem; line-height: 1.25; color: var(--ink); background: var(--accent); border: 3px solid var(--ink); border-radius: 14px; cursor: pointer; }
+#btnBox small { display: block; font-size: .74rem; font-weight: 500; }
+#btnBox.got { animation: boxpop .5s ease-out; }
+@keyframes boxpop { 35% { transform: scale(1.18) rotate(-3deg); } }
+@media (prefers-reduced-motion: reduce) { #btnBox.got { animation: none; } }
+#pad { display: none; }
+.touch-ui .hint { display: none; }
+.touch-ui #pad { display: grid; gap: 10px; touch-action: none; -webkit-touch-callout: none; }
+.touch-ui #pad button { position: static; transform: none; width: 100%; height: 100%; min-height: 56px; margin: 0; padding: 4px 6px; font: inherit; font-weight: 700; font-size: 1.05rem; line-height: 1.25; color: var(--ink); background: var(--panel); border: 3px solid var(--ink); border-radius: 18px; touch-action: none; display: grid; place-content: center; justify-items: center; gap: 4px; }
+.touch-ui #pad #btnHit.on, .touch-ui #pad #btnBox { background: var(--accent); }
+.touch-ui #pad #btnHit.full { background: #ff8a5c; }
+.touch-ui #pad #btnBox.none { background: var(--field); border-color: var(--line); color: var(--muted); }
+.touch-ui #pad .mv { font-size: 1.35rem; }
+.touch-ui #pad .mv svg { width: 40px; height: 40px; }
+.touch-ui #pad #btnJump { background: #8fe0c4; } .touch-ui #pad #btnSlide { background: #ffd9a0; }
+.touch-ui #pad button.down { filter: brightness(.88); }
+/* 直拿：遊戲在上，按鍵用下面的空間 */
+.touch-ui #pad { flex: 1 1 0; min-height: 0; max-height: 400px; margin-top: auto; grid-template: "box hit" 72px "slide jump" minmax(90px, 1fr) / 1fr 1fr; }
+#btnBox { grid-area: box; } #btnHit { grid-area: hit; } #btnSlide { grid-area: slide; } #btnJump { grid-area: jump; }
+/* 平板橫放：按鍵排成一列 */
+@media (orientation: landscape) and (min-height: 561px) {
+  .touch-ui .stage { width: min(100%, calc((100dvh - 180px) * 16 / 9)); }
+  .touch-ui #pad { flex: none; height: 92px; margin-top: 0; grid-template: "slide box hit jump" 92px / 1.3fr 1fr 1fr 1.3fr; }
+}
+/* 手機橫拿：按鍵放在遊戲畫面左右兩側，拇指剛好按得到 */
+@media (orientation: landscape) and (max-height: 560px) {
+  .touch-ui body { padding-block: 6px; gap: 6px; }
+  .touch-ui .tools button { min-height: 34px; padding: 4px 10px; }
+  .touch-ui .stage { width: min(calc(100% - 216px), calc((100dvh - 54px) * 16 / 9)); }
+  .touch-ui #pad { position: absolute; margin: 0; max-height: none; left: max(8px, env(safe-area-inset-left, 0px)); right: max(8px, env(safe-area-inset-right, 0px)); top: 50px; bottom: max(8px, env(safe-area-inset-bottom, 0px)); pointer-events: none; grid-template: "box . hit" 2fr "slide . jump" 3fr / 100px 1fr 100px; }
+  .touch-ui #pad button { pointer-events: auto; font-size: .95rem; }
+  .touch-ui #pad .mv { font-size: 1.2rem; }
+  .touch-ui #pad #btnHit i { width: 20px; }
+  /* 橫拿高度小：福利社先擺商品，小劇場往下捲就看得到 */
+  .shopw { gap: 6px !important; } .panel.shopw { padding-top: 10px; } .shopw h2 { font-size: 1.15rem; text-align: center; margin-bottom: -30px; } .shopw .talk { order: 1; } .shopw .owned { order: 2; } .shopw .actions { order: 3; }
+  .touch-ui .overlay { position: fixed; z-index: 20; padding: 8px max(12px, env(safe-area-inset-right, 0px)) 8px max(12px, env(safe-area-inset-left, 0px)); }
+}
  .actions .ghost.go2 { border: 2px solid var(--ink); min-height: 46px; }
 </style>
 
@@ -294,10 +333,16 @@ summary { cursor: pointer; color: var(--ink); }
 <main class="stage" id="stage">
   <canvas id="game" aria-label="逃離醫院跑酷遊戲畫面" role="img"></canvas>
   <button id="btnHit" type="button" hidden><b>反擊</b><span><i></i><i></i><i></i></span></button>
+  <button id="btnBox" type="button" hidden><b></b><small></small></button>
   <div class="overlay" id="overlay">
     <div class="panel" id="panel"></div>
   </div>
 </main>
+
+<div id="pad" aria-label="觸控按鍵">
+  <button id="btnSlide" class="mv" type="button"><svg viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6v26M8 21l12 12 12-12"/></svg>滑行</button>
+  <button id="btnJump" class="mv" type="button"><svg viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 34V8M8 19L20 7l12 12"/></svg>跳躍</button>
+</div>
 
 <div class="book" id="book" role="dialog" aria-modal="true" aria-labelledby="bookTitle" hidden>
   <div class="bookP">
@@ -309,7 +354,7 @@ summary { cursor: pointer; color: var(--ink); }
 </div>
 
 <p class="hint">
-  <span class="kb"><b>空白鍵 / ↑</b> 跳躍（空中可再跳一次）　<b>↓ / S</b> 滑行　<b>F</b> 反擊　<b>P</b> 暫停　<b>B</b> 換曲目　<b>C</b> 換畫風　<b>1 / 2 / 3</b> 選道具　</span>
+  <span class="kb"><b>空白鍵 / ↑</b> 跳躍（空中可再跳一次）　<b>↓ / S</b> 滑行　<b>F</b> 反擊　<b>E</b> 開福利箱　<b>P</b> 暫停　<b>B</b> 換曲目　<b>C</b> 換畫風　<b>1 / 2 / 3</b> 選道具　</span>
   <span class="touch"><b>觸控</b> 點右半邊跳躍，點左半邊滑行，火氣夠了按「反擊」</span>
 </p>
 
@@ -317,10 +362,18 @@ summary { cursor: pointer; color: var(--ink); }
 <script>
 (() => {
 'use strict';
+/* ---------- 網域鎖 ----------
+   只在作者的網站（與本機測試）執行；放到別的網址只顯示說明，遊戲不啟動。
+   換網址時，改 HOSTS 這一行即可。 */
+const HOSTS = ['a8249cmuh.github.io', 'localhost', '127.0.0.1'], HOME = 'https://a8249cmuh.github.io/crazyhospital/';
+if (!HOSTS.includes(location.hostname)) {
+  document.body.innerHTML = `<main style="margin:auto;padding:24px;text-align:center;line-height:1.8"><h1>準時<span>下班</span></h1><p>這個網址沒有授權執行本遊戲。</p><p><a href="${HOME}">到官方網址玩</a></p></main>`;
+  return;
+}
 const W = 960, H = 540, GY = 430, PX = 170;
 const cv = document.getElementById('game');
 let ctx = cv.getContext('2d');
-const VER = 'ver.20261227.K';
+const VER = 'ver.20261228.A';
 let scale = 1;
 /* 畫風：A = 靠北醫院 Q 版，C = 病歷紙塗鴉。任何時候都能切，不影響遊戲進度 */
 let skin = 'A', role = 'it';
@@ -744,7 +797,7 @@ function reset() {
     stage: 1, banner: null, nextChestM: Math.round(d.stageM * 0.62), chests: [],
     combo: 0, comboMax: 0, comboFx: 0, dda: ddaBias, lastHitM: 0, hitStage: false, nextOrbM: 60, orbs: [], booms: [], intro: {},
     relics: {}, shield: d.shield + (role === 'nurse' ? 1 : 0), rerolls: 0, picked: [],
-    rageM: role === 'doc' ? 2 : 1, fly: [], cries: [], boss: null, lastBoss: null, bossDown: 0, smashed: 0, multi: 0, lastSmash: -9, punch: 0, nextBossM: rnd(150, 215) * d.ghostGap, chased: 0, bossMet: 0, mashMax: 0, throws: 0, ults: 0, jumpN: 0, slideN: 0, hurtN: 0, chestN: 0, boughtN: 0, log: [], got: [], rid: '', endStory: '', osQ: null, mut: null, mutAt: 15 + rnd(0, 5), shots: [], hits: [], cameo: null, beaten: 0, auntUsed: false, camY: 0, z: 1, sx: 0, chain: 0, slope: 0, pop: null,
+    rageM: role === 'doc' ? 2 : 1, fly: [], cries: [], boss: null, lastBoss: null, bossDown: 0, smashed: 0, multi: 0, lastSmash: -9, punch: 0, nextBossM: rnd(150, 215) * d.ghostGap, chased: 0, bossMet: 0, mashMax: 0, throws: 0, ults: 0, jumpN: 0, slideN: 0, hurtN: 0, chestN: 0, boxes: 0, shopN: 0, boughtN: 0, log: [], got: [], rid: '', endStory: '', osQ: null, mut: null, mutAt: 15 + rnd(0, 5), shots: [], hits: [], cameo: null, beaten: 0, auntUsed: false, camY: 0, z: 1, sx: 0, chain: 0, slope: 0, pop: null,
     ghost: null, trail: [], nextGhostM: rnd(85, 140) * d.ghostGap, ghostGrace: true, ghostsOut: 0, why: 'fall',
     p: { y: GY, vy: 0, onGround: true, jumps: 0, slide: 0, coyote: 0, buf: 0, queueSlide: false, wasGround: true },
     plats: [{ x: -600, w: 1900, y: GY, pts: [[-600, GY], [1300, GY]], slopes: [] }], obs: [], coinsL: [], parts: [], genX: 1300
@@ -757,7 +810,7 @@ const lerpKeys = (keys, p) => {
   for (let i = 1; i < keys.length; i++) if (p <= keys[i][0]) { const [a, va] = keys[i - 1], [b, vb] = keys[i]; return va + (vb - va) * ((p - a) / ((b - a) || 1)); }
   return keys[keys.length - 1][1];
 };
-// one stage = one wave: intro (sparse) -> engage -> chest zone (breather) -> peak (dense) -> release before the shop
+// one stage = one wave: intro (sparse) -> engage -> chest zone (breather) -> peak (dense) -> release before the next stage
 const SPACE_KEYS = [[0, 1.45], [0.1, 1.0], [0.55, 1.0], [0.6, 1.25], [0.66, 0.62], [0.88, 0.62], [0.93, 1.35], [1, 1.45]];
 const SPEED_KEYS = [[0, 0.94], [0.2, 1.0], [0.6, 1.03], [0.8, 1.09], [0.92, 1.05], [1, 0.94]];
 const phaseAt = px => { const s = D().stageM; return ((px / 40) % s) / s; };
@@ -935,6 +988,7 @@ addEventListener('keydown', e => {
   else if (e.code === 'KeyB') toggleTrack();
   else if (e.code === 'KeyC') toggleSkin();
   else if (e.code === 'KeyF') { hitDown = true; pressHit(); }
+  else if (e.code === 'KeyE') openBoxes();
 });
 cv.addEventListener('pointerdown', e => {
   if (state !== 'play') return;
@@ -1094,7 +1148,7 @@ function dayTalk() {
   markSeen(id(i)); sayTalk(l[i].t); return l[i].t;
 }
 const plain = l => l.map(s => { const m = /^(\w+):(.*)$/.exec(s); return m ? `${m[1] === 'os' ? '內心 OS' : WHO[m[1]] || m[1]}：${m[2]}` : s; }).join('\n');
-function shopTalk() { const day = dayTalk(); if (day) { rec('福利社', { story: '插曲' }); return talkHtml(day); } const l = SCENE_TALK[role], i = (G.stage - 2) % l.length; rec('福利社', { story: i + 1 }); markSeen(`s_${role}_${i}`); sayTalk(l[i]); return talkHtml(l[i]); }
+function shopTalk() { const day = dayTalk(); if (day) { rec('福利社', { story: '插曲' }); return talkHtml(day); } const l = SCENE_TALK[role], fresh = l.findIndex((_, k) => !seen[`s_${role}_${k}`]), i = fresh >= 0 ? fresh : (G.shopN - 1) % l.length; rec('福利社', { story: i + 1 }); markSeen(`s_${role}_${i}`); sayTalk(l[i]); return talkHtml(l[i]); }
 function endTalk() { const day = dayTalk(); if (day) { G.endStory = plain(day); return talkHtml(day); } const l = END_TALK[role], fresh = l.map((_, i) => i).filter(i => !seen[`e_${role}_${i}`]), i = fresh.length ? fresh[0] : Math.floor(Math.random() * l.length); markSeen(`e_${role}_${i}`); sayTalk(l[i]); G.endStory = l[i].map(s => { const m = /^(\w+):(.*)$/.exec(s); return m ? `${m[1] === 'os' ? '內心 OS' : WHO[m[1]] || m[1]}：${m[2]}` : s; }).join('\n'); return talkHtml(l[i]); }
 /* ---------- 內心 OS ----------
    BOSS_OS：對上每位大咖之後的心聲，w = 打退、l = 沒打退。
@@ -1359,6 +1413,9 @@ function show(html, wide) {
   const b = panel.querySelector('.go'); if (b) b.focus({ preventScroll: true });
 }
 function hide() { overlay.hidden = true; }
+// 視窗突然跳出時，手指可能還在按跳躍或反擊：剛打開的瞬間不收點擊，避免誤選
+let guardT = -1e9; const guard = () => { guardT = performance.now(); };
+overlay.addEventListener('click', e => { if (performance.now() - guardT < 450) { e.preventDefault(); e.stopPropagation(); } }, true);
 const meters = () => Math.floor(G.cam / 40);
 const score = () => Math.round((meters() + G.earned * G.coinVal) * D().mult);
 const relicList = () => ITEMS.filter(r => lv(r.id) > 0).map(r => `${r.name}${lv(r.id) > 1 ? ' Lv' + lv(r.id) : ''}`);
@@ -1412,9 +1469,10 @@ function pause() {
   Music.setLevel(0.3);
   Music.suspend();
   show(`<h2>暫停</h2><p>休息一下，準備好再繼續。</p>
-    <div class="actions"><button class="go" id="goBtn" type="button">繼續</button><button class="ghost" id="setBtn" type="button">設定與玩法</button><button class="ghost" id="menuBtn" type="button">回主選單</button></div>`);
+    <div class="actions"><button class="go" id="goBtn" type="button">繼續</button>${G.boxes ? `<button class="ghost go2" id="boxBtn" type="button">開福利箱 ×${G.boxes}</button>` : ''}<button class="ghost" id="setBtn" type="button">設定與玩法</button><button class="ghost" id="menuBtn" type="button">回主選單</button></div>`);
   document.getElementById('setBtn').onclick = () => openBook();
   document.getElementById('goBtn').onclick = resume;
+  const bb = document.getElementById('boxBtn'); if (bb) bb.onclick = openBoxes;
   document.getElementById('menuBtn').onclick = menu;
   btnPause.textContent = '繼續';
 }
@@ -1443,12 +1501,12 @@ function die(why) {
   const items = relicList(), tale = endTalk(), did = [G.smashed ? `打飛 ${G.smashed} 件小鳥事` : '', G.bossDown ? `${G.bossDown} 個大咖向你求饒` : ''].filter(Boolean).join('，');
   runSave(WHY[why], G.endStory);
   setTimeout(() => {
-    if (state !== 'dead') return;
+    if (state !== 'dead') return; guard();
     show(`
       <h2>${isBest ? '新紀錄！' : WHY[G.why]}</h2>
       <div class="stats"><div><b>${meters()}</b><small>公尺</small></div><div><b>${G.earned}</b><small>金幣</small></div><div><b>${sc}</b><small>總分</small></div></div>
       <p><b>${escH(nick)}</b> · ${ROLES[role].name} · ${D().name} · 抵達第 ${G.stage} 關${isBest ? ' · ' + WHY[G.why] : ''}${G.ghostsOut ? ' · 甩掉 ' + G.ghostsOut + ' 個追兵' : ''}${G.beaten ? '（其中 ' + G.beaten + ' 個被你罵跑）' : ''}${items.length ? ' · 護班符：' + items.join('、') : ''}</p>
-      ${did ? `<p>${did}。</p>` : ''}${tale}
+      ${did ? `<p>${did}。</p>` : ''}${G.boxes ? `<p>還有 ${G.boxes} 個福利箱沒開。下次可以先開來變強。</p>` : ''}${tale}
       <p class="best">${D().name}最高分：${getBest()}</p>
       <div class="actions"><button class="go" id="goBtn" type="button">再跑一次</button><button class="ghost go2" id="taleBtn" type="button">看故事${G.got.some(q => q[1]) ? '<em>新</em>' : ''}</button><button class="ghost" id="menuBtn" type="button">更換難度</button></div>`);
     document.getElementById('goBtn').onclick = start;
@@ -1479,13 +1537,13 @@ function renderPick() {
   show(`<h2>宵夜到了</h2>
     <p>三選一，護班符會一路保你到這局結束。</p>
     <div class="cards">${cards}</div>
-    <div class="actions">${G.rerolls ? `<button class="ghost" id="rerollBtn" type="button">重抽（剩 ${G.rerolls} 次，按 R）</button>` : ''}
+    <div class="actions">${G.rerolls ? `<button class="ghost" id="rerollBtn" type="button">重抽（剩 ${G.rerolls} 次${keyTip('，按 R')}）</button>` : ''}
     <span class="owned">${have.length ? '已有：' + have.join('、') : '目前兩手空空'}</span></div>`, true);
   panel.querySelectorAll('.card').forEach(b => b.onclick = () => pickRelic(+b.dataset.i));
   const rr = document.getElementById('rerollBtn'); if (rr) rr.onclick = reroll;
 }
 function openPick() {
-  state = 'pick';
+  state = 'pick'; guard();
   Music.setLevel(0.45); Music.sfx('chest');
   rollOffer(); renderPick();
 }
@@ -1517,10 +1575,18 @@ function pickRelic(i) {
 }
 
 
-/* shop after each cleared stage: spend coins on gear and affixes */
+/* 福利箱：每過一關存 1 箱，不會自動跳出。玩家按「福利箱」（E）才打開福利社，一次開完。
+   多存的箱子不會浪費：第 2 箱起，每箱送 1 次免費換貨。被追時打開，等於躲進福利社甩掉追兵。 */
+function openBoxes() {
+  if ((state !== 'play' && state !== 'pause') || !G.boxes || G.cameo) return;
+  if (state === 'pause') { Music.resume(); btnPause.textContent = '暫停'; }
+  const n = G.boxes; G.boxes = 0; G.shopN++;
+  if (G.ghost) ghostGone('躲進福利社了！');
+  openShop(n);
+}
 let shop = null;
 const priceOf = it => Math.max(5, Math.round(it.price * (1 + 0.5 * lv(it.id)) * (1 + 0.08 * (G.stage - 2)) * G.discount));
-const refreshCost = () => G.rerolls > 0 ? 0 : 15 + 10 * shop.refreshes;
+const refreshCost = () => shop.free > 0 || G.rerolls > 0 ? 0 : 15 + 10 * shop.refreshes;
 function rollShop() {
   const bag = ITEMS.filter(r => canGet(r));
   const slots = [];
@@ -1537,19 +1603,19 @@ function renderShop() {
     return `<button class="card" data-i="${i}" type="button" ${can ? '' : 'disabled'}>${icoTag(it)}<span class="ct"><b>${it.name}</b><em>${kindOf(it)} · ${l ? `Lv ${l} → ${l + 1}` : '新'}</em><i>${it.note}</i><small>${it.desc()}</small><span class="price">${sl.sold ? '已購買' : cost + ' 金幣'}</span></span><kbd>${i + 1}</kbd></button>`;
   }).join('');
   const have = relicList(), rc = refreshCost();
-  show(`<h2>第 ${G.stage - 1} 關完成</h2>
-    <div class="shophead"><span>員工福利社</span><span class="wallet">持有金幣 ${G.coins}</span></div>
+  show(`<h2>員工福利社</h2>
+    <div class="shophead"><span>開了 ${shop.n} 個福利箱</span><span class="wallet">持有金幣 ${G.coins}</span></div>
     ${shop.talk}
     <div class="cards shop">${cards || '<p>沒有可以購買的商品了。</p>'}</div>
     <span class="owned">${have.length ? '已有：' + have.join('、') : '目前兩手空空'}${G.shield ? ' · 護盾 ' + G.shield : ''}</span>
-    <div class="actions"><button class="ghost" id="refreshBtn" type="button" ${rc === 0 || G.coins >= rc ? '' : 'disabled'}>請老闆換貨（${rc === 0 ? '免費，用 1 次花花班' : rc + ' 金幣'}，按 R）</button><button class="go" id="goBtn" type="button">出發，第 ${G.stage} 關</button></div>`, true); panel.classList.add('shopw');
+    <div class="actions"><button class="ghost" id="refreshBtn" type="button" ${rc === 0 || G.coins >= rc ? '' : 'disabled'}>請老闆換貨（${shop.free > 0 ? `免費，剩 ${shop.free} 次` : rc === 0 ? '免費，用 1 次花花班' : rc + ' 金幣'}${keyTip('，按 R')}）</button><button class="go" id="goBtn" type="button">繼續跑</button></div>`, true); panel.classList.add('shopw');
   panel.querySelectorAll('.card').forEach(b => b.onclick = () => buyItem(+b.dataset.i));
   document.getElementById('refreshBtn').onclick = refreshShop;
   document.getElementById('goBtn').onclick = leaveShop;
 }
-function openShop() {
-  state = 'shop';
-  shop = { slots: [], refreshes: 0 };
+function openShop(n) {
+  state = 'shop'; guard();
+  shop = { slots: [], refreshes: 0, n, free: n - 1 };
   Music.setLevel(0.4); Music.sfx('chest');
   shop.talk = shopTalk(); runSave('進行中');
   rollShop(); renderShop();
@@ -1567,14 +1633,13 @@ function buyItem(i) {
 function refreshShop() {
   if (state !== 'shop') return;
   const rc = refreshCost();
-  if (rc === 0) G.rerolls--; else if (G.coins >= rc) { G.coins -= rc; shop.refreshes++; } else return;
+  if (shop.free > 0) shop.free--; else if (rc === 0) G.rerolls--; else if (G.coins >= rc) { G.coins -= rc; shop.refreshes++; } else return;
   rollShop(); renderShop();
 }
 function leaveShop() {
   if (state !== 'shop') return;
   state = 'play'; hide(); Music.hush();
   if (G.lastCol) gainFx();
-  G.banner = bannerFor(G.stage);
   G.inv = Math.max(G.inv, 1.2);
   Music.setLevel(1);
   last = performance.now();
@@ -1698,15 +1763,15 @@ function mantleTo(pl) {
 }
 function stageClear() {
   rec('過關', { stage: G.stage - 1, coins: G.coins });
-  if (G.boss) { if (!G.boss.end && G.boss.rel < W + 20) { rec('BOSS 跑掉', { name: BOSSES[G.boss.k].name, hits: G.boss.n }); bossOS(G.boss.k, false); } G.boss = null; Music.setChase(0); scheduleBoss(); }
-  G.mut = null; G.mutAt = Math.max(G.mutAt, G.t + 4);
-  if (G.ghost) ghostGone('躲進福利社了！');
   if (!G.hitStage) G.dda = Math.min(1, G.dda + 0.2);
   G.hitStage = false;
   const iv = lv('interest');
   if (iv) G.coins += Math.min(20 * iv, Math.floor(G.coins * 0.1 * iv));
   if (lv('repair') && G.shield < 2) G.shield++;
-  openShop();
+  // 只發箱子、不停下來；追兵和 BOSS 也照常跟著跑
+  G.boxes++; G.boxFx = 1; G.banner = bannerFor(G.stage);
+  G.pop = { t: 0, s: '福利箱 +1，想開再開' }; Music.sfx('chest');
+  runSave('進行中');
 }
 function comboUp(wx) {
   if (G.ghost) G.ghost.d += 26;
@@ -1888,15 +1953,40 @@ function auntSave() {
 }
 // 反擊按鈕同時是火氣表
 const btnHit = document.getElementById('btnHit'); let hitKey = '';
+const btnBox = document.getElementById('btnBox'), pad = document.getElementById('pad');
+// 觸控介面：手機平板一開始就啟用；觸控筆電則在第一次用手指碰畫面時啟用
+let touchUI = false; const keyTip = s => touchUI ? '' : s;
+function useTouch() { if (touchUI) return; touchUI = true; document.documentElement.classList.add('touch-ui'); pad.append(btnBox, btnHit); hitKey = boxKey = ''; }
+let boxKey = '';
+function syncBox() {
+  const n = G.boxes || 0, on = state === 'play' || state === 'pause', k = `${n}${on}${touchUI}`;
+  if (G.boxFx) { G.boxFx = 0; btnBox.classList.remove('got'); void btnBox.offsetWidth; btnBox.classList.add('got'); }
+  if (k === boxKey) return; boxKey = k;
+  btnBox.hidden = !touchUI && !(on && n); btnBox.classList.toggle('none', !n); btnBox.setAttribute('aria-disabled', !n);
+  btnBox.firstChild.textContent = `福利箱 ×${n}${keyTip(' (E)')}`; btnBox.lastChild.textContent = n > 1 ? `送 ${n - 1} 次換貨` : n ? '想開再開' : '過關就有';
+}
 function syncHit() {
-  const show = state === 'play' || state === 'pause', r = G.rageM, fight = G.boss && !G.boss.end && G.boss.rel < W + 20, key = `${show}${fight}${Math.floor(r * 12)}`;
+  syncBox();
+  const show = touchUI || state === 'play' || state === 'pause', r = G.rageM, fight = G.boss && !G.boss.end && G.boss.rel < W + 20, key = `${show}${fight}${Math.floor(r * 12)}`;
   if (key === hitKey) return; hitKey = key; btnHit.hidden = !show;
   btnHit.classList.toggle('on', (r >= 1 || fight) && r < 3); btnHit.classList.toggle('full', r >= 3);
-  btnHit.firstChild.textContent = r >= 3 ? '大絕！ (F)' : fight ? '狂按！ (F)' : r >= 1 ? '反擊 (F)' : '累積火氣中';
+  btnHit.firstChild.textContent = r >= 3 ? '大絕！' + keyTip(' (F)') : fight ? '狂按！' + keyTip(' (F)') : r >= 1 ? '反擊' + keyTip(' (F)') : '累積火氣中';
   btnHit.querySelectorAll('i').forEach((e, i) => e.style.setProperty('--f', Math.max(0, Math.min(1, r - i)) * 100 + '%'));
 }
-btnHit.addEventListener('pointerdown', e => { e.preventDefault(); hitDown = true; pressHit(); });
-for (const n of ['pointerup', 'pointercancel', 'blur']) addEventListener(n, () => { hitDown = false; });
+// 兩手會同時按：只有按著反擊的那根手指放開，才停止連打
+let hitId = null;
+btnHit.addEventListener('pointerdown', e => { e.preventDefault(); hitId = e.pointerId; hitDown = true; pressHit(); });
+for (const n of ['pointerup', 'pointercancel']) addEventListener(n, e => { if (e.pointerId === hitId) { hitDown = false; hitId = null; } });
+addEventListener('blur', () => { hitDown = false; hitId = null; });
+document.getElementById('btnJump').addEventListener('pointerdown', e => { e.preventDefault(); pressJump(); });
+document.getElementById('btnSlide').addEventListener('pointerdown', e => { e.preventDefault(); pressSlide(); });
+// 觸控用 touchend 並擋掉後續的 click，否則同一下會點到剛打開的福利社
+btnBox.addEventListener('touchend', e => { e.preventDefault(); openBoxes(); });
+btnBox.addEventListener('click', () => { openBoxes(); btnBox.blur(); });
+for (const b of pad.children) { b.addEventListener('pointerdown', () => b.classList.add('down')); for (const n of ['pointerup', 'pointercancel', 'pointerleave']) b.addEventListener(n, () => b.classList.remove('down')); }
+pad.addEventListener('contextmenu', e => e.preventDefault());
+if (matchMedia('(pointer: coarse)').matches) useTouch();
+addEventListener('pointerdown', e => { if (e.pointerType === 'touch') useTouch(); }, true);
 addEventListener('keyup', e => { if (e.code === 'KeyF') hitDown = false; });
 function scheduleGhost() { G.nextGhostM = meters() + rnd(110, 280) * D().ghostGap; }
 function spawnGhost() {
@@ -1986,7 +2076,7 @@ function update(dt) {
   G.cam += G.speed * dt;
   Music.setIntensity((G.speed / G.slow / (1 + G.slope) - d.base) / (d.max - d.base));
   const st = stageAt(G.cam);
-  if (st > G.stage) { G.stage = st; stageClear(); return; }
+  if (st > G.stage) { G.stage = st; stageClear(); }
   const wx = G.cam + PX;
   // every 80 m without a hit nudges the hidden difficulty up
   while (meters() - G.lastHitM >= 80) { G.lastHitM += 80; G.dda = Math.min(1, G.dda + 0.08); }
@@ -2784,9 +2874,9 @@ const cvs = (id, w, h, cls = '') => `<canvas class="demo ${cls}" data-demo="${id
 const step = (id, t, x) => `<div class="gR">${cvs(id, 460, 222)}<div><h3>${t}</h3><p>${x}</p></div></div>`;
 const PAGES = {
   play: ['玩法', () => `<p class="lead">17:30 了。一路往右跑，跑越遠分數越高。跌倒、踩空、撞牆，或被抓回去加班，這局就結束。</p>
-    ${step('jump', '跳過去', '按<kbd>空白鍵</kbd>或<kbd>↑</kbd>。手機點畫面<b>右半邊</b>。看到綠色邊線的東西，都可以站上去。')}
+    ${step('jump', '跳過去', '按<kbd>空白鍵</kbd>或<kbd>↑</kbd>。手機按<b>跳躍</b>鈕，或點畫面右半邊。看到綠色邊線的東西，都可以站上去。')}
     ${step('double', '空中再跳一次', '跳起來後再按一次。遇到大缺口或高台，先跳，快落下時再補第二下。')}
-    ${step('slide', '蹲低滑過去', '按<kbd>↓</kbd>或<kbd>S</kbd>。手機點畫面<b>左半邊</b>。在空中按，會快速落地。')}
+    ${step('slide', '蹲低滑過去', '按<kbd>↓</kbd>或<kbd>S</kbd>。手機按<b>滑行</b>鈕，或點畫面左半邊。在空中按，會快速落地。')}
     ${step('slope', '下坡滑行會加速', '地上有箭頭的就是下坡。滑下去會一路加速，是甩開追兵最好的時機。')}
     ${step('chase', '後面有人在追', '不定時會出現追兵。跑得順就能拉開距離，撞到東西會被追近。第一次被抓只扣一半金幣，之後沒有護盾就要留下來加班。')}
     ${step('hit', '火氣夠了就反擊', '通過障礙、吃金幣會累積<b>火氣</b>。花 1 格按<kbd>F</kbd>丟東西：有追兵打追兵，沒有就清掉前方的障礙。把頭上的紅格打光，追兵會被你罵跑。')}
@@ -2794,9 +2884,9 @@ const PAGES = {
     ${step('boss', 'BOSS 級鳥事，狂按 F', '不定時會有大咖在前面擋路。這時按<kbd>F</kbd><b>不花火氣</b>，盡量打，按住也會自動連打。打到後面牠會開始求饒。')}
     ${step('ult', '存滿 3 格，放大絕', '清空眼前的障礙，再重擊追兵。每個角色的大絕不同。')}
     ${step('chest', '跳起來拿宵夜', '每關有一袋宵夜，飄在光柱下面。拿到後從三個<b>護班符</b>選一個，效果到這局結束。')}
-    ${step('shop', '過關後逛福利社', '每過一關可以用金幣買護班符和院內福利。不滿意可以請老闆換貨。')}
-    <h3 class="gT">這局會一直循環</h3><div class="loop"><span>跑出節奏</span><span>累積火氣與金幣</span><span>反擊、拿宵夜</span><span>逛福利社變強</span></div>
-    <h3 class="gT">按鍵一覽</h3><div class="keysG">${[['空白鍵 ↑ W', '跳躍'], ['↓ S', '滑行'], ['F', '反擊／大絕'], ['P Esc', '暫停'], ['1 2 3', '選道具'], ['R', '重抽／換貨'], ['C', '換畫風'], ['B', '換曲目'], ['M', '音樂開關']].map(k => `<div><kbd>${k[0]}</kbd>${k[1]}</div>`).join('')}</div>`],
+    ${step('shop', '福利箱，想開再開', '每過一關存 1 個<b>福利箱</b>，不會打斷跑步。按<kbd>E</kbd>或<b>福利箱</b>鈕，就能進福利社用金幣買護班符和院內福利。可以存著一起開，第 2 箱起每箱送 1 次免費換貨。被追時打開，還能甩掉追兵。')}
+    <h3 class="gT">這局會一直循環</h3><div class="loop"><span>跑出節奏</span><span>累積火氣與金幣</span><span>反擊、拿宵夜</span><span>開福利箱變強</span></div>
+    <h3 class="gT">按鍵一覽</h3><div class="keysG">${[['空白鍵 ↑ W', '跳躍'], ['↓ S', '滑行'], ['F', '反擊／大絕'], ['E', '開福利箱'], ['P Esc', '暫停'], ['1 2 3', '選道具'], ['R', '重抽／換貨'], ['C', '換畫風'], ['B', '換曲目'], ['M', '音樂開關']].map(k => `<div><kbd>${k[0]}</kbd>${k[1]}</div>`).join('')}</div>`],
   role: ['角色', () => Object.entries(ROLES).map(([k, v]) => `<div class="gR role">${cvs('role_' + k, 1, 1, 'sq')}<div><h3>${v.name}${k === role ? '<small>目前選擇</small>' : ''}</h3><p><b>天賦</b>　${v.desc}。</p><p><b>反擊</b>　${{ nurse: '丟出大針筒。', it: '把鍵盤甩出去。', diet: '連射三顆珍珠。', doc: '把第五杯咖啡潑出去。', aunt: '藍白拖伺候。' }[k]}</p><p><b>大絕</b>　「${ULT[k].say}」${{ nurse: '護理長登場喬班。', it: '全院斷線。', diet: '放老虎出來。', doc: '肝膽相照。', aunt: '一車推過去。' }[k]}</p><p class="q">「${LINES[k][0]}」</p></div></div>`).join('') + '<p class="note">五個大絕的威力相同，差別在天賦。新手建議從護理師開始，多一層護盾比較安心。</p>'],
   map: ['場景與障礙', () => `<h3 class="gT first">四個場景輪流出現</h3><div class="g2">${TERRAINS.map((t, i) => `<div class="gC">${cvs('scene_' + i, 460, 222)}<h3>${t.name}</h3><p>${['高低起伏，熟悉節奏的地方。', '一路往上爬，上坡會變慢。', '缺口多、小平台多，起跳要準。', '大段下坡，速度最快。'][i]}</p></div>`).join('')}</div>
     <h3 class="gT">障礙</h3><p class="note">「第幾關登場」依目前難度（${D().name}）計算。</p><div class="g3">${OBS_INFO.map(([k, n, tag, x]) => { const ty = TYPES.find(q => q.t === k), u = k === 'awning' ? 2 : k === 'plank' ? hStage() : ty ? eff(ty) : 1; return `<div class="gC">${cvs('obs_' + k, 220, 190)}<h3>${n}<em>${tag}</em></h3><p>${x}</p><small>第 ${u} 關登場</small></div>`; }).join('')}</div>

@@ -380,7 +380,7 @@ summary { cursor: pointer; color: var(--ink); }
 const W = 960, H = 540, GY = 430, PX = 170;
 const cv = document.getElementById('game');
 let ctx = cv.getContext('2d');
-const VER = 'ver.20261229.C';
+const VER = 'ver.20261229.D';
 let scale = 1;
 /* 畫風：A = 靠北醫院 Q 版，C = 病歷紙塗鴉。任何時候都能切，不影響遊戲進度 */
 let skin = 'A', role = 'it';
@@ -1137,7 +1137,7 @@ function updateMutter(dt) {
 let tales = {}; try { tales = JSON.parse(localStorage.getItem('offduty-run-tales') || '{}') || {}; } catch (e) {}
 const saveTales = () => { try { localStorage.setItem('offduty-run-tales', JSON.stringify(tales)); } catch (e) {} };
 const tagOf = q => { if (q.kind !== 'BOSS心聲') return q.kind === '內心OS' ? '內心 OS' : q.kind; const [b, w] = q.cond.split('_'); return `${BOSSES[b] ? BOSSES[b].name : 'BOSS'}・${w === 'w' ? '打退' : '沒打退'}`; };
-function keep(g, ro, q) { const old = tales[q.code]; if (g && g.rid && !g.got.some(x => x[0] === q.code)) g.got.push([q.code, !old]); tales[q.code] = [ro, tagOf(q), q.text]; saveTales(); }
+function keep(g, ro, q) { const old = tales[q.code]; if (g && g.rid && !g.got.some(x => x[0] === q.code)) g.got.push([q.code, !old, G === g ? G.stage : g.stage]); tales[q.code] = [ro, tagOf(q), q.text]; saveTales(); }
 // 頁面版：舊版只記代號，補上內容
 if (LOCAL) { let old = {}; try { old = JSON.parse(localStorage.getItem('offduty-run-story') || '{}') || {}; } catch (e) {} for (const q of LOCAL) if (old[q.code] && !tales[q.code] && q.role !== 'all') tales[q.code] = [q.role, tagOf(q), q.text]; }
 const talkHtml = l => `<div class="talk">${l.map(s => { if (s.startsWith('os:')) return `<p class="say os"><b>內心 OS</b><span>${escH(s.slice(3))}</span></p>`; const m = /^(\w+):(.*)$/.exec(s); return m && WHO[m[1]] ? `<p class="say"><b class="w-${m[1]}">${WHO[m[1]]}</b><span>${escH(m[2])}</span></p>` : `<p>${escH(s)}</p>`; }).join('')}</div>`;
@@ -1273,13 +1273,37 @@ function report(status, story) {
     stats: { comboMax: G.comboMax, mobsSmashed: G.smashed, chasers: G.chased, chasersEscaped: G.ghostsOut - G.beaten, chasersBeaten: G.beaten, bosses: G.bossMet, bossesBeaten: G.bossDown, bestMash: G.mashMax, throws: G.throws, ultimates: G.ults, jumps: G.jumpN, slides: G.slideN, hitsTaken: G.hurtN, chests: G.chestN, bought: G.boughtN, auntSaved: !!G.auntUsed, robbed: !G.ghostGrace },
     charms: ITEMS.filter(r => lv(r.id) > 0).map(r => r.name + (lv(r.id) > 1 ? ' Lv' + lv(r.id) : '')), log: G.log };
 }
+/* 時鐘下面那行小字：下班路上的內心話，約 6 秒換一句。想加句子直接加在這裡，每句 12 個字以內 */
+const CLOCK_OS = {
+  early: ['好想吃鹹酥雞呀', '約會要遲到了', '火鍋店要打烊了', '電影開演了吧', '說好今天準時的', '手搖飲還點得到嗎', '健身房月費白繳了', '晚餐到底吃什麼', '公車剛走一班', '家裡的貓在等我', '先別接電話', '假裝沒看到群組', '便利商店也可以', '今天明明沒值班'],
+  over: ['老闆到底有完沒完啊', '加班費呢？', '鹹酥雞收攤了啦', '火鍋變宵夜了', '約會對象已讀了', '明天還要早班', '我的青春在醫院', '再五分鐘就好…騙誰', '家裡以為我失蹤了', '這叫責任制嗎', '外送員都下班了', '貓已經自己睡了', '追劇進度落後三季', '腳不是我的了'],
+  night: ['天是不是快亮了', '早餐店要開了', '乾脆直接上早班', '我是誰我在哪', '打卡鐘都睡著了', '咖啡已經沒有用了', '月亮也想下班', '昨天的我還沒下班', '夢到自己在上班', '排班的人在睡覺吧'],
+  chase: ['不要叫我的名字！', '我已經打卡了！', '看不到我看不到我', '有事明天再說！', '那不是我的業務！', '我手機沒電了！']
+};
+let clockOS = { s: '', k: '', at: 0, g: null };
+function clockLine(mins) {
+  const k = G.ghost ? 'chase' : G.lateM !== undefined ? 'night' : mins > 60 ? 'over' : 'early', c = clockOS;
+  if (c.g !== G) clockOS = { s: '該下班了', k, at: G.t, g: G };                                   // 每局開場先提醒一次
+  else if (c.k !== k || G.t - c.at > 6) clockOS = { s: k === 'over' && c.k === 'early' ? '加班中' : draw1('clock_' + k, CLOCK_OS[k]), k, at: G.t, g: G };
+  return clockOS.s;
+}
 const clockText = () => { const m = 30 + Math.floor(G.t / 4); return `${17 + Math.floor(m / 60)}:${String(m % 60).padStart(2, '0')}`; };
+/* 整篇故事：把這次登入每一局看到的段落，照順序接成一篇看得懂的文章，放在 gamedata.playerdata.story。
+   只收玩家真的看過的段落。 */
+const netTales = {};
+function taleText(g, r) {
+  const say1 = s => { if (s.startsWith('os:')) return `（內心）${s.slice(3)}`; const m = /^(\w+):(.*)$/.exec(s); return m && WHO[m[1]] ? `${WHO[m[1]]}：「${m[2]}」` : s; };
+  const l = g.got.filter(q => tales[q[0]]).map(q => `【${tales[q[0]][1]}・第 ${q[2] || 1} 關】\n${rowsOf(tales[q[0]][2]).map(say1).join('\n')}`);
+  return l.length ? `◎ ${r.startedAt}　${r.job}（${r.difficulty}）\n${l.join('\n\n')}\n—— ${r.clock}，${r.status}，跑了 ${r.meters} 公尺，${r.score} 分` : '';
+}
+const wholeStory = () => netRuns.map(r => netTales[r.runId]).filter(Boolean).join('\n\n');
 // 存這一局：放進這次登入的紀錄裡，再更新同一筆 gamedata。過程明細只留最近 3 局，其餘保留成績、統計和故事
 function runSave(status, story) {
   if (!NET || !G || !G.rid || !netU) return; const r = report(status, story), i = netRuns.findIndex(q => q.runId === r.runId);
   if (i < 0) netRuns.push(r); else netRuns[i] = r; if (netRuns.length > 60) netRuns.shift(); netRuns.slice(0, -3).forEach(q => { delete q.log; });
+  netTales[r.runId] = taleText(G, r);
   const top = netRuns.reduce((a, b) => b.score > a.score ? b : a); G.savedAt = status;
-  netAdd('data', netU, { playerid: nick || '無名氏', playerdata: { uuid: netU, deviceId: deviceId(), nickname: nick, version: VER, status, loginAt, updatedAt: twTime(), runCount: netRuns.length, bestScore: top.score, bestMeters: top.meters, bestJob: top.job, playMinutes: Math.round(netRuns.reduce((a, b) => a + b.runMinutes, 0) * 10) / 10, runs: netRuns } });
+  netAdd('data', netU, { playerid: nick || '無名氏', playerdata: { uuid: netU, deviceId: deviceId(), nickname: nick, version: VER, status, loginAt, updatedAt: twTime(), runCount: netRuns.length, bestScore: top.score, bestMeters: top.meters, bestJob: top.job, playMinutes: Math.round(netRuns.reduce((a, b) => a + b.runMinutes, 0) * 10) / 10, story: wholeStory(), runs: netRuns } });
 }
 const RUNNING = ['play', 'pause', 'pick', 'shop', 'draw'], playing = () => !!(NET && G && G.rid && RUNNING.includes(state));
 function runLeave() { if (playing() && G.savedAt !== '離開') { rec('離開'); runSave('離開'); } }
@@ -1992,6 +2016,21 @@ function banish(text, extra = 0) {
   dropCoins(G.cam + PX + 260, G.p.y - 40, 5);
   ghostGone(text, extra);
 }
+/* 裝忙文件夾：被追、火氣不到 1 格又沒護盾時，路上一定會出現一份。碰到就能「裝忙」騙過追兵，每次被追限一份。 */
+function putFolder(g, wx) {
+  let alt = null;
+  for (let x = wx + Math.max(760, G.speed * 1.1); x < wx + 1900 && x < G.genX - 60; x += 36) {
+    const pl = platAt(x); if (!pl || pl.kind === 'lift' || x < pl.x + 50 || x > pl.x + pl.w - 50) continue;
+    if (G.obs.some(o => o.type !== 'mob' && x > o.x - 130 && x < o.x + o.w + 110)) continue;
+    const q = { x, y: groundAt(pl, x) - 36, got: false, kind: 'busy' }; if (!pl.thin) { alt = q; break; } alt = alt || q;
+  }
+  if (alt) { g.help = 1; G.orbs.push(alt); }
+}
+function actBusy() {
+  Music.sfx('pick'); burst(PX, G.p.y - 34, 16, 'rgba(120,190,255,'); G.pop = { t: 0, s: '拿起文件夾，裝忙成功！' }; rec('裝忙');
+  const g = G.ghost; if (!g) { G.coins += 5; G.earned += 5; return; }
+  g.d = Math.min(GHOST_MAX, g.d + 150); if (g.cap) g.cap = Math.max(g.cap, g.d); g.stun = 2.6; g.say = '喔…在忙喔？';
+}
 function updateGhost(dt, wx, down) {
   const g = G.ghost, ph = phaseAt(G.cam);
   if (g && !g.said) { g.said = 1; say(g.kind, FOES[g.kind].hi.replace(/[「」]/g, ''), 'foe'); }
@@ -2000,6 +2039,7 @@ function updateGhost(dt, wx, down) {
     return false;
   }
   g.t += dt;
+  if (!g.help && g.t > 0.8 && G.rageM < 1 && !G.shield) putFolder(g, wx);
   const dda = G.dda < 0 ? 1 + 0.3 * G.dda : 1 + 0.2 * G.dda;                  // 0.7 .. 1.2 倍
   let v = D().ghostSpd * (1 + Math.min(0.7, 0.08 * night())) * dda * (1 - 0.25 * lv('amulet')) * Math.min(1, g.t / 1.2);
   if (g.red) v *= 1.45 + 1.25 * Math.sin(g.t * 3.1);
@@ -2123,6 +2163,7 @@ function update(dt) {
       if (wx + 12 > o.x && wx - 12 < o.x + o.w && prev <= o.top + 10 && p.y >= o.top) cand(o.top, o);
     }
   }
+  if (landPl && landPl.thin && !landPl.hop) { landPl.hop = 1; if (G.ghost) G.ghost.d += 22; }      // 大夜班的平台路段沒有障礙可跨，改成每跳上一片就拉開一點
   if (landPl && !landObj && landPl.crumble && landPl.touchT === undefined) { landPl.touchT = G.t; Music.sfx('land'); }
   p.wasGround = p.onGround;
   if (landObj && landObj.type === 'awning') {        // 遮陽棚：彈射
@@ -2193,7 +2234,7 @@ function update(dt) {
   updateBoss(dt, wx); updateMutter(dt);
   updateCamera(dt);
   for (const orb of G.orbs) {
-    if (!orb.got && Math.abs(orb.x - wx) < 32 && Math.abs(orb.y - cy) < 44) { orb.got = true; G.shield = Math.min(4, G.shield + 1); Music.sfx('shield'); burst(PX, p.y - 34, 14, 'rgba(94,242,196,'); }
+    if (!orb.got && Math.abs(orb.x - wx) < 32 && Math.abs(orb.y - cy) < (orb.kind ? 62 : 44)) { orb.got = true; if (orb.kind) { actBusy(); continue; } G.shield = Math.min(4, G.shield + 1); Music.sfx('shield'); burst(PX, p.y - 34, 14, 'rgba(94,242,196,'); }
   }
   for (const ch of G.chests) {
     if (!ch.got && Math.abs(ch.x - wx) < 36 && Math.abs(ch.y - cy) < 50) { ch.got = true; openPick(); return; }
@@ -2629,7 +2670,7 @@ function drawChests() {      // 宵夜外送袋
     line([[x - 11, y - 18], [x - 8, y - 29], [x + 8, y - 29], [x + 11, y - 18]], { w: 3.5 }); box(x - 22, y - 18, 44, 38, ['#ffcf4d', 'y'], { r: 5 }); txt('宵夜', x, y + 2, 17, ['#a83a1a', RED]);
   }
 }
-function drawOrbs() { for (const o of G.orbs) { if (o.got) continue; const x = o.x - G.cam, y = o.y + Math.sin(G.t * 3) * 4; if (x < XL() || x > XR()) continue; seed(55); oval(x, y, 18, 18, ['#5ef2c4', 'g']); txt('盾', x, y + 1, 18, [0, 0]); } }
+function drawOrbs() { for (const o of G.orbs) { if (o.got) continue; const x = o.x - G.cam, y = o.y + Math.sin(G.t * 3) * 4; if (x < XL() || x > XR()) continue; seed(55); if (o.kind) { ctx.save(); ctx.translate(x, y); ctx.rotate(Math.sin(G.t * 4) * 0.12); box(-21, -24, 42, 50, ['#4f8fe0', 'b'], { r: 5, w: 3.5 }); box(-14, -15, 28, 32, ['#fffdf0', 0], { r: 2, w: 2.5 }); box(-9, -29, 18, 9, ['#ffcf4d', 'y'], { r: 3, w: 2.5 }); txt('忙', 0, 2, 21, ['#c2342b', RED]); ctx.restore(); continue; } oval(x, y, 18, 18, ['#5ef2c4', 'g']); txt('盾', x, y + 1, 18, [0, 0]); } }
 function drawBooms() {
   for (const b of G.booms) {
     const x = b.x - G.cam, k = Math.min(1, b.t / 0.5), e = 1 - Math.pow(1 - k, 3), r = BLAST_R * e; ctx.globalAlpha = 1 - k; seed(b.x);
@@ -2729,7 +2770,8 @@ function drawGhost() {
     const x = PX - Math.max(0, g.d) - 26, near = 1 - Math.max(0, g.d) / GHOST_MAX;
     foeAt(g.kind, x, g.y, near, Math.min(1, g.t / 0.4) * ((g.zap > 0 || g.stun > 0) && Math.sin(G.t * 40) > 0 ? 0.45 : 1));
     { const n = g.max, w = 13, top = Math.max(G.camY + 106, g.y - FOES[g.kind].h - 34); seed(530); for (let i = 0; i < n; i++) box(x - n * w / 2 + i * w + 6, top, w - 3, 9, [i < g.hp ? '#e2473c' : '#fff', i < g.hp ? 'p' : 0], { w: 2 }); }
-    if (g.stun > 0) txt(g.say || '重新開機中…', x + 10, g.y - FOES[g.kind].h - 12, 17, [0, RED], { halo: 5 });
+    if (g.t >= 2.3 && g.stun <= 0 && g.life - g.t > 0) txt(`再撐 ${Math.ceil(g.life - g.t)} 秒`, Math.max(XL() + 46, x + 4), Math.max(G.camY + 92, g.y - FOES[g.kind].h - 48), 17, ['#b3261e', RED], { halo: 6 });      // 追兵有耐心上限，讓玩家知道撐得過去
+    if (g.stun > 0) txt(g.say || '重新開機中…', Math.max(XL() + 84, x + 10), g.y - FOES[g.kind].h - 12, 17, [0, RED], { halo: 5 });
     else if (g.t < 2.3) { const h = g.y - FOES[g.kind].h * 0.95, tx = Math.max(XL() + 74, x + 24); txt(FOES[g.kind].hi, tx, Math.max(G.camY + 135, h - 12), 21, ['#b3261e', RED], { a: 'left', halo: 7 }); }
   }
   if (f) foeAt(f.kind, PX - f.d - 26 - f.t * 300, f.y, 0.2, Math.max(0, 0.95 - f.t));
@@ -2882,7 +2924,7 @@ function drawHUD() {
   for (const c of chips) { ctx.save(); ctx.translate(cx, 105); ctx.scale(0.72, 0.72); ICON[c[0]](); ctx.restore(); if (c[2] > 1) txt('×' + c[2], cx + 17, 105, 14, T, halo); cx += c[2] > 1 ? 56 : 36; }
   txt(`第 ${G.stage} 關 · ${terrainOf(G.stage).name}`, W / 2, 28, 18, T, { halo: 6 });
   const fr = (meters() % d.stageM) / d.stageM; box(W / 2 - 90, 44, 180, 11, ['#fff', 0], { r: 5, w: 2.5 }); if (fr > 0.03) box(W / 2 - 88, 46, 176 * fr, 7, ['#2fc79a', 'g'], { r: 3, w: 0 });
-  txt(clock, W - 22, 34, 30, mins > 60 ? ['#c4321f', RED] : T, { a: 'right', halo: 6 }); txt(mins > 60 ? '加班中' : '該下班了', W - 22, 61, 15, T, { a: 'right', halo: 5 }); txt(`最高 ${getBest()}`, W - 22, 82, 14, T, { a: 'right', halo: 5 });
+  txt(clock, W - 22, 34, 30, mins > 60 ? ['#c4321f', RED] : T, { a: 'right', halo: 6 }); txt(clockLine(mins), W - 22, 62, 18, mins > 60 || G.ghost ? ['#c4321f', RED] : T, { a: 'right', halo: 5 }); txt(`最高 ${getBest()}`, W - 22, 85, 14, T, { a: 'right', halo: 5 });
   if (G.boss && !G.boss.end) { const b = G.boss, f = BOSSES[b.k], w = 330, x = W / 2 - w / 2, k = Math.max(0, b.hp / b.max); seed(640);
     txt(f.name, x, 80, 20, ['#b3261e', RED], { a: 'left', halo: 6 }); if (b.n > 1) txt(`${b.n} 連打`, x + w, 80, 18, ['#c4511c', RED], { a: 'right', halo: 6 });
     box(x, 93, w, 17, ['#fff', 0], { r: 8 }); if (k > 0.02) box(x + 3, 96, (w - 6) * k, 11, [k > 0.36 ? '#e2473c' : '#6cc4f5', k > 0.36 ? 'p' : 'b'], { r: 5, w: 0 }); }
@@ -3007,7 +3049,7 @@ const PAGES = {
     const mine = (G && G.rid && ['dead', 'pause', 'shop', 'pick', 'draw'].includes(state) ? G.got : []).filter(q => tales[q[0]]), all = Object.values(tales), sum = totals ? Object.values(totals).reduce((a, b) => a + b, 0) : 0, of = (n, t) => t ? `${n} / ${Math.max(n, t)}` : `${n} 段`;
     const now = mine.length ? `<h3 class="gT first">這一局的故事<small>${mine.length} 段</small></h3><div class="now">${mine.map(([k, fresh]) => `<div class="tag">${escH(tales[k][1])}${fresh ? '<em>新</em>' : ''}</div>` + talkHtml(rowsOf(tales[k][2]))).join('')}</div>` : '';
     return now + `<h3 class="gT${now ? '' : ' first'}">收集到的片段<small>${of(all.length, sum)}</small></h3>` + Object.keys(ROLES).map(k => { const open = all.filter(q => q[0] === k); return `<details class="st"${k === role && !now ? ' open' : ''}><summary>${ROLES[k].name}<small>${of(open.length, totals && totals[k])}</small></summary>${open.length ? open.map(q => `<div class="tag">${escH(q[1])}</div>` + talkHtml(rowsOf(q[2]))).join('') : '<p class="note">還沒有。用這個角色跑一次就會有。</p>'}</details>`; }).join('') + '<p class="note">逛福利社、對上 BOSS、跑步途中和每局結束，都可能收集到新的片段。</p>'; }],
-  foe: ['鳥事', () => '<h3 class="gT first">後面的追兵</h3>' + Object.entries(FOES).map(([k, f]) => `<div class="gR role">${cvs('foe_' + k, 1, 1, 'sq')}<div><h3>${f.name}<span class="pips">${'<i></i>'.repeat(FOE_HP[k])}</span></h3><p class="q">${f.hi}</p><p>${{ wok: '最常見的一種，速度平均。打 3 下就會摸摸鼻子走人。', rush: '忽快忽慢，衝一陣喘一陣，但耐性最少，追的時間也最短。', tea: '看起來無害，跑得和甩鍋怪一樣快，不要心軟。', tycoon: '第 3 關起出現。體型最大、速度較快，耐性有 5 格。建議存大絕，罵跑的獎金也最多。' }[k]}</p></div></div>`).join('') + `<h3 class="gT">甩開追兵的方法</h3><div class="loop wrapit"><span>順利通過障礙</span><span>下坡滑行</span><span>踩床墊彈開</span><span>引爆便當</span><span>引去碰漏電</span><span>按 F 反擊</span></div><p class="note">名字後面的紅格是耐性，打光就罵跑。你如果連續失誤，追兵會悄悄放慢一點。</p><h3 class="gT">前面的小鳥事<small>踩、滑、按 F 都能打飛</small></h3><div class="g5">${Object.entries(MOBS).map(([k, m]) => `<div class="gC">${cvs('mob_' + k, 1, 1, 'sq')}<h3>${m.name}</h3></div>`).join('')}</div><h3 class="gT">BOSS 級鳥事<small>按 F 不花火氣，打到求饒</small></h3><div class="g2">${Object.entries(BOSSES).map(([k, b]) => `<div class="gC">${cvs('boss_' + k, 340, 250, 'sq mid')}<h3>${b.name}</h3><p class="q">「${b.c[0]}」</p><small>第 ${b.from} 關起　獎金 ${b.coin} 金幣${b.draw ? '，打退可以抽獎' : ''}</small></div>`).join('')}</div>`],
+  foe: ['鳥事', () => '<h3 class="gT first">後面的追兵</h3>' + Object.entries(FOES).map(([k, f]) => `<div class="gR role">${cvs('foe_' + k, 1, 1, 'sq')}<div><h3>${f.name}<span class="pips">${'<i></i>'.repeat(FOE_HP[k])}</span></h3><p class="q">${f.hi}</p><p>${{ wok: '最常見的一種，速度平均。打 3 下就會摸摸鼻子走人。', rush: '忽快忽慢，衝一陣喘一陣，但耐性最少，追的時間也最短。', tea: '看起來無害，跑得和甩鍋怪一樣快，不要心軟。', tycoon: '第 3 關起出現。體型最大、速度較快，耐性有 5 格。建議存大絕，罵跑的獎金也最多。' }[k]}</p></div></div>`).join('') + `<h3 class="gT">甩開追兵的方法</h3><div class="loop wrapit"><span>順利通過障礙</span><span>下坡滑行</span><span>踩床墊彈開</span><span>引爆便當</span><span>引去碰漏電</span><span>按 F 反擊</span><span>跳上大夜班平台</span><span>撿裝忙文件夾</span></div><p>火氣不夠也有救：追兵頭上會倒數，<b>撐過時間牠就放棄</b>。沒火氣又沒護盾時，路上一定會出現一份<b>裝忙文件夾</b>，碰到就能騙過牠。</p><p class="note">名字後面的紅格是耐性，打光就罵跑。你如果連續失誤，追兵會悄悄放慢一點。</p><h3 class="gT">前面的小鳥事<small>踩、滑、按 F 都能打飛</small></h3><div class="g5">${Object.entries(MOBS).map(([k, m]) => `<div class="gC">${cvs('mob_' + k, 1, 1, 'sq')}<h3>${m.name}</h3></div>`).join('')}</div><h3 class="gT">BOSS 級鳥事<small>按 F 不花火氣，打到求饒</small></h3><div class="g2">${Object.entries(BOSSES).map(([k, b]) => `<div class="gC">${cvs('boss_' + k, 340, 250, 'sq mid')}<h3>${b.name}</h3><p class="q">「${b.c[0]}」</p><small>第 ${b.from} 關起　獎金 ${b.coin} 金幣${b.draw ? '，打退可以抽獎' : ''}</small></div>`).join('')}</div>`],
   item: ['道具', () => [['護班符', '宵夜袋和福利社都會出現', RELICS], ['院內福利', '只有福利社買得到', AFFIXES]].map(([t, x, l], i) => `<h3 class="gT${i ? '' : ' first'}">${t}<small>${x}</small></h3><div class="g2 it">${l.map(r => `<div class="gI">${icoTag(r)}<div><h3>${r.name}</h3><p class="q">${r.note}</p><p>${r.desc()}</p><small>最多 ${r.max} ${r.id === 'shield' ? '層' : '級'}　原價 ${r.price} 金幣</small></div></div>`).join('')}</div>`).join('') + '<p class="note">同一種道具等級越高越貴，越後面的關卡也會漲價。大夜班的護盾和「老娘不幹了！」漲得特別快。</p>'],
   pref: ['一般設定', () => { const seg = (k, l) => `<div class="seg" role="group">${l.map(([v, n, on]) => `<button type="button" data-set="${k}" data-v="${v}" aria-pressed="${!!on}">${n}</button>`).join('')}</div>`;
     return `<div class="pr"><b>畫風</b>${seg('skin', [['A', 'Q 版', skin === 'A'], ['C', '病歷紙塗鴉', skin === 'C']])}</div>

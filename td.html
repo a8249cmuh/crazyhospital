@@ -1666,7 +1666,7 @@ function updateNewStaff(dt){
   ["salads","sprays","codes"].forEach(function(k){if(S[k])S[k]=S[k].filter(function(p){return !p.done;});});
 }
 function drawNewStaffFx(g){
-  drawPkg(g);drawLoveBrain(g);drawFocus(g);drawCeo(g);drawCulture(g);drawDuo(g);drawOt(g);drawVip(g);drawPropBubble(g);drawAway(g);
+  drawPkg(g);drawLoveBrain(g);drawFocus(g);drawCeo(g);drawCulture(g);drawDuo(g);drawOt(g);drawVip(g);drawPropBubble(g);drawAway(g);drawLaugh(g);
   drawCPFx(g);
   var K="#3a2e3c";
   (S.salads||[]).forEach(function(p){                 /* 飛行沙拉碗 */
@@ -2350,6 +2350,7 @@ var nfSay=0;
 function newFoeTick(e,dt){
   if(e.rushT>0)e.rushT-=dt;
   if(e.requeueT>0)e.requeueT-=dt;
+  if(laughing(e)){if(e.exposeT>0)e.exposeT-=dt;return;}                                     /* 大笑中：什麼招都使不出來 */
   if(e.type==="ceo"){ceoTick(e,dt);return;}
   if(e.type==="wokhero"||e.type==="wokfling"||e.type==="toady"||e.type==="greentea"){cultureTick(e,dt);return;}
   if(e.type!=="cutter"&&e.type!=="iso"&&e.type!=="branch")return;
@@ -2386,7 +2387,7 @@ function minion(type,dist,route){                                               
 }
 /* 開分院大老闆：拓點、剪綵、挖角、半血宣布上市 */
 function updateTycoon(e,dt){
-  if(e.dead||e.knockT>0||e.stunT>0||e.freezeT>0)return;
+  if(e.dead||e.knockT>0||e.stunT>0||e.freezeT>0||laughing(e))return;
   if(e.opT===undefined){e.opT=2.2;e.callT=4;e.poachT=8;}
   e.opT-=dt;e.callT-=dt;e.poachT-=dt;
   var cap=NF.branchMax+(e.enraged?1:0),n=S.enemies.filter(function(o){return o.type==="branch"&&!o.dead;}).length;
@@ -2611,7 +2612,7 @@ function potShare(e,dealt){
 /* 綠茶的受傷倍率：清新時大家下不了手；掛號櫃檯在旁邊就不吃這套 */
 function teaNear(e,type,r){return S.towers.some(function(w){return w.type===type&&!(w.stunT>0)&&Math.hypot(w.x-e.pos.x,w.y-e.pos.y)<=r*CELL;});}
 function teaMul(e){
-  if(e.type!=="greentea")return 1;if(e.tea)return CU.flipVuln;
+  if(e.type!=="greentea")return 1;if(e.tea)return CU.flipVuln;if(laughing(e))return 1;
   if(teaNear(e,"pink",CU.pinkR)){if(!e.seen){e.seen=true;addFloat(e.pos.x,e.pos.y,"撒嬌也要抽號碼牌","#c2387a",15,foeHeight(e)+.6);storyNote("teapink");}return 1;}
   return S.enemies.some(function(o){return !o.dead&&(o.boss||o.type==="ceo")&&Math.hypot(o.pos.x-e.pos.x,o.pos.y-e.pos.y)<=CU.hugR*CELL;})?CU.hug:CU.pity;
 }
@@ -2675,7 +2676,7 @@ function cultureBye(e){
   else addFloat(e.pos.x,e.pos.y,"您下手…真有遠見","#b3541e",15,1.4);
 }
 function cultureStaff(dt){
-  S.heroes=NF.cultureOn&&NEW_FOES_ON?S.enemies.filter(function(o){return o.type==="wokhero"&&!o.dead;}):[];
+  S.heroes=NF.cultureOn&&NEW_FOES_ON?S.enemies.filter(function(o){return o.type==="wokhero"&&!o.dead&&!laughing(o);}):[];
   S.towers.forEach(function(t){if(t.potT>.02){t.potT-=dt;if(t.cd>0)t.cd+=dt*CU.potSlow;}});
   if(S.woks&&S.woks.length)S.woks=S.woks.filter(function(k){
     k.t+=dt/.5;if(k.t<1)return true;
@@ -3055,6 +3056,108 @@ setTimeout(function(){
     if(ev.key==="Enter"&&!ev.isComposing&&ev.keyCode!==229){ev.preventDefault();el.blur();$("btnStartGame").click();}});
   $("btnStartGame").addEventListener("click",function(){var was=BADGE.name,v=badgeSet(el.value);if(!v)badgeName();el.value=BADGE.name;cloudPunch(!v?"自動取名":v===was?"沿用上次":"玩家輸入");},true);
 },0);
+/* ================= 藥師的兩招：要笑八小時、藥丸撒滿地 =================
+   要笑八小時（藥效八小時的諧音）：藥師與營養師相鄰（含斜角）時不定期發動。
+     範圍內的鳥事笑 3 秒：照樣往前走，但所有能力都停住（BOSS 蓄力中斷、便利貼黏人、印章補件、開缺失、甩鍋、裝可憐、拍馬屁、分擔傷害、剪綵…）。
+   藥丸撒滿地：藥師自己不定期發動。地上的藥丸讓鳥事滑倒，只有畫面效果，不改位置、速度與血量。
+   由 extra.js 在 EXTRA_ON 時呼叫；數值集中在這裡。 */
+var LAUGH={minGap:16,maxGap:24,range:3.2,sec:3,safe:12,team:9};   /* safe＝同一隻笑完要隔多久才會再笑；team＝全隊兩次之間至少隔幾秒，避免多位藥師輪流封到底 */
+var SPILL={minGap:18,maxGap:28,ttl:6,n:36,half:74,wide:22,slip:1.15,team:9};
+var LAUGH_SAY=["哈哈哈哈","不行，肚子好痛","等等，讓我笑完","噗…哈哈哈","這也太冷了吧"];
+function laughGap(){return LAUGH.minGap+Math.random()*(LAUGH.maxGap-LAUGH.minGap);}
+function spillGap(){return SPILL.minGap+Math.random()*(SPILL.maxGap-SPILL.minGap);}
+function laughing(e){return e.laughT>0;}
+function cupTick(dt){
+  S.enemies.forEach(function(e){if(e.laughT>0)e.laughT-=otTough(dt);if(e.laughCd>0)e.laughCd-=dt;if(e.slipT>0)e.slipT-=dt;});
+  if(S.laughWait>0)S.laughWait-=dt;if(S.spillWait>0)S.spillWait-=dt;
+  S.towers.forEach(function(tw){
+    if(tw.type!=="cup")return;
+    var pal=S.towers.filter(function(o){return o.type==="diet"&&Math.abs(o.c-tw.c)<=1&&Math.abs(o.r-tw.r)<=1;})[0]||null;
+    if(!pal)tw.laughGap=undefined;
+    else if(tw.laughGap===undefined){tw.laughGap=laughGap()*.5;addFloat((tw.x+pal.x)/2,(tw.y+pal.y)/2,"😊？","#c98a00",18,1.7);}   /* 只給一點點暗示 */
+    if(tw.spillGap===undefined)tw.spillGap=spillGap()*.6;
+    if(S.phase!=="running"||tw.stunT>0)return;
+    if(pal&&!(pal.stunT>0)){tw.laughGap-=dt;if(tw.laughGap<=0&&!(S.laughWait>0))laughGo(tw,pal);}
+    tw.spillGap-=dt;if(tw.spillGap<=0&&!(S.spillWait>0))spillGo(tw);
+  });
+  (S.laughs||[]).forEach(function(q){q.t+=dt;});if(S.laughs)S.laughs=S.laughs.filter(function(q){return q.t<1.5;});
+  (S.spills||[]).forEach(function(q){
+    q.t+=dt;q.p.forEach(function(p){if(p.k>0)p.k-=dt;});if(q.t<.35)return;
+    S.enemies.forEach(function(e){                              /* 踩到就滑一次；飛行的、分院、被抓著的不會 */
+      if(e.dead||e.fly||e.carry||e.type==="branch"||e.knockT>0||q.hit.indexOf(e)>=0||Math.hypot(e.pos.x-q.x,e.pos.y-q.y)>SPILL.half+30)return;
+      var on=q.p.filter(function(p){return Math.hypot(p.x-e.pos.x,p.y-e.pos.y)<17;});if(!on.length)return;
+      q.hit.push(e);e.slipT=SPILL.slip;on.forEach(function(p){p.k=.5;});
+      addFloat(e.pos.x,e.pos.y,e.boss?"誰撒的藥！":"滑～！","#c2387a",14,foeHeight(e)+.5);cupSfx("slip");
+    });});
+  if(S.spills)S.spills=S.spills.filter(function(q){return q.t<SPILL.ttl;});
+}
+function laughGo(tw,pal){
+  var x=(tw.x+pal.x)/2,y=(tw.y+pal.y)/2,R=LAUGH.range*CELL;
+  var L=S.enemies.filter(function(e){return !e.dead&&!(e.laughCd>0)&&Math.hypot(e.pos.x-x,e.pos.y-y)<=R;});
+  if(!L.length){tw.laughGap=.6;return;}
+  tw.laughGap=laughGap();S.laughWait=LAUGH.team;tw.recoil=pal.recoil=1.4;
+  (S.laughs=S.laughs||[]).push({x:x,y:y,t:0,to:L.slice(0,14)});
+  S.rings.push({x:x,y:y,r:16,max:R,t:0,ttl:.6,color:"#ffcf3f",poolItem:null});
+  addFloat(tw.x,tw.y,"要笑八小時！","#c98a00",19,1.9);addFloat(pal.x,pal.y,"…好冷，但我笑了","#4f7d1f",13,1.5);
+  L.forEach(function(e,i){
+    e.laughT=LAUGH.sec;e.laughCd=LAUGH.sec+LAUGH.safe;e.dash=0;
+    if(e.castKind){e.castKind=null;addFloat(e.pos.x,e.pos.y,"笑到忘記要出招","#c98a00",16,foeHeight(e)+.8);}   /* 蓄力中斷，笑完再重新蓄 */
+    else if(i===0||i===4)addFloat(e.pos.x,e.pos.y,LAUGH_SAY[nfSay++%LAUGH_SAY.length],"#c98a00",14,foeHeight(e)+.5);
+  });
+  cupSfx("laugh");
+}
+function spillGo(tw){
+  var e=frontFoe(tw,towerStats(tw).range,false);
+  if(!e||e.fly){tw.spillGap=.8;return;}
+  tw.spillGap=spillGap();S.spillWait=SPILL.team;tw.recoil=1.3;
+  var d0=Math.min(routeLen(e.route)-SPILL.half-20,e.dist+46),c=posAt(d0,e.route),P=[];
+  for(var i=0;i<SPILL.n;i++){var o=posAt(Math.max(4,d0+(Math.random()*2-1)*SPILL.half),e.route);
+    P.push({x:o.x+(Math.random()*2-1)*SPILL.wide,y:o.y+12+(Math.random()*2-1)*SPILL.wide*.7,a:Math.random()*Math.PI,c:i%4,d:Math.random()*.25,k:0});}
+  (S.spills=S.spills||[]).push({x:c.x,y:c.y,fx:tw.x,fy:tw.y-20,p:P,t:0,hit:[]});
+  addFloat(tw.x,tw.y,"藥丸撒滿地！","#c2387a",18,1.8);cupSfx("spill");
+}
+/* 鳥事的姿勢：滑倒時躺平再爬起來，大笑時抖動（只影響畫面） */
+function foePose(e){
+  if(e.slipT>0){
+    var u=1-e.slipT/SPILL.slip,k=u<.18?Math.sin(u/.18*Math.PI/2)*1.12:u<.28?1.12-(u-.18)*1.2:u<.72?1:1-(u-.72)/.28;
+    return -(e.boss?.5:1.4)*k;}
+  return e.laughT>0&&!REDUCED?Math.sin(nowSec()*24+e.seed)*.09:0;
+}
+/* 地上的藥丸（在角色與鳥事下面） */
+function drawPills(g){
+  (S.spills||[]).forEach(function(q){
+    var fade=Math.min(1,(SPILL.ttl-q.t)/.8);
+    q.p.forEach(function(p){
+      var u=REDUCED?1:Math.max(0,Math.min(1,(q.t-p.d*.6)/.4)),x=q.fx+(p.x-q.fx)*u,y=q.fy+(p.y-q.fy)*u-Math.sin(u*Math.PI)*46-(p.k>0?Math.sin(p.k/.5*Math.PI)*13:0);
+      if(u<=0)return;
+      g.save();g.globalAlpha=fade;g.translate(x,y);g.rotate(p.a+(u<1?u*7:0)+(p.k>0?p.k*14:0));g.lineWidth=1.8;g.strokeStyle="#3a2e3c";
+      if(p.c===3){g.beginPath();g.arc(0,0,4.6,0,Math.PI*2);g.fillStyle="#fff";g.fill();g.stroke();g.beginPath();g.moveTo(-3,0);g.lineTo(3,0);g.lineWidth=1.2;g.stroke();}
+      else{g.beginPath();if(g.roundRect)g.roundRect(-7.5,-3.8,15,7.6,3.8);else g.rect(-7.5,-3.8,15,7.6);g.fillStyle="#fff";g.fill();
+        g.save();g.clip();g.fillStyle=["#e5483a","#4b97ea","#ffb400"][p.c];g.fillRect(-8,-4,8,8);g.restore();g.stroke();}
+      g.restore();});});
+}
+/* 笑臉：中間一顆大的蹦出來，小的飛向每隻鳥事；笑的時候頭上一直有一顆 */
+function drawLaugh(g){
+  var t=nowSec();g.textAlign="center";g.textBaseline="middle";
+  (S.laughs||[]).forEach(function(q){
+    var u=q.t,s=REDUCED?1:u<.22?u/.22*1.25:u<.34?1.25-(u-.22)*2.1:1,a=u>1.1?Math.max(0,(1.5-u)/.4):1;
+    q.to.forEach(function(e){if(e.dead||u>.5)return;var k=u/.5,x=q.x+(e.pos.x-q.x)*k,y=q.y-40+(e.pos.y-30-q.y+40)*k-Math.sin(k*Math.PI)*40;g.font="22px sans-serif";g.fillText("😊",x,y);});
+    g.save();g.globalAlpha=a;g.translate(q.x,Math.max(150,q.y-66));g.rotate(REDUCED?0:Math.sin(u*20)*.1);g.scale(s,s);g.font="66px sans-serif";g.fillText("😊",0,0);g.restore();});
+  S.enemies.forEach(function(e){
+    if(e.dead||!(e.laughT>0))return;
+    var y=e.pos.y-(e.fly?74:e.boss?104:56)+(REDUCED?0:Math.abs(Math.sin(t*9+e.seed))*-6);
+    g.globalAlpha=Math.min(1,e.laughT/.3);g.font=(e.boss?34:24)+"px sans-serif";g.fillText("😊",e.pos.x,y);
+    g.font="900 13px 'Noto Sans TC',sans-serif";g.lineWidth=3;g.strokeStyle="#fff";g.fillStyle="#c98a00";
+    [-1,1].forEach(function(d,i){var k=(t*1.6+i*.5+e.seed)%1,hx=e.pos.x+d*(16+k*10),hy=y-k*16;g.globalAlpha=(1-k)*Math.min(1,e.laughT/.3);g.strokeText("哈",hx,hy);g.fillText("哈",hx,hy);});
+    g.globalAlpha=1;});
+  g.textBaseline="alphabetic";
+}
+function cupSfx(k){
+  if(!sfxOn||!ensureAudio())return;
+  if(k==="laugh")for(var i=0;i<6;i++)atkTone(620-i*38,520-i*34,.09,"triangle",.055,i*.11);       /* 哈哈哈哈哈哈 */
+  else if(k==="spill")for(var j=0;j<9;j++)atkTone(1500+(j*397%900),1200,.04,"sine",.03,j*.045);   /* 藥丸落地 */
+  else atkTone(900,260,.24,"sine",.05,0);                                                         /* 滑倒 */
+}
 /* ================= 線上紀錄（Supabase） =================
    一進入遊戲就產生 uuid，代表這一次登入。按「打卡上班」算登入：gamecount 次數 +1 並更新時間、gamelogin 新增一筆；
    遊戲過程與結束 → gamedata，同一個 uuid＋gameid 只有一筆，有就更新。只在背景傳送，斷線或失敗都不影響遊戲。
@@ -3819,7 +3922,7 @@ function vipBubble(g,m,x,y,a){
   g.fillStyle="#22314f";g.fillText(m,bx,y-11);g.restore();
 }
 function extraTick(dt){
-  otTick(dt);ceoStaff(dt);cultureStaff(dt);duoTick(dt);moodTick(dt);if(!EXTRA_ON)return;loveBrainTick(dt);pkgTick(dt);pitTick();vipTick(dt);}
+  otTick(dt);ceoStaff(dt);cultureStaff(dt);duoTick(dt);moodTick(dt);if(!EXTRA_ON)return;loveBrainTick(dt);pkgTick(dt);pitTick();vipTick(dt);cupTick(dt);}
 function extraWaveStart(){hackStart();vipWaveStart();}
 function extraWaveEnd(){
   otWaveEnd();
@@ -4756,7 +4859,7 @@ function storyNote(k,x){
 /* 遊戲裡飄出的字，一句對一個事件；沒列在這裡的不記 */
 var HEAR={"食鹽水導電!":"cond","酒精助燃! 燃燒加倍":"boil","蒸汽爆!":"steam","水花濺射! 範圍加大":"splash","破甲!":"plaster","💬 欸你聽說了嗎？":"gossip",
   "看人下菜碟！":"plate","戀愛腦發作！":"love","…♥":"cp","我的宅配到貨了！":"pkg","營養師下班了！":"off","發泡錠炸彈!":"bomb","撞暈！":"cart","先生，後面排隊！":"cutin",
-  "反駭成功！+100 ☕":"hackwin","🔒 檔案已加密":"hack","掉坑！":"pit","掰掰～下次再喝！":"drunkbye","櫃台裂了！":"crack","櫃台垮了！先包紮！":"broken","🎯 點名！":"focus","結霜!":"frost","📈 宣布上市！":"ipo","🔥 臨時加查!":"rage","💥 巨章震地!":"stamp"};
+  "反駭成功！+100 ☕":"hackwin","🔒 檔案已加密":"hack","掉坑！":"pit","要笑八小時！":"laugh","藥丸撒滿地！":"spill","掰掰～下次再喝！":"drunkbye","櫃台裂了！":"crack","櫃台垮了！先包紮！":"broken","🎯 點名！":"focus","結霜!":"frost","📈 宣布上市！":"ipo","🔥 臨時加查!":"rage","💥 巨章震地!":"stamp"};
 function storyHear(t){
   t=String(t);var k=HEAR[t];
   if(k)storyNote(k);
@@ -4807,6 +4910,16 @@ var EV={
     ["藥師把發泡錠丟進護理師留下的水灘，泡泡一路炸到對面走道。","cup:飯後吃，第八遍了。","blue:牠們好像還沒吃飯。"],
     ["發泡錠遇水又炸了 {n} 次。清潔人員決定今天不拖這一段。"],
     ["藥師特地挑了水最深的那一格。發泡錠一落地，整條走道都在冒泡。","blue:地板我才剛弄濕的。","cup:所以我才丟這裡。"]]},
+  laugh:{n:"要笑八小時",m:["cup","diet"],p:8,c:5,v:[
+    ["有隻鳥事問藥師，這個藥效有多久。","cup:要笑八小時。","diet:……你是不是又熬夜了？","牠們愣了一秒，然後整條走道都笑到站不直，連招都忘了出。"],
+    ["藥師把同一個笑話在{w}講了 {n} 次。","diet:不好笑。","她每一次都這樣說，每一次都是第一個笑出來的。"],
+    ["藥師清了清喉嚨。","diet:你不要講。","cup:藥效八小時。","diet:……噗。","營養師笑了，鳥事也笑了。那三秒，走道上沒有一件壞事發生。"],
+    ["營養師問藥師，這包的用法是什麼。","cup:三餐飯後，要笑八小時。","鳥事們本來都舉起手要告狀了，笑到一半，忘了要告誰。"]]},
+  spill:{m:["cup"],p:5,v:[
+    ["藥師的瓶蓋沒有鎖緊。「嘩」的一聲，藥丸撒滿地。","cup:大家不要動！我數一下！","鳥事們動了，然後一隻接一隻，躺成了一排。"],
+    ["藥丸又撒了一地，{w}總共撒了 {n} 次。","cup:這次是手滑。","滑倒的那幾隻鳥事表示，牠們的腳也是。"],
+    ["藥師蹲在地上撿藥丸，一邊撿一邊數。","cup:十七、十八……欸，你踩到十九了。","被點名的那隻鳥事還來不及道歉，就已經滑到走道另一頭。"],
+    ["整條走道鋪滿了五顏六色的藥丸，遠遠看過去，像在辦園遊會。","保潔阿姨拿著掃把站在旁邊，很久沒有說話。","cup:阿姨，我自己掃。"]]},
   plaster:{n:"石膏破甲",m:["rock"],p:3,c:.05,v:[["硬的東西都歸骨科。一塊石膏砸下去，評鑑資料夾的封面裂開了。","rock:放心，只是喬一下。","後面的人立刻補上，沒有人浪費這個缺口。"],
     ["那隻鳥事的殼很硬，硬到有人想放棄。骨科醫師繞著牠走了一圈，敲了敲。","rock:這裡，本來就有一條縫。","一鎚下去，縫變成了門。"]]},
   pkg:{m:["blue"],p:6,v:[
@@ -4969,7 +5082,7 @@ function storySummary(win){
   Object.keys(L.w).forEach(function(w){Object.keys(L.w[w]).forEach(function(k){T[k]=(T[k]||0)+L.w[w][k].n;});});
   var combo=Object.keys(EV).filter(function(k){return EV[k].c&&T[k]&&EV[k].m.length>1;}).sort(function(a,b){return T[b]*EV[b].c-T[a]*EV[a].c;});
   var DO={red:[["boil","助燃 $ 次"],["shock","把冰的燒裂 $ 次"]],yellow:[["cond","水上導電 $ 次"]],rock:[["plaster","打裂硬殼 $ 次"]],purple:[["cart","推床撞倒 $ 隻"]],white:[["boil","提供酒精 $ 次"]],blue:[["pkg","簽收宅配 $ 次"],["cond","鋪水導電 $ 次"]],
-    cup:[["bomb","丟出發泡錠 $ 顆"]],ice:[["shock","熱脹冷縮 $ 次"]],pink:[["back","退件 $ 回"],["cutin","當場抓到插隊 $ 次"]],diet:[["roar","老虎吼 $ 次"],["off","宣布下班 $ 次，沒有一次真的下班"]],it:[["love","戀愛腦發作 $ 次"],["plate","丟菜盤 $ 輪"]],oatchi:[["buff","喬班 $ 次"]]};
+    cup:[["bomb","丟出發泡錠 $ 顆"],["laugh","講冷笑話 $ 次"],["spill","打翻藥丸 $ 次"]],ice:[["shock","熱脹冷縮 $ 次"]],pink:[["back","退件 $ 回"],["cutin","當場抓到插隊 $ 次"]],diet:[["roar","老虎吼 $ 次"],["off","宣布下班 $ 次，沒有一次真的下班"]],it:[["love","戀愛腦發作 $ 次"],["plate","丟菜盤 $ 輪"]],oatchi:[["buff","喬班 $ 次"]]};
   var leak=Object.keys(S.leakLog||{}).reduce(function(a,k){return a+S.leakLog[k];},0);
   return {nums:[[done,"撐過幾班"],[S.kills,"處理鳥事"],[leak,"漏掉"],[Object.keys(H).reduce(function(a,k){return a+H[k];},0),"出動人次"]],
     combo:combo.slice(0,6).map(function(k){return {n:EV[k].n,m:EV[k].m.map(function(q){return TOWERS[q].label||TOWERS[q].name;}).join("＋"),c:T[k]};}),
@@ -5066,15 +5179,15 @@ function mvpHelp(e){
   if(hitBy==="purple"||e.knockT>0)h.purple=1;                    /* 撞暈 */
   if(e.requeueT>0)h.pink=1;                                      /* 退件重排 */
   if(e.iceT>0)h.ice=1;if(e.poisonT>0)h.white=1;if(e.armorBreakT>0)h.rock=1;
-  if(e.scareT>0||e.roarSafe)h.diet=1;if(e.dizzyT>0){h.it=1;h.diet=1;}
+  if(e.scareT>0||e.roarSafe)h.diet=1;if(e.dizzyT>0){h.it=1;h.diet=1;}if(e.laughT>0){h.cup=1;h.diet=1;}
   if(!h.blue&&!e.fly&&inPuddle(e))h.blue=1;                      /* 踩在水灘裡：緩速、導電 */
 }
 /* 鼓舞全隊、解圍這類功勞，換算成幾次助攻 */
 var AID={back:{pink:2},cutin:{pink:3},cond:{blue:.2},pkg:{blue:2},flip:{blue:6,white:6},buff:{oatchi:20},hackwin:{it:15}},
-    CAID={love:6,flip:12,gossip:6};
+    CAID={love:6,flip:12,gossip:6,laugh:5};
 var MVP_SAY={red:"MVP 可以換成八小時睡眠嗎？",yellow:"閃開！我要上台領獎！",rock:"放心，獎盃歪了我會喬。",purple:"借過，MVP 要推床過去。",white:"獎盃先消毒再給我。",blue:"獎盃可以寄宅配嗎？",cup:"獎盃飯後領，一天一次。",
   ice:"這座獎盃沒有溶血，合格。",pink:"領獎請抽號碼牌。",diet:"我下班了，獎盃放桌上。",it:"我只是重開機而已。",oatchi:"獎給大家，班我來喬。"};
-var DUO_SAY={love:"「…笨蛋。」「嗯，我知道。」",plate:"「你丟。」「我炸。」",gossip:"「欸，你聽說了嗎？我們是 MVP。」",flip:"「這雙要裱起來。」「先洗。」",cond:"「水鋪好了。」「閃開，我要通電！」",boil:"「那是消毒用的！」「有消到。」",shock:"「你先冷靜。」「你先發火。」",splash:"「加水。」「加料。」",steam:"「你先降溫。」「妳先閃開。」"};
+var DUO_SAY={laugh:"「獎盃的藥效有多久？」「要笑八小時。」",love:"「…笨蛋。」「嗯，我知道。」",plate:"「你丟。」「我炸。」",gossip:"「欸，你聽說了嗎？我們是 MVP。」",flip:"「這雙要裱起來。」「先洗。」",cond:"「水鋪好了。」「閃開，我要通電！」",boil:"「那是消毒用的！」「有消到。」",shock:"「你先冷靜。」「你先發火。」",splash:"「加水。」「加料。」",steam:"「你先降溫。」「妳先閃開。」"};
 function mvpList(){
   var rec=S.mvp||{k:{},d:{},ck:{},cd:{},h:{}},L=storyLog(),T={},A={},sum=function(o){return Object.keys(o).reduce(function(a,k){return a+o[k];},0);};
   Object.keys(L.w).forEach(function(w){Object.keys(L.w[w]).forEach(function(k){T[k]=(T[k]||0)+L.w[w][k].n;});});
@@ -5241,7 +5354,7 @@ var BOOK_CREW={ /* 圖、重點、站位、搭檔、拿手對象 */
   blue:{s:function(){return bkRing(104,72,"blue")+bkImg("blue",104,100,74)+bkPool(226,62)+bkFoe("shiitake",200)+bkFoe("natto",252)+bkArc(124,56,222,132,16,"#2f7fe0")+'<g transform="translate(48 40)"><rect x="-15" y="-11" width="30" height="24" fill="#d9a562" stroke="#5a3d1c" stroke-width="2.4"/><rect x="-4" y="-11" width="8" height="24" fill="#fff3c4"/></g>'+bkTxt(52,72,"宅配到貨！","#1c5cae",12)+bkTxt(228,98,"留下水灘","#1c5cae");},
     p:["食鹽水落地變<b>水灘 3 秒</b>，踩到的緩速 15%，還會導電。","每 20～32 秒喊「我的宅配到貨了！」，自己攻速 +80%、旁邊 8 格同事 +25%，7 秒。","地面、飛行都打得到。"],at:"主力群的正中間，宅配加速才照顧得到最多人。",m:["yellow","cup","white"],f:["shiitake","tempura"]},
   cup:{s:function(){return bkRing(104,72,"cup")+bkImg("cup",104,100,74)+'<path d="M128 62L196 122" stroke="#f27ca8" stroke-width="7" stroke-linecap="round" stroke-dasharray="1 14"/>'+bkFoe("natto",206)+bkBoom(276,134,42,"#e98bab")+bkFoe("shiitake",262)+bkFoe("cherry",296)+bkTxt(276,90,"發泡錠炸彈","#b83c72");},
-    p:["平常高速連射，<b>單體輸出穩定</b>。","每 7～10 秒丟一顆發泡錠，大範圍爆炸 60 點。","地面、飛行都打得到，是最好用的第五人。"],at:"走道中段，射程 3 格，可以站後面一點。",m:["blue","rock"],f:["natto","tempura","umeboshi"]},
+    p:["平常高速連射，<b>單體輸出穩定</b>。","每 7～10 秒丟一顆發泡錠，大範圍爆炸 60 點。","地面、飛行都打得到，是最好用的第五人。","偶爾打翻藥瓶，「藥丸撒滿地」讓鳥事滑倒。純粹好笑，不影響數值。"],at:"走道中段，射程 3 格，可以站後面一點。",m:["blue","rock"],f:["natto","tempura","umeboshi"]},
   ice:{s:function(){return bkRing(104,72,"ice")+bkImg("ice",104,100,74)+bkArc(126,56,230,128,20,"#2a9fb3")+bkFoe("steak",236,{h:50})+bkIce(236,128,29)+bkFoe("shiitake",296)+bkTxt(236,92,"慢 45%","#1c7f92");},
     p:["液氮檢體讓鳥事結霜，<b>緩速 45%、3 秒</b>。","結霜時每被肝火打中一次，火傷就多疊一層。","傷害低，請 1 位就夠。打不到飛行鳥事。"],at:"主力射程的前段，讓鳥事慢慢走過火力區。",m:["red"],f:["steak","chili"]},
   pink:{s:function(){return bkRing(230,78,"pink")+bkImg("pink",230,104,70)+bkFoe("cutter",252)+bkFoe("shiitake",82,{op:.55})+bkArc(248,112,88,106,26,"#d6336c",1)+bkTxt(150,82,"請重新抽號","#b83c72");},
@@ -5268,6 +5381,7 @@ var BOOK_FORM=[
 ];
 /* 隱藏組合：預設收起來 */
 var BOOK_SECRET=[
+  {n:"😊 要笑八小時",m:["cup","diet"],t:"每 16～24 秒一次，附近 3.2 格的鳥事笑 3 秒：照樣會走，但什麼招都使不出來，Boss 蓄力也會中斷。",tip:"兩個人相鄰，斜角也算。評鑑大魔王、甩鍋怪、綠茶靠近時最有感。",s:function(){return bkImg("cup",76,102,64)+bkImg("diet",130,102,66)+bkTxt(103,26,"要笑八小時！","#c98a00",15)+[206,250,296].map(function(x,i){return bkFoe(["wokfling","greentea","iso"][i],x,{h:46})+'<text x="'+x+'" y="46" text-anchor="middle" font-size="22">😊</text>';}).join("");}},
   {n:"💬 茶水間八卦",m:["cup","rock","yellow"],t:"每 16～24 秒一次，附近鳥事受傷 35、往回走 4 秒、受傷 +25%；Boss 發呆 2 秒。",tip:"三個人連成一直線，骨科在中間，直排橫排都可以。",s:function(){return bkImg("cup",116,102,62)+bkImg("rock",170,102,62)+bkImg("yellow",224,102,62)+bkTxt(170,26,"欸，你聽說了嗎？","#7a2fa0",15)+bkFoe("shiitake",110,{flip:1})+bkFoe("cherry",170,{flip:1})+bkFoe("natto",230,{flip:1})+bkGo(80,24,140,"#d6336c");}},
   {n:"🍽️ 看人下菜碟",m:["it","diet"],t:"每 7～12 秒丟出最多 3 個菜盤貼在鳥事身上，再被營養師打中就爆開。菜色越高級越痛。",tip:"兩個人相鄰，斜角也算。",s:function(){return bkImg("it",76,102,68)+bkImg("diet",130,102,66)+[[206,"#7ccf4a"],[250,"#d98a3c"],[296,"#e5483a"]].map(function(q,i){return bkFoe(["shiitake","natto","steak"][i],q[0],{h:i===2?52:42})+'<ellipse cx="'+q[0]+'" cy="'+(i===2?92:102)+'" rx="15" ry="8" fill="#fff" stroke="#3a2e3c" stroke-width="2.2"/><ellipse cx="'+q[0]+'" cy="'+(i===2?90:100)+'" rx="8" ry="4.5" fill="'+q[1]+'"/>';}).join("")+bkTxt(252,72,"上菜！","#c9363b",17);}},
   {n:"💞 戀愛腦",m:["it","diet"],t:"每 15～23 秒射出貫穿的大愛心，命中的往回走 3 秒、受傷 +25%；Boss 發呆 1.2 秒。",tip:"也是兩個人相鄰就會發生。排在直線走道旁，一次能暈一整排。",s:function(){return bkImg("it",52,102,66)+bkImg("diet",106,102,64)+bkHeart(196,92,25)+bkFoe("chili",196,{flip:1})+bkFoe("shiitake",246,{flip:1})+bkFoe("cherry",296,{flip:1})+bkStar(246,100)+bkStar(296,100)+bkGo(166,120,140,"#d6336c")+bkTxt(106,28,"…笨蛋","#d6457a",15);}}
@@ -5393,7 +5507,7 @@ var TOWERS={
           desc:"射出生理食鹽水，地上留下水灘 3 秒，灘內地面鳥事緩速 15%；電擊打中水灘裡的鳥事會大幅導電。可以打飛行鳥事。連鎖：澆在燃燒中的鳥事上會蒸汽爆（熄滅燃燒、周圍受傷）。不定期喊「我的宅配到貨了」，自己攻速 +80%、旁邊同事 +25%，維持 7 秒。"},
   cup:   {name:"藥師",       short:"藥師", cost:100, dmg:14, aps:1.2,  rate:0.83, rangeCells:3.0, color:"#71879b", dark:"#46586a",
           role:"藥丸連射", skill:"藥丸連射＋發泡錠炸彈", aa:true, proj:"#f2d7e8",
-          desc:"平時高速連射藥丸；每 7–10 秒不定時丟出發泡錠炸彈，大範圍爆炸造成 60 點傷害。可以打飛行鳥事。連鎖：發泡錠遇到水灘，爆炸範圍加大 50%。"},
+          desc:"平時高速連射藥丸；每 7–10 秒不定時丟出發泡錠炸彈，大範圍爆炸造成 60 點傷害。可以打飛行鳥事。連鎖：發泡錠遇到水灘，爆炸範圍加大 50%。偶爾會把藥丸撒滿地，讓鳥事滑倒（只是好笑）。"},
   ice:   {name:"醫檢師", short:"醫檢", cost:75, dmg:8, aps:0.8, rate:1.25, rangeCells:2.6, color:"#5fdcec", dark:"#2a9fb3",
           role:"冷凍緩速", skill:"冷凍檢體・火攻疊傷", aa:false, proj:"#9be8ff",
           desc:"丟出用液氮急凍的檢體試管，砸中的鳥事結霜緩速 45%、持續 3 秒。只打地面。連鎖：結霜期間每被肝火打中一次，火焰傷害就多疊一層（每層 +40%，最多 5 層），結霜結束後歸零。"},
@@ -6726,7 +6840,7 @@ function damage(e,amount,opts){
       addFloat(e.pos.x,e.pos.y,"分裂!","#d92b5c",14,foeHeight(e)+0.55);
       burst(e.pos.x,e.pos.y,"#ff6f91",14,110,0.55);
     }
-    if(e.type==="fugu"&&!S.nukeActive){
+    if(e.type==="fugu"&&!S.nukeActive&&!laughing(e)){
       /* 過期便當死亡噴臭氣：附近塔攻速降低 3 秒 */
       S.rings.push({x:e.pos.x,y:e.pos.y,r:10,max:1.9*CELL,t:0,color:"#8fd95f",poolItem:null});
       burst(e.pos.x,e.pos.y,"#a8d95a",22,120,0.55);
@@ -6864,7 +6978,7 @@ function bossResolveCast(e){
   }
 }
 function updateBoss(e,dt){
-  if(e.dead)return;
+  if(e.dead||laughing(e))return;
   if(e.type==="tycoon"){updateTycoon(e,dt);return;}
   if(e.bossTier>=3&&!e.enraged&&e.hp<=e.maxHp*PARAMS.boss.enrageHpPct/100){
     e.enraged=true;
@@ -7238,7 +7352,7 @@ function towerSpeedFactor(tw){
   if(tw.poisonSlowT>0)f*=1-PARAMS.enemies.fuguSlowPct/100;
   for(var i=0;i<S.enemies.length;i++){
     var e=S.enemies[i];
-    if(!e.dead&&e.sticky&&Math.hypot(e.pos.x-tw.x,e.pos.y-tw.y)<=PARAMS.enemies.stickyRadius*CELL){
+    if(!e.dead&&e.sticky&&!laughing(e)&&Math.hypot(e.pos.x-tw.x,e.pos.y-tw.y)<=PARAMS.enemies.stickyRadius*CELL){
       f*=1-PARAMS.enemies.stickySlowPct/100;break;
     }
   }
@@ -7644,7 +7758,7 @@ function update(dt){
     if(e.rushT>0&&f>0)f*=NF.rush; /* 分院剪綵：搶著進場 */
     e.dist=Math.max(0,e.dist+e.speed*f*dt);
     e.pos=posAt(e.dist,e.route);
-    if(e.heal){
+    if(e.heal&&!laughing(e)){
       e.healCd-=dt;
       if(e.healCd<=0){
         e.healCd=PARAMS.enemies.healInterval;
@@ -8202,7 +8316,7 @@ function draw2D(){
   paintGround(g,map,ed,EW,EH);
   g=mainG;
   }
-  drawProps(g,ed,EW,EH);timeLight(g);
+  drawProps(g,ed,EW,EH);timeLight(g);drawPills(g);
   /* ---- 以下為會動的地面元素 ---- */
   if(map.river){ /* 河面流動波紋（避開橋面） */
     g.save();if(portraitMap)g.transform(0,1,1,0,0,0);
@@ -8507,7 +8621,7 @@ function draw2D(){
         var ahead=posAt(e.dist+((e.loveT>0||e.scareT>0)?-8:8),e.route);
         g.save();
         g.translate(ex,ey+24-hop);
-        if(e.knockT>0)g.rotate(-0.9);
+        g.rotate(e.knockT>0?-0.9:foePose(e));
         if(ahead.x<ex-0.5&&e.type!=="greentea"&&e.type!=="wokfling")g.scale(-1,1);
         if(e.flipT>0)g.scale(Math.cos(e.flipT/.6*Math.PI*4),1);
         g.drawImage(fim,-few/2,-feh,few,feh);
@@ -8515,7 +8629,7 @@ function draw2D(){
       }else{
         g.save();
         g.translate(ex,ey-hop);
-        if(e.knockT>0)g.rotate(-0.9);
+        g.rotate(e.knockT>0?-0.9:foePose(e));
         g.drawImage(foeSprite(e.type),-es/2,-es/2,es,es);
         g.restore();
       }
@@ -9435,7 +9549,7 @@ window.HospitalGame={state:function(){return S;},place:placeTower,start:startWav
 /* ================= 版本號 =================
    規則：ver.年月日.英文字母。每次更新都要改這一行；
    同一天第 1 版用 A，之後依序 B、C…Z，換日後從 A 重新開始。 */
-var APP_VERSION="ver.20261227.O";
+var APP_VERSION="ver.20261229.A";
 $("appVersion").textContent=APP_VERSION;
 /* ================= 開頭畫面 ================= */
 (function buildTitle(){

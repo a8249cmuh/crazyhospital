@@ -2733,7 +2733,7 @@ function duoTick(dt){
   if(S.supW!==S.wave){S.supW=S.wave;S.supT=Math.random()<DU.chance?5+Math.random()*9:-1;}
   var hr=clockHour();if(S.supT<0||!S.enemies.length||di.stunT>0||(hr>=6&&hr<18))return;                /* 天黑了才算宵夜 */
   S.supT-=dt;if(S.supT>0)return;S.supT=-1;
-  S.supK=S.supK===undefined?(storyLog().seed>>>4)%2:1-S.supK;var hot=S.supK===1,x=hot?"麻辣火鍋":"鹹酥雞配啤酒";
+  S.supK=S.supK===undefined?(storyLog().seed>>>4)%2:1-S.supK;var hot=S.supK===1,x=hot?"昆布火鍋":"鹹酥雞配啤酒";
   di.pkgT=DU.sec;di.pkgM=DU.her;di.supper=hot?2:1;di.supAt=nowSec();di.recoil=1.3;
   it.pkgT=DU.sec;it.pkgM=Math.max(it.pkgT>0&&it.pkgM||1,DU.him);
   addFloat(it.x,it.y,"學姐，"+(hot?"火鍋":"鹹酥雞")+"到了！","#1f7a60",16,1.7);S.duoQ={tw:di,s:hot?"火鍋！！最愛！":"鹹酥雞！還有啤酒！",t:1.1,c:"#d6457a",z:19};S.duoT=DU.gap;
@@ -3262,7 +3262,7 @@ function cloudQueue(){                                         /* 舊版待傳�
   return cloudGet("kaobeiCloudQueue",[]).map(function(x){return x.u?x:{u:cloudUuid(),k:x.k||x.id,who:x.who||x.playerid,data:x.data||x.playerdata};});
 }
 function cloudSave(run,result,leaving){
-  if(cloudBlocked)return;var d,going=/^進行中|^加班中$/.test(result);
+  if(cloudBlocked)return;var d,going=/^進行中|^加班中$/.test(result);run.s.left=/離開/.test(result);      /* 中途離開：故事改用「未完待續」的結局 */
   try{d=cloudPack(run,result,going);}catch(err){return;}
   if(going)d.story=run.story;else run.story=d.story;             /* 還在打：不重組故事，保留上次完成的那一篇 */
   d.round=LOGIN.past.length+1;d.past=LOGIN.past;run.data=d;
@@ -3270,10 +3270,14 @@ function cloudSave(run,result,leaving){
   q.push(row);var kept=cloudSet("kaobeiCloudQueue",q.slice(-CLOUD.keep));
   if(leaving){                                                 /* 正在關閉網頁：直接送；仍留在待傳區，下次開啟時再核對一次 */
     if(cloudBusy&&!cloudSent[row.u])return;
-    row=JSON.parse(JSON.stringify(row));var big=function(){return new Blob([JSON.stringify(row)]).size>6e4;};
-    if(big())row.data.past.forEach(function(p){delete p.story;});if(big())delete row.data.story;
-    (cloudSent[row.u]?cloudUpdate(row,true):cloudInsert(row,true)).catch(function(){});return;}
+    cloudLeave(row,cloudSent[row.u]);return;}
   if(kept)cloudFlush();else cloudSend(row).then(function(){cloudMsg.save="最近一局已儲存。";},function(e){cloudMsg.save="最近一局沒有存到："+cloudWhy(e)+"。";}).then(cloudShow);
+}
+/* 關閉網頁時送出：keepalive 有 64KB 限制，太大就先拿掉前幾局的故事 */
+function cloudLeave(row,had){
+  row=JSON.parse(JSON.stringify(row));var big=function(){return new Blob([JSON.stringify(row)]).size>6e4;};
+  if(big())row.data.past.forEach(function(p){delete p.story;});if(big())delete row.data.story;
+  (had?cloudUpdate(row,true):cloudInsert(row,true)).catch(function(){});
 }
 function cloudBody(row){return {gameid:CLOUD.game,uuid:row.u,playerid:row.who,playerdata:row.data};}
 function cloudInsert(row,leaving){return cloudCall("POST","gamedata?select=id",cloudBody(row),"return=representation",leaving);}
@@ -3347,8 +3351,48 @@ if(CLOUD_ON)setTimeout(function(){
   cloudShow();setTimeout(cloudFlush,3000);cloudPunchFlush();              /* 晚三秒：等上一頁關閉時送出的那筆先寫完 */
   cloudCount(CLOUD.game,"kaobeiCloudLogin",0).catch(function(){});cloudCount(CLOUD.game+"-DOWN","kaobeiCloudDown",0).catch(function(){});setInterval(cloudWatch,1000);
   window.addEventListener("online",function(){cloudFlush();cloudPunchFlush();});
-  window.addEventListener("pagehide",function(){cloudWatch();if(cloudRun&&cloudWorth(cloudRun))cloudSave(cloudRun,cloudRun.s.endless?"加班中途離開":"中途離開",true);});
+  window.addEventListener("pagehide",function(){cloudWatch();if(cloudRun&&cloudWorth(cloudRun))cloudSave(cloudRun,cloudRun.s.endless?"加班中途離開":"中途離開",true);
+    else cloudQueue().slice(-1).forEach(function(x){if(!x.k)cloudLeave(x,true);});});     /* 剛按過「離開遊戲」還沒傳完就關網頁：用更新的方式再送一次，不會多出一筆 */
 },0);
+/* ================= 離開遊戲 =================
+   選單的「離開遊戲」：先提醒會中斷 → 把這一局（含故事）立刻存進 gamedata → 清空戰局 → 回主畫面。
+   「回大門」是另一回事：戰局留在背景，按「打卡上班」可以接著玩。存檔由 cloud.js 負責，斷線時留在待傳區自動補傳。 */
+/* 中途離開的結局：沒有輸也沒有贏，所以不寫護理站倒下，也不寫天氣與支線的輸贏結局 */
+var NV_LEFT=[["{w}，{me}接了一通電話，說有事要先走一步。","沒有人追問。大家只是把那張椅子靠好，留了一盞燈。"],["故事寫到{w}，紙剛好用完了。","值班日誌的最後一行寫著：未完，待續。下面畫了一個小小的箭頭，指向下一頁。"],["{w}，走道的時鐘忽然停了。鳥事停在半路，咖啡停在半空。","有人說這樣也好，終於可以好好坐一下。等時鐘再走的時候，大家都還會在。"],
+  ["{w}，{me}在交班單上寫了四個字：先到這裡。","字寫得很小，但每個人都看懂了，還有人在旁邊補了一句：「路上小心。」"],["{w}，自動門開了，外面的風吹進來，把號碼牌翻到了背面。","背面是空白的。櫃台決定，今天就先叫到這裡。"],["{w}還沒有結束，{me}先把外套穿上了。","「剩下的我們來。」說話的人頭也沒抬，手上還抱著一疊聯單。這句話，比加班費還要暖。"]];
+var NV_LEFTBYE=["先走沒關係，位子幫你留著。","路上小心，到家說一聲。","鳥事不會跑掉，你先去休息。","下次來，記得從這一頁開始。","你先走，我們假裝沒看見。"];
+var quitTimer=0,QUIT_SUB="";
+function quitWill(){return CLOUD_ON&&!cloudBlocked;}
+function quitAsk(back){
+  var over=S.phase==="won"||S.phase==="lost",worth=!over&&S.kills>0;
+  showModal('<h2>🚪 離開遊戲？</h2><p class="center"><b>'+(over?"這一局已經結束。":"這一局會中斷，不能接著玩。")+"</b><br>"+
+    (over?"離開後會回到主畫面。":"目前打到「"+esc(shiftName(S.wave))+"」，部署和咖啡都會清空。")+"</p>"+
+    (over?"":'<p class="center">'+(!worth?"還沒處理任何鳥事，這次不會留下紀錄。":quitWill()?"到目前為止的故事會馬上存進線上紀錄。":"這個版本連不到線上紀錄，故事不會保存。")+"</p>")+
+    '<div class="row"><button class="btn primary" id="qStay">'+(over?"先不要":"繼續上班")+'</button><button class="btn" id="qGo">'+(worth&&quitWill()?"儲存並離開":"離開")+"</button></div>");
+  $("qStay").addEventListener("click",back||hideModal);
+  $("qGo").addEventListener("click",quitGo);$("qStay").focus();
+}
+function quitGo(){
+  var u="";
+  if(CLOUD_ON){
+    cloudWatch();                                              /* 先補上最後一秒的狀態，再存這一局 */
+    var r=cloudRun;if(r&&r.s===S&&cloudWorth(r)&&quitWill()){cloudSave(r,S.endless?"加班中途離開":"中途離開");r.done=true;u=r.u;}
+  }
+  S.started=false;restart();goHome();
+  if(CLOUD_ON)cloudWatch();                                    /* 換成新的一局；剛才那局收進同一次登入的前幾局摘要 */
+  if(u)quitNote(u);
+}
+/* 主畫面的副標題暫時改成存檔狀態，過一會兒或再次打卡就恢復 */
+function quitSay(t){var el=document.querySelector(".titleSub");if(!el)return;if(!QUIT_SUB)QUIT_SUB=el.textContent;el.setAttribute("role","status");el.textContent=t||QUIT_SUB;}
+function quitNote(u){
+  var t0=Date.now();clearInterval(quitTimer);quitSay("💾 正在儲存剛才的故事…");
+  quitTimer=setInterval(function(){
+    var wait=cloudQueue().some(function(x){return x.u===u;}),fail=/^最近一局沒有存到/.test(cloudMsg.save);
+    if(wait&&(cloudBusy||Date.now()-t0<900)&&Date.now()-t0<20000)return;
+    clearInterval(quitTimer);quitSay(cloudBlocked||fail?"⚠ 這次的故事沒有存到線上紀錄。":wait?"📥 暫時連不上，故事先留在這台裝置，連線後會自動補傳。":"✅ 故事已經存好了，辛苦了。");
+    quitTimer=setTimeout(function(){quitSay("");},9000);
+  },250);
+}
 /* ================= 裝置資訊（只用於打卡紀錄，協助查畫面問題） ================= */
 /* 從瀏覽器自報的字串判斷名稱與主版本；順序不能換，因為 Edge、Opera、LINE 的字串裡也有 Chrome */
 function devBrowser(ua){
@@ -4212,14 +4256,15 @@ function novelPlan(L,last,size,N,win){
     var y=pick("scT",NV_SCRAP.map(function(q){return [q.f];}),-1,0),n=y&&+y.key.slice(3),Q=y&&NV_SCRAP[n];if(!Q)return;
     var a=pick("sc"+n+"a",Q.a.map(nvOne),-1,0),b=pick("sc"+n+"b",Q.b.map(nvOne),-1,0);if(a&&b)ch[i].scrap=[Q.f.replace("{a}",a.t[0]).replace("{b}",b.t[0])];});
   /* 序幕與最後一句話 */
-  var mp=NV_MAP[currentMap]&&pick("map_"+currentMap+"_",NV_MAP[currentMap].map(nvOne),-1,0),cw=pick("crew",NV_CREW.map(nvOne),-1,0),say={},bye=pick("bye"+(win?"W":"L"),NV_BYE[win?0:1].map(nvOne),-1,0);
+  var mp=NV_MAP[currentMap]&&pick("map_"+currentMap+"_",NV_MAP[currentMap].map(nvOne),-1,0),cw=pick("crew",NV_CREW.map(nvOne),-1,0),say={},quit=!win&&S.left&&S.phase!=="lost",bye=pick(quit?"byeQ":"bye"+(win?"W":"L"),(quit?NV_LEFTBYE:NV_BYE[win?0:1]).map(nvOne),-1,0);
   ORDER.filter(function(k){return join[k]===1;}).slice(0,3).forEach(function(k){var p=pick("say_"+k,[QUOTES[k]].concat(NV_SAY[k]||[]).map(nvOne),-1,0);if(p)say[k]=p.t[0];});
   /* 結尾：主線一定寫，副線最多再兩條，反派一位 */
-  var tail=[];A.filter(function(a){return a.n;}).slice(0,3).forEach(function(a){path=a===A[0]?lead1:"";var p=pick(a.k+(win?"W":"L"),NV_ARC[a.k][win?"win":"lose"],-1,last);if(p)tail.push(p.t);});
+  var left=!win&&S.left&&S.phase!=="lost";                     /* 中途離開：沒有輸贏，支線與天氣的結局都不寫 */
+  var tail=[];if(!left)A.filter(function(a){return a.n;}).slice(0,3).forEach(function(a){path=a===A[0]?lead1:"";var p=pick(a.k+(win?"W":"L"),NV_ARC[a.k][win?"win":"lose"],-1,last);if(p)tail.push(p.t);});
   var F=Object.keys(cnt).sort(function(p,q){return rnd("out"+p)-rnd("out"+q);})[0],fo=F&&pick("out_"+F,NV_FOE[F].out.map(nvOne),-1,last);
-  var op=pick("open",NV_OPEN.map(nvOne),-1,0),fin=pick(win?"fw":"fl",win?NV_WIN:NV_LOSE,-1,0),lead=A[0]&&A[0].n?NV_ARC[A[0].k].t:null,ti=lead&&pick("title_"+A[0].k,lead.map(nvOne),-1,0);
+  var op=pick("open",NV_OPEN.map(nvOne),-1,0),fin=pick(win?"fw":left?"fq":"fl",win?NV_WIN:left?NV_LEFT:NV_LOSE,-1,0),lead=A[0]&&A[0].n?NV_ARC[A[0].k].t:null,ti=lead&&pick("title_"+A[0].k,lead.map(nvOne),-1,0);
   /* 天氣的開場與結尾各一句 */
-  var W=spec.length&&rnd("spec")<.8?spec[Math.floor(rnd("wx")*spec.length)]:tags[Math.floor(rnd("wx")*tags.length)],w1=W&&pick("wx_"+W,NV_WX[W].map(nvOne),-1,0),w2=W&&pick("wxE_"+W+(win?"W":"L"),[].concat(NV_WXEND[W][win?0:1]).map(nvOne),-1,0);
+  var W=spec.length&&rnd("spec")<.8?spec[Math.floor(rnd("wx")*spec.length)]:tags[Math.floor(rnd("wx")*tags.length)],w1=W&&pick("wx_"+W,NV_WX[W].map(nvOne),-1,0),w2=W&&!left&&pick("wxE_"+W+(win?"W":"L"),[].concat(NV_WXEND[W][win?0:1]).map(nvOne),-1,0);
   if(mood&&rnd("mt")<.45)ti=pick("mt_"+mood,MOOD_TITLE[mood].map(nvOne),-1,0)||ti;
   return {line:line,mood:mood,path:lead1,wx1:w1?w1.t:[],wx2:w2?w2.t:[],map:mp?mp.t:[],crew:cw?cw.t[0]:NV_CREW[0],say:say,bye:bye?bye.t[0]:"明天見。",rnd:rnd,old:old,used:used,pr:pr,open:op?op.t:[],ch:ch,tail:tail,foe:fo?fo.t:[],fin:fin.t,title:ti?ti.t[0].replace(/\{snack\}/g,pr.snack):""};
 }
@@ -4402,10 +4447,10 @@ var MOOD_TREND={
 var MOOD_QUIP={close:[["red","過來取暖不收費"],["pink","毯子借你一半"],["ice","裡面比外面溫暖"],["blue","手好冰…"],["rock","關節在預報天氣"]],edgy:[["red","我沒有在生氣"],["pink","請，稍，候。"],["purple","床好燙！"],["white","酒精蒸發了"],["yellow","冷氣誰關的？"]],
  spark:[["it","存檔存檔存檔"],["yellow","這次不是我"],["cup","又要重數了…"],["blue","我不怕打雷"],["red","小聲一點！"]],daze:[["cup","咦，數到幾了？"],["pink","幾號？我幾號？"],["purple","病人呢？"],["rock","這是誰的腳"],["it","我的眼鏡呢"]],
  bright:[["blue","好想出去玩"],["diet","下班吃什麼？"],["red","（難得微笑）"],["purple","今天推得很順"],["pink","祝您有美好的一天"]],idle:[["it","人生停在 99%"],["cup","沒吃飯＝永遠飯前"],["purple","門的後面還是門"],["pink","什麼時候輪到我"],["rock","骨頭會好，人心不會"]],
- wild:[["pink","有看診喔（嘆氣）"],["diet","泡麵還有幾碗？"],["it","抱緊不斷電"],["purple","床都綁好了"],["cup","膽子請自備"]]};
+ wild:[["pink","有看診喔（嘆氣）"],["diet","泡麵不算一餐"],["it","抱緊不斷電"],["purple","床都綁好了"],["cup","膽子請自備"]]};
 /* 營養師與資訊大學長的心情限定鬥嘴 */
 var MOOD_BANTER={close:[["手借我放一下","口袋隨便用"],["才不是因為冷","好的學姐"]],edgy:[["不要跟我說話","（遞冰棒）"],["你害我更熱","我去調冷氣"]],spark:[["你怕不怕打雷","怕，學姐保護我"],["靠過來一點","存檔中…"]],daze:[["你是誰？","妳的學弟"],["我剛剛要幹嘛","要欺負我"]],
- bright:[["下班去走走？","我請客！"],["今天放過你","不要啊學姐"]],idle:[["你在想什麼","想學姐在想什麼"],["陪我發呆","已加入行程"]],wild:[["今天回得去嗎","我背妳回去"],["泡麵分你一口","學姐最好了"]]};
+ bright:[["下班去走走？","我請客！"],["今天放過你","不要啊學姐"]],idle:[["你在想什麼","想學姐在想什麼"],["陪我發呆","已加入行程"]],wild:[["今天回得去嗎","我背妳回去"],["熱湯分你一口","學姐最好了"]]};
 function moodNow(){var w=S.story&&S.story.wx;return w?wxMood(w):"";}
 function moodTick(dt){
   if(S.phase!=="running")return;
@@ -4614,7 +4659,7 @@ nvAdd("signal",2,"坦率的人","茶水間聊到欣賞什麼樣的人。|diet:�
 nvAdd("signal",2,"報修請填單","候診區有三位小姐在排隊，等著問資訊大學長有沒有女朋友。|it:報修請填單。|「我們不是要報修。」|it:那這邊沒有可以處理的單子。|營養師在旁邊低頭切菜，那天的紅蘿蔔，每一塊都切得一樣大。");
 nvAdd("signal",2,"最會找人","失物招領處請資訊大學長幫忙找失主。|diet:找他？他最會找人了，每次都找錯。|it:學姐，那件事不是結案了嗎？|diet:沒有，還在上訴。|沒有人知道是哪一件事，只看見資訊大學長的耳朵紅了。");
 nvAdd("signal",3,"後來就還好","有人問資訊大學長，這份工作又累又不討好，怎麼做得下去？|it:以前也做不下去啊。|他看了一眼{spot}。營養師正站在那裡，罵一台體重計。|it:後來就還好。");
-nvAdd("signal",3,"海苔多的那一邊","便利商店的架上只剩一個飯糰。營養師說她不餓，資訊大學長也說他不餓。|兩個人的肚子同時叫了一聲。|diet:……一人一半。你吃海苔多的那一邊。|it:學姐不是最愛海苔？|diet:你今天很吵。",{time:"夜"});
+nvAdd("signal",3,"蛋黃多的那一半","便利商店只剩最後一顆茶葉蛋。營養師說她不餓，資訊大學長也說他不餓。|兩個人的肚子同時叫了一聲。|diet:……一人一半。你吃蛋黃多的那一半。|it:學姐不是最愛蛋黃？|diet:你今天很吵。",{time:"夜"});
 nvAdd("signal",3,"六十分","資訊大學長拿著一張滿意度調查表走過來。|it:學姐，請替今天的服務打分數。|diet:六十。|it:滿分多少？|diet:六十。……不要笑啦，笨蛋。");
 nvAdd("signal",3,"沒見過面的網友","資訊大學長在整理舊的通話紀錄。最早的一筆，是營養師打來罵系統很慢。|it:那時候我們還沒見過面，只聽過聲音。|diet:我那時候就覺得這個人很吵。|it:我那天明明只說了「您好」。|diet:對，很吵。|那一筆紀錄，他一直沒有清掉。");
 nvAdd("signal","win","","走出大門，營養師忽然停下來，看著馬路對面的火鍋店。|diet:我今天不想吃火鍋。|it:好，那吃什麼？|diet:火鍋。|資訊大學長早就把號碼牌抽好了。");
@@ -4846,6 +4891,115 @@ function nvJoin(){
   Object.keys(NV_EVX).forEach(function(k){NV_EVX[k].forEach(function(t){EV[k].v.push(t.split("|"));});});
   Object.keys(BOSS_X).forEach(function(k){BOSS_LINE[k]=BOSS_LINE[k].concat(BOSS_X[k]);});
 }
+/* ================= 世界觀 v1.9 的故事 =================
+   依據線上文件《瘋狂醫院系列世界觀》：反轉對話、社工師、親姊妹、海王傳說、藥師嗨咖、營養師的口味與窗台、老鳥與菜鳥。
+   海王的兩則八卦只能用「聽說」的方式寫，當事人不承認也不否認，故事不證實；撩妹只寫過去式。
+   社工師在塔防只是故事配角，話用「」寫在旁白裡；只笑制度與處境，不寫個案。 */
+/* ---------- 主線：反轉、窗台、口味 ---------- */
+nvAdd("signal",0,"放在心裡很久了","忙到一半，資訊大學長忽然很認真。|it:學姐，我有一件事放在心裡很久了。|整條走道都安靜了。|diet:……你說。|it:妳的電腦三個月沒有更新了。|他的右臂挨了一下。|it:所以我每天等妳下班，都偷偷幫妳更新。");
+nvAdd("signal",0,"我可能要離開了","資訊大學長站在門口，表情很沉重。|it:學姐，我可能要離開了。|diet:……去哪裡？|it:茶水間。妳的馬克杯空了。");
+nvAdd("signal",1,"昨天夢到妳","營養師在切菜，資訊大學長在旁邊修體重計。|it:學姐，我昨天夢到妳。|她的刀停了一下。|diet:夢到什麼？|it:妳叫我改按鈕。|diet:……然後呢？|it:我改了，改得很開心。醒來一看，真的改好了。");
+nvAdd("signal",1,"我有什麼缺點","營養師忽然想聽真話。|diet:說，我有什麼缺點？|it:有，很多。|空氣降了三度，旁邊的人開始往後退。|it:今天就缺了一點耐心、一點睡眠，還有一點下午茶。下午茶我帶來了。");
+nvAdd("signal",1,"花生米呢","資訊大學長端來一碗燒仙草，營養師低頭看了一眼。|diet:花生米呢？|it:學姐不是不愛？我都挑掉了。|diet:我是問你挑去哪裡了。|他打了一個嗝。那天，他沒有吃晚餐。");
+nvAdd("signal",1,"芭樂的聽力檢查","資訊大學長在水果攤前面，把芭樂一顆一顆拿起來敲，貼著耳朵聽。|「那是買西瓜的方法。」老闆說。|it:有人只吃脆的。|老闆說他賣了三十年水果，第一次看到有人替芭樂做聽力檢查。",{time:"夜"});
+nvAdd("signal",2,"沒用的東西","營養師辦公室的窗台上擺滿了小東西：斷掉尾巴的恐龍、會點頭的小人、用網路線折的小花。|有人問，要不要幫忙清掉？|diet:對啊，都是些沒用的東西，占位子。|對方才伸出手，就被她拍開了。|diet:我說沒用，又沒說不要。");
+nvAdd("signal",2,"少了一隻恐龍","營養師找東西找了一個早上，連推床底下都看過了。|it:學姐，在找這個？尾巴斷了，我拿去黏。|他手心裡，是窗台上那隻小恐龍。|diet:誰在找？我在看地板乾不乾淨。|保潔阿姨剛好經過，看了看地板，決定今天不跟她計較。");
+nvAdd("signal",2,"大辣","火鍋店的老闆問辣度。|diet:大辣。|it:老闆，不要辣。|diet:我說大辣！|湯端上來，她很小心地喝了一口。|it:會辣嗎？|diet:還好，普通辣，我可以。|那一鍋是昆布湯。",{time:"夜"});
+nvAdd("signal",3,"以前不是很會追人","有人問資訊大學長：「你以前不是很會追人？」|it:現在不用追了，她走得很慢。|diet:你說什麼？|it:我說我走太快了。|他慢了下來，剛好走在她的左邊。");
+nvAdd("signal",3,"沒有轉彎的那一句","營養師終於受不了。|diet:你講話可不可以不要每次都轉彎？|it:可以。|他安靜了三秒。|it:學姐，今天辛苦了。|她等了很久，等後面那一句。沒有後面那一句。|diet:……你還是轉彎好了。");
+nvAdd("signal","win","","下班的路上，資訊大學長從口袋掏出一個小盒子，單膝蹲了下來。|後面的人全部停下腳步，有人已經拿出手機。|it:學姐，妳鞋帶掉了。|他把鞋帶綁好，把盒子遞過去，裡面是一隻新的小恐龍。|diet:……窗台沒位子了啦。|她把它放進了口袋。");
+nvAdd("signal","lose","","灰塵裡，資訊大學長握住營養師的肩膀，表情非常嚴肅。|it:學姐，不管發生什麼事，妳都不要回頭。|diet:……怎麼了？|it:妳的窗台還在，但是掉了一隻恐龍。我去撿。");
+
+/* ---------- 支線：傳說中的海王 ---------- */
+nvArc("legend",["it"],"傳說中的海王|我朋友的朋友說|已被註銷的稱號","聽說|我朋友的朋友|版本更新|後來的海王");
+nvAdd("legend",0,"","新人聽說，多年前這間醫院有一位海王，每個單位都有他的傳說。|新人想像了一個很高、頭髮會飄、走路有風的人。|這時候，有人從影印機後面爬出來，臉上都是碳粉。|it:借過，卡紙好了。|「就是他。」老鳥說。");
+nvAdd("legend",0,"十四個人打招呼","老鳥說，資訊大學長當年走過一條走道，會有七個人跟他打招呼。|「哇，那現在呢？」|「現在有十四個。」老鳥說，「七個要修印表機，七個要修滑鼠。」");
+nvAdd("legend",0,"舊通訊錄","有人在抽屜裡翻到一本舊通訊錄，封面是資訊大學長的名字，裡面全是各單位女同事的分機。|大家屏住呼吸，一頁一頁往後翻。|每一支分機後面，都寫著三個字：重開機。");
+nvAdd("legend",1,"","老鳥說，資訊大學長當年只靠一句話，就讓一整個單位的人忘了自己在生什麼氣。|「哪一句？」|it:您的電腦沒有壞，它只是在等您誇它。|大家又好氣又好笑，有人真的回去誇了。那台電腦，到今天都沒有壞過。");
+nvAdd("legend",1,"座位","「我沒有要講八卦喔，」領藥的人壓低聲音，「我朋友的朋友說，資訊大學長和護理師以前……走得很近。」|大家轉頭看過去，護理師正在蓋章。|blue:對啊，以前座位就在隔壁。|她蓋完章，想了一下。|blue:……還是我記錯了？|沒有人知道，她指的是座位，還是別的。",{q:["blue"]});
+nvAdd("legend",1,"我什麼都沒說","來送文件的阿姨看著櫃台，忽然感嘆：「以前坐這裡的那個女生，聽說跟資訊那個……」|pink:哪個？|「哎呀，我什麼都沒說。」|剛好經過的資訊大學長停了一下。|it:這台電腦以前很常壞。|他回答的是另一個問題。大家都發現了，只有他自己沒有發現。",{q:["pink"]});
+nvAdd("legend",2,"","新人請教資訊大學長，怎麼樣才能像他當年那麼受歡迎。|it:首先，要很會聽。|新人點頭，抄了下來。|it:再來，要有耐心。最後，線要插緊。|新人看著筆記，發現這是網路維修的標準流程。");
+nvAdd("legend",2,"營養師殺手","營養師翻到一張舊的活動照片，中間那個人被大家圍著，笑得很得意。|diet:喔，營養師殺手。|it:學姐，那個稱號早就註銷了。|diet:系統有紀錄嗎？|it:有。註銷原因寫著：已被營養師處理。",{q:["diet"]});
+nvAdd("legend",2,"只支援一位使用者","diet:學弟。|資訊大學長的背立刻挺直。她叫「學弟」的時候，通常是要翻舊帳。|diet:聽說你以前對每個人都很好。|it:對啊，後來系統改版，只支援一位使用者。|diet:……介面好醜。|她說完，那天就沒有再翻舊帳了。",{q:["diet"]});
+nvAdd("legend",3,"","有人問資訊大學長，會不會懷念當年。|it:會啊。|大家都湊了過來。|it:當年膝蓋比較好。");
+nvAdd("legend",3,"另外二十九個","傳說越傳越誇張，有人說資訊大學長當年記得三十個人愛喝什麼。|「那營養師呢？」有人當場考他。|他答得飛快，連料要加多少、不要冰的都說了。|「那另外二十九個呢？」|it:……什麼二十九個？",{q:["diet"]});
+nvAdd("legend","win","","下班的時候，有人在後面喊了一聲「海王」。資訊大學長沒有回頭。|又有人喊了一聲「笨蛋」。|他回頭了。");
+nvAdd("legend","win","","「那海王後來怎麼樣了？」新人問。|老鳥指著門口。資訊大學長提著兩個人的包包，站得很直，正在等紅綠燈。|「上岸了。」老鳥說。");
+nvAdd("legend","lose","","灰塵還沒落地，資訊大學長的電話就響個不停，每個單位都打來。|新人很感動：「大家果然都還很關心他。」|it:好，我知道，印表機也倒了。");
+nvAdd("legend","lose","","護理站倒下的時候，資訊大學長第一個衝了進去。|「他要去救誰？」大家都很緊張。|他抱出來一台主機，螢幕邊上貼著一張舊便利貼，寫著「笨蛋專用」。|it:還好，這個沒有備份。");
+
+/* ---------- 支線：營養師與醫檢師，親姊妹 ---------- */
+nvArc("sis",["diet","ice"],"兩份報告在對話|參考值之內的姊姊|今天吃什麼","跨科會議|長期追蹤|小數點後面|妹妹知道");
+nvAdd("sis",0,"","營養師和醫檢師面對面坐著，表情嚴肅，中間攤著兩份報告。|ice:評分四點七，樣本數八百，步行六分鐘。|diet:排隊風險呢？|ice:今天最低。|旁邊的人以為是跨科會議，不敢出聲。|diet:好，結案，晚餐吃那家。");
+nvAdd("sis",0,"第一個字","大家都說醫檢師很難親近。|話才說完，營養師走過去，直接把手伸進她的口袋，拿走一顆糖。|所有人倒抽了一口氣。|ice:姊，那顆過期了。|全場花了五秒鐘，才聽懂第一個字。");
+nvAdd("sis",0,"從小就這樣","新人小聲提醒營養師，醫檢師一直盯著她看，好像不太高興。|diet:她從小就這樣。|「從小？」|diet:她三歲就用這個表情看我吃布丁。|ice:那個布丁是我的。");
+nvAdd("sis",1,"","醫檢師把一張圖表推到營養師面前，曲線一路往上。|diet:這是什麼？|ice:妳今天提到某個人的次數。|diet:他欠罵啊。|ice:瞭解，單位我改成「罵」。曲線不變。");
+nvAdd("sis",1,"電梯很陡","營養師說她今天心情非常平靜。|ice:心跳一百一十二。|diet:我剛爬樓梯。|ice:妳搭電梯。|diet:……電梯很陡。");
+nvAdd("sis",1,"給會來問的人","資訊大學長跑去請教醫檢師，營養師喜歡吃什麼。|ice:不愛澱粉，怕辣。水果要脆，菜要軟。|it:妳怎麼知道得這麼清楚？|ice:長期追蹤，樣本數一。|他抄得很認真。抄到最後，才發現那張紙的背面早就印好了，標題寫著：「給會來問的人」。",{q:["it"]});
+nvAdd("sis",2,"","營養師和醫檢師吵架了。一個要吃火鍋，一個要吃燒肉，兩個人背對背坐了二十分鐘。|最後醫檢師交出一份報告，結論寫著：兩家都吃。|diet:這份報告很客觀。");
+nvAdd("sis",2,"小數點後面","有人說醫檢師講話沒有感情。|營養師放下夾子走了過去，大家都以為她要開罵。|diet:她有感情，只是放在小數點後面。|醫檢師低頭寫紀錄。那天的數字，全部算到了小數點後四位。");
+nvAdd("sis",2,"陪同家屬","醫檢師難得請了一天假，事由寫著：陪同家屬。|大家很擔心，連慰問的班表都排好了。|下午群組收到一張照片，她和營養師站在一桌海鮮前面，比著一模一樣的手勢。|ice:家屬食慾正常。");
+nvAdd("sis",3,"","醫檢師看了一眼機房的方向，又看了一眼營養師的耳朵。|ice:姊，我可以問一個問題嗎？|diet:問。|ice:……沒事，在參考值之內。|diet:什麼東西在參考值之內？|ice:妳。");
+nvAdd("sis",3,"體感二十一度","大夜的休息室只剩一條毯子。營養師把它蓋在醫檢師身上，說自己不冷。|醫檢師閉著眼睛，把毯子推過去一半。|ice:體感二十一度，妳會冷。|diet:睡覺不要講數據。|ice:……姊，晚安。",{time:"大夜"});
+nvAdd("sis","win","","下班後，營養師和醫檢師並肩站在門口，盯著同一支手機，表情凝重。|「出事了？」後面的人問。|ice:那家店今天公休。");
+nvAdd("sis","win","","姊妹倆約好一起去看海。醫檢師帶了溫度計，營養師帶了一盒切好的脆梨。|有人問她們去海邊要做什麼。|diet:不要上班。|ice:結果一致。");
+nvAdd("sis","lose","","灰塵裡，醫檢師照著名單點數，點到一半忽然停了。|ice:姊？|diet:在這裡啦，喊那麼大聲。|那是大家第一次聽見醫檢師大聲說話。她說，那是儀器誤差。");
+nvAdd("sis","lose","","護理站倒了，營養師拍了拍身上的灰。|diet:那今天晚餐還吃嗎？|ice:原計畫不變，訂位七點。|大家這才知道，原來有些東西比護理站還要牢固。");
+
+/* ---------- 支線：萬用社工師（不需要任何人在場） ---------- */
+nvArc("social",[],"我不是志工|這個問社工|收訊一格","這個問社工|共體時艱|結案|先想準時下班");
+nvAdd("social",0,"","大家不知道要找誰的時候，就會說：「這個問社工。」|於是有人問她停車場在哪裡，有人問她今天幾號，有人問她人生的意義。|萬用社工師抱著一大疊卷宗跑過去：「停車場在地下二樓。另外兩題，我下班也在找答案。」");
+nvAdd("social",0,"更了不起","「您好，我是社——」|「志工！」對方很開心，「妳好有愛心喔！」|「我不是志工，我有薪水。」|「有薪水還願意做，那更了不起！」|萬用社工師想了想薪水的數字，覺得對方說得有道理。");
+nvAdd("social",0,"B18 的下一樓","有人想去社工室，在電梯裡找了三分鐘的按鈕。|「在 B18 的下一樓，按不到的，要用走的。」萬用社工師說，「收訊只有一格，很多電話打不進來。」|「那不是很不方便嗎？」|「對啊，」她的眼睛亮了一下，「非常不方便。」");
+nvAdd("social",1,"","萬用社工師接起電話，眼眶慢慢紅了。大家都放輕了腳步。|「是……好……沒關係，我明白。」|她掛掉電話，旁邊的人趕緊遞上面紙：「很嚴重嗎？」|「團購湊不滿，」她說，「我的布丁沒了。」");
+nvAdd("social",1,"我在實踐共體時艱","主管說要共體時艱，請每個人都想一想可以做什麼。|「我今天中午吃泡麵，沒有加蛋。」萬用社工師說。|主管很感動，請她寫一篇心得。|她交了一張白紙，說是為了節約用紙。");
+nvAdd("social",1,"請勿開收據","萬用社工師才掀開泡麵的蓋子，那碗麵就被端走了。|diet:換這個。|放下來的便當有軟軟的青菜和一塊魚，標籤寫著：非回捐，請勿開收據。|「妳對別人怎麼沒有這麼直接？」|diet:別人又不是我大學室友。",{q:["diet"]});
+nvAdd("social",2,"","有人打電話到社工室，講了二十分鐘。萬用社工師一個字一個字記下來，表情非常專注。|大家以為又是一件棘手的事。|紀錄本上寫著：他今天有去散步，看到一隻很胖的鴿子。|最後一欄，她寫了兩個字：結案。");
+nvAdd("social",2,"撐不住的時候打","護理長塞給萬用社工師一張紙條，上面是她自己的分機。|oatchi:撐不住的時候才可以打。|當天晚上，電話就響了。護理長接得很快，外套都穿好了。|「我只是測試一下，」那頭說，「看有沒有人接。」",{q:["oatchi"]});
+nvAdd("social",2,"就是這個","骨科醫師沒事會去社工室坐一坐，不講話，就是坐著。|四十分鐘後，他站起來。|rock:好多了。|「我什麼都沒做耶。」萬用社工師說。|rock:嗯，就是這個。",{q:["rock"]});
+nvAdd("social",2,"依照保密原則","大家跑去問萬用社工師，營養師最近在想什麼，她們是大學室友，一定知道。|「我知道啊。」她翻著卷宗。|所有人都圍了過來。|「依照保密原則，」她說，「我只能告訴你們，冰箱第二層的豆皮不要動。」",{q:["diet"]});
+nvAdd("social",3,"","主管問萬用社工師，今年有沒有哪一刻特別有成就感。|她想了很久，眼神變得很溫柔。|「有一天下午，」她說，「電話整整十分鐘沒有響。」");
+nvAdd("social",3,"不要關燈","大夜的社工室還亮著。有人探頭進去，看見萬用社工師趴在卷宗上睡著了，輕輕替她披上外套，伸手要關燈。|「不要關，」她閉著眼睛說，「關了我會以為可以下班。」",{time:"大夜"});
+nvAdd("social","win","","「不是不想救世界，」萬用社工師把手機調成靜音，「只是今天先想準時下班。」|才走到門口，手機又亮了。她嘆了一口氣，低頭去看。|訊息寫著：「不用回，只是跟妳說，我今天也準時回家了。」");
+nvAdd("social","win","","營養師在門口等萬用社工師。從大學住同一間寢室開始，等人的一直都是她。|diet:妳又遲到。|「我在救世界。」|diet:救完了沒？|「沒有，」萬用社工師說，「先吃飯。」",{q:["diet"]});
+nvAdd("social","lose","","護理站倒了，大家圍在一起，不知道下一步該找誰。|沉默了三秒，所有人一起轉過頭。|「好，」萬用社工師捲起袖子，「我處理。」");
+nvAdd("social","lose","","瓦礫堆裡有一支手機一直在響。萬用社工師挖了半天，終於把它接起來：「您好，我是社——」|「志工嗎？」|她坐在瓦礫上，笑到眼淚都流了出來。");
+
+/* ---------- 支線：老鳥與菜鳥（不需要任何人在場） ---------- */
+nvArc("gen",[],"媳婦熬成婆|新來的那一位|我們以前啊","我們以前啊|新來的那一位|抽屜裡的單子|明天見");
+nvAdd("gen",0,"","老鳥等了十年，終於等到新人。她清了清喉嚨，準備把當年聽過的那段話，一字不漏地還給這個世界。|「我們以前啊——」|新人把耳機拿下來：「不好意思，妳剛剛在跟我說話嗎？」");
+nvAdd("gen",0,"早到的人","老鳥規定新人要比她早到。隔天新人真的早到了，桌子擦好了，水也燒好了。|老鳥非常感動，覺得自己終於熬成婆了。|「那我五點先走喔，」新人說，「因為我早到。」");
+nvAdd("gen",0,"當成自己的家","老闆說，年輕人要把公司當成自己的家。|隔天，新人穿著拖鞋來上班，打開冰箱，把腳放在會議室的沙發上。|「誰准你這樣的？」|「我在家都這樣啊。」");
+nvAdd("gen",1,"","主管在群組裡問，週末誰可以來幫忙。老鳥們低著頭，看誰先撐不住。|新人回得最快，大家都鬆了一口氣。|點開一看：「我不行喔，祝順利。」後面附了一朵花。|那朵花，老鳥們看了很久。");
+nvAdd("gen",1,"現在的年輕人","新人把事情做完，準時走了。老鳥看著那張空椅子，一肚子的話。|「現在的年輕人啊，」她搖搖頭，「怎麼——」|「怎麼這麼聰明。」旁邊的人接了下去。");
+nvAdd("gen",1,"誰規定的","新人問，印章為什麼一定要蓋三個。|「因為規定。」|「誰規定的？」|老鳥查了一個下午。那條規定是十二年前寫的，寫的人是她自己。");
+nvAdd("gen",2,"","老鳥決定好好訓一訓新人，把她叫到樓梯間。|「妳知不知道，妳這樣下去——」|「前輩，妳今天都沒有喝水。」新人遞過來一瓶水。|老鳥把水喝完，忘了原本要罵什麼。");
+nvAdd("gen",2,"離職單","新人放了一張離職單在桌上。老鳥把它收進抽屜，一整天沒有說話。|快下班的時候，新人跑過來：「前輩，那張是幫妳寫的，妳不是說想離職十年了嗎？」|老鳥看著那張單子，笑著笑著，把它折成了一架紙飛機。");
+nvAdd("gen",3,"","鳥事一口氣湧進來，老鳥擋在新人前面：「妳先走，妳還有大好人生。」|新人沒有走，把袖子捲了起來。|「還沒五點，」她說，「我可以再陪妳七分鐘。」|那天，那七分鐘特別長。");
+nvAdd("gen",3,"我不會泡茶","老鳥把茶葉放在新人桌上，暗示得非常明顯。|「前輩，我不會泡茶。」|老鳥嘆了一口氣，自己去泡。回來的時候，她手上多了一杯。|「喝吧，」她說，「我第一年也不會。」");
+nvAdd("gen","win","","「前輩，明天見！」新人在後面喊。|老鳥沒有回頭，只是揮了揮手。|她熬了十年才發現，自己想當的不是婆婆，是有人會跟她說明天見的那個人。");
+nvAdd("gen","win","","老鳥和新人走到打卡鐘前面，互相禮讓了半天。「妳先。」「前輩先。」|老鳥覺得這孩子終於懂事了。|「那我先囉。」新人說完就打了。");
+nvAdd("gen","lose","","「我們以前啊——」老鳥坐在瓦礫上，嘆了一口氣。|新人立刻把耳機拿了下來，坐到她旁邊：「以前也倒過喔？」|「七次。」|「那後來呢？」|「後來，」老鳥說，「都還是有人來上班。」");
+nvAdd("gen","lose","","新人看著一地瓦礫，眼淚掉了下來。老鳥走過去，拍拍她的肩膀，正要安慰。|「我剛剛，」新人說，「忘了打下班卡。」|老鳥的眼淚也掉了下來。");
+
+/* ---------- 其他支線：嗨咖藥師、自由自在的護理師、急診醫師換手 ---------- */
+nvAdd("son",0,"兩個小屁孩","資訊大學長講了一個冷笑話，藥師笑到蹲在地上。藥師回敬了一個，換資訊大學長笑到扶牆。|兩個人越講越大聲，走道的感應燈全部亮了。|diet:兩個小屁孩！|走道安靜了一秒，然後他們笑得更大聲了。",{q:["diet"]});
+nvAdd("son",1,"白開水","藥師一早就在走道轉圈圈，看起來像喝醉了。有人趕緊聞了聞他的馬克杯，是白開水。|cup:今天的藥全部對到了！一顆都沒有少！|資訊大學長聽完，也跟著轉了起來。|it:兒子高興，爸爸就高興。");
+nvAdd("son",2,"會孝敬爸爸了","午餐的便當附了泡菜。藥師一片一片夾到資訊大學長的碗裡，動作很輕，表情很孝順。|it:兒子長大了，會孝敬爸爸了。|cup:我不吃泡菜。|資訊大學長的眼眶紅到一半，又收了回去。");
+nvAdd("son",3,"難得安靜","藥師難得一句話都沒有說。資訊大學長坐到他旁邊，準備好好談一談。|it:怎麼了？跟爸爸說。|藥師的肩膀在抖。|it:沒關係，想哭就哭。|cup:我在憋笑。你背後貼著一張「今日特價」。");
+nvAdd("home",0,"像貓的裂縫","護理師一個人坐在樓梯間吃便當。有人怕她寂寞，特地端著飯盒過去陪她。|blue:喔，你也來看喔？|她指著牆上的一道裂縫，說從左邊看像貓，從右邊看像院長。|那個人看了二十分鐘，忘了自己是來陪誰的。");
+nvAdd("home",1,"週末有約","護理師說她這個週末有約，語氣很神秘。電擊技術員手上的燈泡閃了一下。|yellow:……跟誰？|blue:我的沙發，它等我很久了。|那顆燈泡亮了一整個下午，比平常還要亮。",{q:["yellow"]});
+nvAdd("ink",2,"現在是我的","肝膽科的女醫師打了第三個呵欠。急診醫師走過去，把她桌上那疊單子全部抱走。|「那是我的……」|red:現在是我的！去睡！|大家以為他在發脾氣。後來才發現，他一個人看完了整個下午的診。|隔天女醫師回來，花了一個早上，猜他寫了什麼。");
+
+/* ---------- 4/22 的第三段插曲（放在不點名的那段之前） ---------- */
+NV_DAY["0422"].splice(-1,0,{h:"久仰大名",t:["有人替新來的同事介紹：「這位是資訊大學長。」","營養師在旁邊聽見了，忽然也伸出手。","diet:久仰大名。","it:……學姐，我們認識很久了。","diet:我知道啊，我久仰很久了。","資訊大學長想把手抽回來，沒有成功。她笑得很開心，沒有人知道笑點在哪裡。"]});
+
+/* ---------- 零碎：開場台詞、事件、鬥嘴、心情偏好 ---------- */
+NV_SAY.cup=["飯後吃，不是「反正會吃」。","今天也要嗨起來！","今天又被問是不是工讀生。"];
+NV_EVX.laugh=["藥師和營養師一站在一起，走道就開始不對勁。|cup:你們知道藥效為什麼是八小時嗎？|diet:不想知道。|cup:因為要笑八小時！|鳥事笑倒了一片。營養師轉過身去，肩膀抖了很久。"];
+BANTER.push(["久仰大名，海王","早就註銷了"],["學弟～","學姐我錯了"],["窗台滿了啦","再放一個就好"],["花生米呢？","我吃掉了"],["芭樂要脆的","每顆都敲過了"],["兩個小屁孩！","爸爸也有份？"],["講話不要轉彎","好，前面迴轉"]);
+(function(){var W={close:{sis:.4,social:.2},edgy:{gen:.4,legend:.2},spark:{legend:.3},daze:{gen:.3,social:.4},bright:{legend:.4,sis:.3},idle:{social:.4,gen:.2},wild:{sis:.3,social:.3}};
+  Object.keys(W).forEach(function(m){Object.assign(MOOD_LEAD[m],W[m]);});})();
 
 /* ================= 併肩作戰的故事 =================
    戰鬥中只記「第幾班發生了什麼、幾次」，一局約幾 KB；結束後才把事件組成故事。
@@ -5067,12 +5221,12 @@ function buildStory(win){
   else{
     var f=Object.keys((L.w[S.wave]||{})).filter(function(k){return k.indexOf("lk_")===0;}).sort(function(p,q){return L.w[S.wave][q].n-L.w[S.wave][p].n;})[0];
     put(b,nv.fin.map(function(t){return t.replace("{leak}",f?"最後闖進來最多的是「"+FOES[f.slice(3)].name+"」。":"");}),{n:1},S.wave);
-    if(S.wave>16)b.push({t:"其實早在第十五班就可以下班了，是他們自己決定再多陪彼此走一段，又多撐了 "+(done-15)+" 班。"});}
+    if(S.wave>16&&!(S.left&&S.phase!=="lost"))b.push({t:"其實早在第十五班就可以下班了，是他們自己決定再多陪彼此走一段，又多撐了 "+(done-15)+" 班。"});}
   put(b,nv.wx2,{n:1},S.wave);
   nv.tail.concat(nv.foe.length?[nv.foe]:[]).forEach(function(t){b.push({gap:1});put(b,t,{n:1},S.wave);});b.push({gap:1});
   var end=crew[Math.floor(nv.rnd("end")*crew.length)];
   if(end)b.push({who:end,t:nv.bye});
-  out.push({h:win?"尾聲　準時下班":"尾聲　理智線斷了",b:b});
+  out.push({h:win?"尾聲　準時下班":S.left&&S.phase!=="lost"?"尾聲　未完，待續":"尾聲　理智線斷了",b:b});
   nvSave(nv,Object.keys(used).filter(function(k){return /^[a-z]+\d$/.test(k);}).map(function(k){return "ev_"+k;}));
   return out;
 }
@@ -9189,6 +9343,7 @@ function showMenu(){
     '<div class="menuRow">'+
     '<button class="btn" id="mHome">🏠 回大門</button>'+
     '<button class="btn" id="mRestart">↺ 重新開始</button></div>'+
+    '<button class="btn" id="mQuit">🚪 離開遊戲<small>中斷這一局，先存好故事再回主畫面</small></button>'+
     '<button class="btn primary" id="mClose" style="text-align:center">關閉，回到遊戲</button>'+
     "</div>");
   $("mDeploy").addEventListener("click",showDeployInfo);
@@ -9199,13 +9354,14 @@ function showMenu(){
   $("mHelp").addEventListener("click",showHelp);
   $("mAuto").addEventListener("change",function(){autoWave=this.checked;});
   $("mHome").addEventListener("click",function(){
-    showConfirm("🏠 回開頭畫面？","目前這一局的部署與波次會保留在背景，按「開始遊戲」可繼續；重新開始才會清空。",
+    showConfirm("🏠 回開頭畫面？","目前這一局的部署與波次會保留在背景，按「打卡上班」可以接著玩；重新開始才會清空。",
       "回開頭",function(){hideModal();goHome();},showMenu);
   });
   $("mRestart").addEventListener("click",function(){
     showConfirm("↺ 重新開始？","將清空目前部署與波次，在【"+MAPS[currentMap].name+"】重新開始一局。",
       "重新開始",function(){restart();},showMenu);
   });
+  $("mQuit").addEventListener("click",function(){quitAsk(showMenu);});
   $("mClose").addEventListener("click",hideModal);
 }
 function showConfirm(title,body,okText,onOk,onCancel){
@@ -9549,7 +9705,7 @@ window.HospitalGame={state:function(){return S;},place:placeTower,start:startWav
 /* ================= 版本號 =================
    規則：ver.年月日.英文字母。每次更新都要改這一行；
    同一天第 1 版用 A，之後依序 B、C…Z，換日後從 A 重新開始。 */
-var APP_VERSION="ver.20261229.A";
+var APP_VERSION="ver.20261230.A";
 $("appVersion").textContent=APP_VERSION;
 /* ================= 開頭畫面 ================= */
 (function buildTitle(){
@@ -9578,6 +9734,7 @@ $("appVersion").textContent=APP_VERSION;
   }
 })();
 function startGame(){
+  clearInterval(quitTimer);if(QUIT_SUB)quitSay("");
   S.started=true;
   if(S.phase!=="won"&&S.phase!=="lost"&&!modalIsOpen())S.paused=false;
   $("titleScreen").classList.add("hide");

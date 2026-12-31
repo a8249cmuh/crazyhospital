@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="zh-Hant"><head><meta charset="utf-8">
 <title>靠北醫院：全院觀察中</title>
-<meta name="claude:search" content="靠北醫院：全院觀察中。上帝視角的像素風醫院生活模擬小遊戲（類似模擬市民、開羅遊戲、娃娃屋）。一整棟醫院剖面圖裡有十二位員工自動上班、吃飯、聊天、吵架、互相幫忙與成長，點選任何人就能跟隨觀察，也能用天意送珍奶、牽線、停電。還能走進咖啡廳、員工餐廳、福利社聊天送禮，天氣會影響心情與故事。每天結束會出一份院內日報。">
+<meta name="claude:search" content="靠北醫院：全院觀察中。上帝視角的像素風醫院生活模擬小遊戲（類似模擬市民、開羅遊戲、娃娃屋）。一整棟醫院剖面圖裡有十二位員工自動上班、吃飯、聊天、吵架、互相幫忙與成長，點選任何人就能跟隨觀察，也能用天意送珍奶、牽線、停電。還能走進咖啡廳、員工餐廳、福利社聊天送禮，天氣會影響心情與故事，好感夠高還能告白成為情侶。每天結束會出一份院內日報。">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@500;700;900&display=swap" rel="stylesheet">
@@ -89,7 +89,12 @@ h2,h3,h4,p{margin:0}
 .tk{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:6px 0}.tk button{background:var(--teal);color:#fff}.tk button:disabled,.its button:disabled{opacity:.4}
 .its{display:grid;grid-template-columns:1fr 1fr;gap:6px}.its button{display:grid;grid-template-columns:32px 1fr auto;gap:6px;align-items:center;text-align:left;padding:4px 8px;background:#f1f4fb;font-size:15px}.its em{font-style:normal;color:var(--teal)}.it{width:32px;height:32px;image-rendering:pixelated}
 .buy p{display:flex;align-items:center;gap:8px}.buy .wf button{height:auto;border-radius:0;flex-basis:48px;padding:2px}.buy .wf img{margin:auto}.buy .wf b{display:block;font-size:13px;line-height:1.3;min-height:1.3em;white-space:nowrap}
-.rk{display:grid;grid-template-columns:24px 34px 7em 1fr;gap:8px;align-items:center;padding:4px 0;font-size:15px;font-weight:700}.rk em{font-style:normal;text-align:center;color:#5a5f7d}.rk img{width:34px;height:34px;border-radius:50%;background:var(--mint)}.rk i{height:9px;background:#dfe3f0;display:block}.rk b{display:block;height:100%;background:#a9b2d0}.rk.one em{color:#e8365d;font-size:24px;line-height:1}.rk.one b{background:#ff7d9c}
+.rk{display:grid;grid-template-columns:24px 34px 6em 1fr auto;min-height:44px;gap:8px;align-items:center;padding:4px 0;font-size:15px;font-weight:700}.rk em{font-style:normal;text-align:center;color:#5a5f7d}.rk img{width:34px;height:34px;border-radius:50%;background:var(--mint)}.rk i{height:9px;background:#dfe3f0;display:block}.rk b{display:block;height:100%;background:#a9b2d0}.rk.one em{color:#e8365d;font-size:24px;line-height:1}.rk.one b{background:#ff7d9c}
+.cp{display:flex;align-items:center;gap:6px;background:#ffe3ea;padding:8px 10px;margin-bottom:10px}.cp img{width:40px;height:40px;border-radius:50%;background:#fff}.cp>b{color:#e8365d;font-size:22px}.cp p{font-weight:900;line-height:1.3;margin-left:6px}.cp small{display:block;font-size:13px;font-weight:500}
+.rk button{background:#ff7d9c;color:#3b0a1a;padding:0 10px;font-size:14px}.rk u{text-decoration:none;color:#c21d49;font-size:14px}
+.tk{grid-auto-flow:column;grid-auto-columns:1fr;grid-template-columns:none!important}.tk [data-tk=love]{background:#ff7d9c;color:#3b0a1a}
+.sc.l{background:#ffe3ea}.sc.s{background:#e3e7f5}.lv{display:flex;align-items:flex-end;justify-content:center;gap:10px;background:#ffe3ea;padding:12px 8px 0}.lv img{height:150px;max-width:40%;object-fit:contain;object-position:bottom}.lv b{color:#e8365d;font-size:36px;align-self:center}.lt{font-size:18px;font-weight:900;margin-top:12px}
+.au{display:flex;align-items:center;gap:10px;min-height:44px;margin-top:10px;font-weight:700}.au input{width:24px;height:24px;accent-color:var(--teal)}
 .pst{display:block;font-weight:700;margin-top:12px}.pst textarea{display:block;width:100%;font:16px/1.4 monospace;border:2px solid #cfd6e6;user-select:text;-webkit-user-select:text}
 @media(min-width:900px){#pl{left:auto;right:12px;top:64px;bottom:96px;width:360px;max-height:none}}
 </style>
@@ -512,7 +517,7 @@ tool:function(r,b){for(var i=0;i<3;i++){r(8+i*9,2,2,34,"#c08a50");r(5+i*9,1,8,6,
 </script>
 <script>
 /* ===== 模擬核心：不串 AI，全部是「需求 × 個性 × 關係 × 記憶」算出來的 ===== */
-var VER="ver.20261231.C",KEY="kaobeiGod";
+var VER="ver.20261231.D",KEY="kaobeiGod";
 var DAY0=480,DAY1=1320,MPS=4.2; /* 08:00–22:00，每秒 4.2 遊戲分鐘 */
 var S=null,A={},rnd=Math.random;
 function pick(a){return a[rnd()*a.length|0];}
@@ -528,7 +533,7 @@ function addAff(a,b,v){like(a,b,v*(.7+rnd()*.6));like(b,a,v*(.7+rnd()*.6));}
 function clock(m){m=m|0;return("0"+(m/60|0)).slice(-2)+":"+("0"+(m%60)).slice(-2);}
 
 function newGame(){
-  S={v:2,seed:rnd()*1e6|0,day:1,min:DAY0,aff:{},grud:{},owe:{},seen:{},said:{},log:[],stat:null,snack:3,quiet:0,nextQuiet:7,book:[]};
+  S={v:2,love:{},since:{},knows:{},rej:{},loveT:0,seed:rnd()*1e6|0,day:1,min:DAY0,aff:{},grud:{},owe:{},seen:{},said:{},log:[],stat:null,snack:3,quiet:0,nextQuiet:7,book:[]};
   ALL.forEach(function(a){ALL.forEach(function(b){if(a!==b)S.aff[a+">"+b]=clamp((AFF1[a+">"+b]||AFF0[pk(a,b)]||17)+(rnd()*13-6),6,80);});});
   A={};IDS.forEach(function(id){A[id]={id:id,food:72,energy:88,social:62,sanity:86,pride:50,lv:1,xp:0,tr:Object.assign({},CAST[id].tr),mem:[],cash:120};});makeNpc();
   startDay();
@@ -588,11 +593,11 @@ function decide(a){
   IDS.forEach(function(b){if(b===a.id)return;var B=A[b];if(B.out)return;
     if(B.act&&B.act.k==="broken"&&!B.lift&&!IDS.some(function(i){return A[i].act&&A[i].act.k==="comfort"&&A[i].act.b===b;}))add("comfort",a.tr.kind*.55+aff(a.id,b)*.6,"st"+B.f,{b:b,x:STX+4,dur:12});
     if(quiet(a.id,b))return;
-    var s=Math.pow((100-a.social)/100,1.3)*66*(a.tr.out/65)+(S.pend[pk(a.id,b)]?13:0)+(S.wt.rain?4:0)+aff(a.id,b)*.27-Math.abs(B.f-a.f)*1.6-(S.grud[pk(a.id,b)]?16:0)-(S.cool[pk(a.id,b)]>0?26:0);
+    var s=Math.pow((100-a.social)/100,1.3)*66*(a.tr.out/65)+(S.pend[pk(a.id,b)]?13:0)+(S.wt.rain?4:0)+(isPair(a.id,b)?14:0)+aff(a.id,b)*.27-Math.abs(B.f-a.f)*1.6-(S.grud[pk(a.id,b)]?16:0)-(S.cool[pk(a.id,b)]>0?26:0);
     if(B.lift||B.act&&B.act.k==="broken")return;var rm=roomIdOf(B);if(rm)add("visit",s,rm,{b:b,dur:4});});
   var rr=pick(Object.keys(ROOMS).filter(function(k){return ROOMS[k].o&&k!==home;}));
   add("round",(a.id==="purple"||a.id==="aunt"||a.id==="sw"?44:27)+(h>17.5?-22:0),rr,{dur:a.id==="aunt"?5:3.5});
-  if(h>=17.4)add("home",26+(h-17.4)*24-foesIn(home).length*14+(a.id==="diet"?12:0)+(a.sanity<40?12:0),"gate",{x:ROOMS.gate.x+72,dur:.3});
+  if(h>=17.4)add("home",26+(mate(a.id)&&A[mate(a.id)].act&&A[mate(a.id)].act.k==="home"?40:0)+(h-17.4)*24-foesIn(home).length*14+(a.id==="diet"?12:0)+(a.sanity<40?12:0),"gate",{x:ROOMS.gate.x+72,dur:.3});
   c.sort(function(p,q){return q.s-p.s;});
   a.cand=c.slice(0,1);c.forEach(function(o){if(a.cand.length<4&&!a.cand.some(function(p){return p.k===o.k;}))a.cand.push(o);});
   begin(a,c[0]);
@@ -686,6 +691,7 @@ function stepMan(a,dt){
     case"coffee":a.energy=clamp(a.energy+dt*11,0,100);break;
     case"cafe":a.pose="sit";a.energy=clamp(a.energy+dt*8,0,100);a.social=clamp(a.social+dt*3,0,100);a.sanity=clamp(a.sanity+dt*1.6,0,100);break;
     case"shopgo":a.pose="stand";a.dir=1;break;
+    case"confess":confessStep(a,c);return;
     case"deliver":deliver(a,c);return;
     case"garden":a.pose="sit";a.sanity=clamp(a.sanity+dt*3.8,0,100);a.energy=clamp(a.energy+dt*2,0,100);break;
     case"hotpot":a.pose=a.t%3<1.5?"happy":"sit";a.food=clamp(a.food+dt*9,0,100);a.social=clamp(a.social+dt*5,0,100);a.sanity=clamp(a.sanity+dt*4,0,100);if(S.party>0)c.t=Math.min(c.t,c.dur-.1);break;
@@ -727,7 +733,7 @@ function tryTalks(){
     for(var j=i+1;j<IDS.length;j++){var b=A[IDS[j]];if(!free(b)||b.f!==a.f||roomIdOf(b)!==r)continue;var k=pk(a.id,b.id);if(S.cool[k]>0||quiet(a.id,b.id))continue;
       if(rnd()<.008+(200-a.social-b.social)*.00012+aff(a.id,b.id)*.0001){talk(rnd()<.5?a.id:b.id,null,k);return;}}}
 }
-function free(a){return !a.out&&!a.conv&&!a.lift&&!a.path.length&&!a.tiger&&a.act&&a.act.on&&["foe","help","broken","comfort","fix","home","shopgo","deliver"].indexOf(a.act.k)<0;}
+function free(a){return !a.out&&!a.conv&&!a.lift&&!a.path.length&&!a.tiger&&a.act&&a.act.on&&["foe","help","broken","comfort","fix","home","shopgo","deliver","confess"].indexOf(a.act.k)<0;}
 function talk(x,y,key){
   if(!y){var q=key.split("-");y=q[0]===x?q[1]:q[0];}
   if(quiet(x,y)){return;}
@@ -735,10 +741,11 @@ function talk(x,y,key){
   S.cool[k]=26+rnd()*14;S.stat.talk++;a.today.talk++;b.today.talk++;S.talked[k]=(S.talked[k]||0)+1;
   if(sp&&sp[1]===k&&!S.said["d"+S.day+sp[0]]){S.said["d"+S.day+sp[0]]=1;return play(sp);}
   if(k==="diet-it"&&S.wasQuiet&&!S.quiet){S.wasQuiet=0;return play(QUIET);}
+  if(loveTalk(x,y,true))return;
   if(!S.said["s"+S.day+k]){var ready=STORY.filter(function(s){return s[1]===k&&!S.seen[s[0]]&&af>=s[2]&&(!s[7]||S.wt[s[7]])&&(!s[6]||(!A[s[6]].conv&&roomIdOf(A[s[6]])===roomIdOf(a)));});
     if(ready.length&&rnd()<.72){S.said["s"+S.day+k]=1;S.pend[k]=0;return play(ready[0]);}}
   if(S.grud[k]&&rnd()<.5){delete S.grud[k];return startConv(x,y,pick(TALK.sorry),{end:function(){addAff(x,y,7);log(nm(x)+"和"+nm(y)+"和好了，沒有人先道歉。",4,[x,y]);}});}
-  var temper=(200-a.sanity-b.sanity)/200*(1.1-af/110)+(S.grud[k]?.25:0);
+  var temper=(isPair(x,y)?.35:1)*(200-a.sanity-b.sanity)/200*(1.1-af/110)+(S.grud[k]?.25:0);
   if(rnd()<temper*.55){S.stat.argue++;a.today.argue++;b.today.argue++;return startConv(x,y,pick(TALK.argue),{bad:1,end:function(){addAff(x,y,-5);fx(a.x,manY(a)-48,"……","#9fb0d8",1);S.grud[k]=1;a.sanity-=5;b.sanity-=5;log(nm(x)+"和"+nm(y)+"吵了一架，主題：便當與人生。",4,[x,y]);}});}
   var ow=S.owe[x+">"+y];if(ow&&rnd()<.55){delete S.owe[x+">"+y];T=ow==="comfort"?["a:那天樓梯間的事……|b:什麼事？我只是去算階梯。|a:……幾階？|b:忘了，下次再一起算。"]:TALK.help;
     return startConv(x,y,pick(T).replace(/{foe}/g,FOES[ow]?FOES[ow].n:"那天"),{end:function(){addAff(x,y,4);}});}
@@ -763,7 +770,7 @@ function startConv(x,y,txt,o){
 }
 function nextLine(c){c.i++;if(c.i<c.lines.length){var L=c.lines[c.i];c.t=1.25+L.t.length*.115;if(typeof onLine==="function")onLine(c,L);}}
 /* 把聊完的對話寫進故事簿：k 是段落種類，l 是台詞 */
-function tell(c){S.tale.push({m:c.m,r:c.r,k:c.o.title?"t":c.o.bad?"b":c.o.cozy?"c":"",ti:c.o.title,w:c.ps.concat(c.o.third||[]),l:c.lines.slice(0,Math.max(1,Math.min(c.i,c.lines.length))).map(function(x){return[x.w,x.t];})});}
+function tell(c){S.tale.push({m:c.m,r:c.r,k:c.o.love?"l":c.o.sad?"s":c.o.title?"t":c.o.bad?"b":c.o.cozy?"c":"",ti:c.o.title,w:c.ps.concat(c.o.third||[]),l:c.lines.slice(0,Math.max(1,Math.min(c.i,c.lines.length))).map(function(x){return[x.w,x.t];})});}
 /* 對話用真實時間推進，快轉時只稍微加速，才看得完 */
 function stepConvs(rt,spd){var q=spd>=4?2:spd>=2?1.35:1;
   S.convs.forEach(function(c){c.t-=rt*q;if(c.t<=0){nextLine(c);if(c.i>=c.lines.length){c.done=1;tell(c);c.ps.concat(c.o.third||[]).forEach(function(i){var a=A[i];a.conv=null;a.social=clamp(a.social+16,0,100);if(a.act&&["visit","follow"].indexOf(a.act.k)>=0)a.act=null;});if(c.o.end)c.o.end();}}});
@@ -805,7 +812,7 @@ function npcTalk(x,n,mode){
   if(c>5){T="a:我又來了。|"+TIRED[n];g=0;}
   else if(mode==="praise"){T=pick(PRAISEA)+"|"+pick(PRAISE[n]);g=n==="mgr"?(c>2?-2:1.5):3.2;}
   else if(mode==="ask"){var w=pick(ALL.filter(function(i){return i!==x&&i!==n;})),bad=TASTE[w].hate;T="a:你知道大家喜歡什麼嗎？|b:聽說"+nm(w)+(bad.length&&rnd()<.35?"很怕"+ITEMS[pick(bad)].n+"。":"看到"+ITEMS[pick(TASTE[w].love)].n+"，眼睛會亮。")+"|a:你怎麼知道？|b:"+({mgr:"客人的事，我不說第二次。",maid:"大家都會跟我聊天啊！",lunch:"看盤子就知道了。",uncle:"採購做久了，看人最準。"})[n];g=1;}
-  else{var rd=STORY.filter(function(s){return s[1]===k&&!S.seen[s[0]]&&(!s[7]||S.wt[s[7]])&&aff2(x,n)>=s[2];})[0];if(rd&&!S.said["s"+S.day+k]){S.said["s"+S.day+k]=1;play(rd);return true;}
+  else{if(c<4&&loveTalk(x,n,true))return true;var rd=STORY.filter(function(s){return s[1]===k&&!S.seen[s[0]]&&(!s[7]||S.wt[s[7]])&&aff2(x,n)>=s[2];})[0];if(rd&&!S.said["s"+S.day+k]){S.said["s"+S.day+k]=1;play(rd);return true;}
     var L=NPCTALK[n],f=L.filter(function(s){return S.said[s]!==S.day;});T=pick(f.length?f:L);S.said[T]=S.day;}
   o.end=function(){like(x,n,g);like(n,x,g);if(g>1.5)fx(A[n].x,manY(A[n])-48,"♥","#ff8fb0",1);if(g<0)fx(A[n].x,manY(A[n])-48,"……","#9fb0d8",1);a.sanity=clamp(a.sanity+3,0,100);remember(x,"和"+nm(n)+(mode==="praise"?"說了好話。":mode==="ask"?"打聽了一點消息。":"聊了幾句。"));};
   startConv(x,n,T,o);return true;
@@ -843,22 +850,23 @@ function endDay(){
     function up(k,v){var o=a.tr[k];a.tr[k]=clamp(o+v,5,99);if(a.tr[k]!==o)ch.push([k,a.tr[k]-o]);}
     if(t.help>=2)up("kind",2);if(t.helped>=2)up("tsun",-2);if(t.argue>=1)up("tsun",1);if(t.broke)up("grit",2);if(t.gossip>=2)up("nosy",2);if(t.talk>=7)up("out",1);if(t.foe>=4)up("grit",1);
     a.ch=ch;if(ch.length||a.up)grow.push({id:id,ch:ch,up:a.up,lv:a.lv});a.up=0;});
+  loveEnd();
   for(var o in S.aff)if(S.aff[o]>45)S.aff[o]-=.8; /* 沒有往來會慢慢變淡 */
   for(o in S.owe)if(rnd()<.2)delete S.owe[o];
   S.snack--;
   var top=S.log.filter(function(e){return e.w>=2;}).sort(function(p,q){return q.w-p.w||rnd()-.5;}),seen={},hd=[];
   var bk=0;top.forEach(function(e){var b=e.t.indexOf("趕走了")>0;if(b&&bk>=1)return;var key=e.t;IDS.forEach(function(i){key=key.split(nm(i)).join("＊");});key=key.replace(/^＊(、＊)*/,"＊").replace(/在..樓梯間/,"");if(key.indexOf("名場面")<0&&key.indexOf("理智線斷了")>0)key="斷線";if(hd.length<5&&!seen[key]){if(b)bk++;seen[key]=1;hd.push(e);}});
-  S.paper={day:S.day,hd:hd.map(function(e){return{t:e.t,m:e.m|0,who:e.who};}),grow:grow,stat:S.stat};
+  S.paper={day:S.day,hd:hd.map(function(e){return{t:e.t,m:e.m|0,who:e.who};}),grow:grow,stat:S.stat,love:couples().map(function(p){return[p[0],p[1],S.day-S.since[pk(p[0],p[1])]+1,S.knows[pk(p[0],p[1])].length];})};
   S.book.push({d:S.day,t:hd[0]?hd[0].t:"平靜的一天，沒有人敢說出口。",s:S.tale});if(S.book.length>40)S.book.shift();
   S.day++;save();if(typeof showPaper==="function")showPaper();
 }
 function nextDay(){startDay();if(S.snack<=0){spawnFoe("crash","it");S.snack=3;log("機台上的綠色零食過期了，主機當場罷工。",5,["it"]);}save();}
 /* 存檔：只留需要的欄位 */
-function pack(){var o={app:"kaobei-god",v:2,ver:VER,seed:S.seed,day:S.day,over:S.over,min:S.min,god:S.god,aff:S.aff,grud:S.grud,owe:S.owe,seen:S.seen,snack:S.snack,quiet:S.quiet,nextQuiet:S.nextQuiet,wasQuiet:S.wasQuiet,book:S.book,tale:S.tale,ag:{}};
+function pack(){var o={app:"kaobei-god",v:2,ver:VER,seed:S.seed,day:S.day,over:S.over,min:S.min,god:S.god,aff:S.aff,grud:S.grud,owe:S.owe,seen:S.seen,love:S.love,since:S.since,knows:S.knows,rej:S.rej,loveT:S.loveT,snack:S.snack,quiet:S.quiet,nextQuiet:S.nextQuiet,wasQuiet:S.wasQuiet,book:S.book,tale:S.tale,ag:{}};
   IDS.forEach(function(i){var a=A[i];o.ag[i]={food:a.food,energy:a.energy,social:a.social,sanity:a.sanity,pride:a.pride,lv:a.lv,xp:a.xp,tr:a.tr,mem:a.mem,cash:a.cash};});return o;}
 function save(){try{localStorage.setItem(KEY,JSON.stringify(pack()));}catch(e){}}
 function loadSave(o){if(!o||!(o.v===1||o.v===2)||!o.ag||!o.aff)return false;newGame();
-  ["seed","day","god","grud","owe","seen","snack","quiet","nextQuiet","wasQuiet","book"].forEach(function(k){if(o[k]!==undefined)S[k]=o[k];});
+  ["seed","day","god","grud","owe","seen","snack","quiet","nextQuiet","wasQuiet","book","love","since","knows","rej","loveT"].forEach(function(k){if(o[k]!==undefined)S[k]=o[k];});
   /* 舊存檔的好感是雙向共用，轉成各自一份 */
   for(var k in o.aff){var v=+o.aff[k]||0;if(k.indexOf(">")>0)S.aff[k]=v;else{var q=k.split("-");S.aff[q[0]+">"+q[1]]=clamp(v+rnd()*8-4,0,100);S.aff[q[1]+">"+q[0]]=clamp(v+rnd()*8-4,0,100);}}
   IDS.forEach(function(i){Object.assign(A[i],o.ag[i]||{});});startDay();
@@ -867,6 +875,89 @@ function loadSave(o){if(!o||!(o.v===1||o.v===2)||!o.ag||!o.aff)return false;newG
 function manY(a){return a.lift?a.lift.y:fy(a.f);}
 if(typeof sfx==="undefined")var sfx=function(){};
 if(typeof focusOn==="undefined")var focusOn=function(){};
+</script>
+<script>
+/* ===== 告白與情侶 =====
+   a 對 b 的好感夠高就可能告白；會不會成功，看 b 對 a 的好感。不限性別，店家人物也可以。
+   不開放：親姊妹，以及十八歲的服務員和長輩（他們把她當晚輩看）。每人同時只有一位對象。 */
+var LOVE_MIN=60,LOVE_AUTO=78,ELDER=["mgr","lunch","uncle","aunt"];
+function canPair(a,b){if(a===b||pk(a,b)==="diet-ice")return false;return!(a==="maid"&&ELDER.indexOf(b)>=0||b==="maid"&&ELDER.indexOf(a)>=0);}
+function mate(a){return S.love[a]||null;}
+function isPair(a,b){return S.love[a]===b;}
+function couples(){var o=[];ALL.forEach(function(a){var b=S.love[a];if(b&&a<b)o.push([a,b]);});return o;}
+function knows(k,id){var l=S.knows[k];return!!l&&l.indexOf(id)>=0;}
+/* 成功率：對方的好感為主；對方心裡若明顯有更在意的人，機會會打折；心情有一點影響 */
+function loveBase(a,b){var top=ALL.filter(function(i){return i!==a&&canPair(b,i);}).reduce(function(m,i){return Math.max(m,aff(b,i));},0);return clamp((aff(b,a)-34)/52,0,1)*(top-aff(b,a)>=8?.6:1);}
+function loveOdds(a,b){if(mate(b))return 0;return clamp(loveBase(a,b)+(A[b].sanity-50)/500,.04,.97);}
+/* 角色自己告白時的傾向：本來就有火花的比較快，閨蜜、父子梗、長輩不會自己往那邊走（玩家仍可牽成） */
+var SPARK=["diet-it","nurse-yellow","purple-rock"],PAL=["cup-it","diet-sw"];
+function selfLove(a,b){var k=pk(a,b);if(SPARK.indexOf(k)>=0)return LOVE_AUTO;if(PAL.indexOf(k)>=0||ELDER.indexOf(a)>=0||ELDER.indexOf(b)>=0)return 999;return 84;}
+function oddsText(a,b){var p=loveBase(a,b);return p>.75?"很有機會":p>.45?"一半一半":"有點難";}
+/* 能不能告白；不行時回傳原因 */
+function loveBlock(a,b){
+  if(!canPair(a,b))return"他們比較像家人。";if(isPair(a,b))return"已經在一起了。";if(mate(a))return nm(a)+"已經有對象了。";
+  var r=S.rej[a+">"+b];if(r&&r.n>=2)return"已經說清楚了，當朋友也很好。";if(r&&S.day-r.d<3)return"上次才剛說過，過幾天再說。";
+  if(quiet(a,b))return"這兩天不是時候。";if(aff(a,b)<LOVE_MIN)return"還沒有熟到那個程度。";return"";}
+var ASK={diet:"我通常不說第二次，你聽好。我中意你。",it:"我把心裡重開機三次了，每次開機畫面都是你。",nurse:"我口袋有三支筆，但我只想記住一個人。你。",yellow:"我不是順路。我是專程來的。",rock:"……我喜歡你。說完了。",purple:"繞了這麼多路，其實都是想經過你。",cup:"這次不是冷笑話。我喜歡你，藥效一輩子。",doc:"我每天叫別人多休息。今天我想問，你願不願意陪我休息？",aunt:"老娘只說一次！……你這個人，我看得順眼。",sw:"我幫全院處理事情，這一件，我想為自己處理。",ice:"數據重跑了三次，結果都一樣。我喜歡你。",pink:"我只有三秒。我、喜、歡、你。剛好四秒，算加班。",mgr:"本店沒有「隨便」。我對你，也不是。",maid:"我喜歡你！啊，不小心講太大聲了！",lunch:"我給別人加菜用偷的，給你，我想光明正大。",uncle:"採購一輩子，看過多少東西。這次我不比價。"},
+YES={diet:"……你今天很吵。（沒有放開手）",it:"等一下，我截圖。……好，我願意，永久保留。",nurse:"你怎麼現在才說？我等到都值完三個大夜了。",yellow:"（頭髮整個翹起來）我、我也是！",rock:"嗯。（笑了，全院第一次有人看到）",purple:"那我以後，可以不用找理由經過了？",cup:"我也喜歡你！……這句沒有笑點，你不要等。",doc:"好。這次的休息，我不請假。",aunt:"哭什麼哭，地板剛拖好！……好啦，我答應。",sw:"這是我今天收到，第一件不用處理的事。",ice:"我也重跑過。結果一致，不用再驗。",pink:"來賓一號，請進。後面的，不用等了。",mgr:"（把杯子擦了很久）……位子，我一直幫您留著。",maid:"真的嗎？真的嗎！我可以跟全世界說嗎？",lunch:"那你以後要負責把飯吃完。每一餐。",uncle:"好。這個，我就不退貨了。"},
+NO={diet:"你很好。可是我現在，比較想先把自己照顧好。",it:"謝謝你。但我的預設值，已經設定很久了。",nurse:"我連下班都還沒學會，現在還不行。對不起喔。",yellow:"我、我真的只是順路……對不起。",rock:"……對不起。（遞上一條毛巾）",purple:"我會繼續推車經過，但是當朋友的那種。",cup:"我們當一輩子的笑點好不好？",doc:"你值得一個有時間陪你吃晚餐的人。",aunt:"傻孩子，去找個同年紀的。便當拿著。",sw:"我聽見了，謝謝你告訴我。但答案是，不行喔。",ice:"很珍貴的數據。只是，我的不在同一個區間。",pink:"這個窗口，今天沒有開放……對不起。",mgr:"承蒙厚愛。這杯我請，路上小心。",maid:"啊……你人超好的！可是我想先去環遊世界！",lunch:"你是我最捨不得餓到的人，但不是那種。",uncle:"我這年紀，只想把紅豆湯煮好。謝謝你啊。"},
+TAKEN={any:"對不起，我心裡的位子已經有人坐了。"};
+/* 特定組合的專屬告白，會收進名場面（第一人是開口的人） */
+var LOVES=[
+["l1","diet-it",0,"分期一輩子","it:學姐，我想付費解鎖。|diet:哪一項？|it:全部。|diet:很貴喔。|it:可以分期嗎？分一輩子。|diet:笨蛋。（伸出手掌）掃這裡。"],
+["l2","diet-it",0,"左邊停止開放","diet:你站過來一點。|it:左邊嗎？|diet:以後這個位子，不開放給別人站。|it:學姐，我腳麻了。這次是真的。"],
+["l3","nurse-yellow",0,"不是順路","yellow:我不是順路。|nurse:我知道。|yellow:我家在反方向。|nurse:我也知道。|yellow:那妳怎麼都不說？|nurse:我在等你說啊。"],
+["l4","nurse-yellow",0,"一起輸","nurse:好，我輸了。|yellow:什麼東西輸了？|nurse:先開口的人輸。|yellow:……那我可以陪妳一起輸嗎？"],
+["l5","purple-rock",0,"不繞路了","purple:我以後不繞路了。|rock:……為什麼？|purple:我想直接走到你這裡。|rock:（拉出椅子）坐。"],
+["l6","purple-rock",0,"輪子不要修","rock:輪子。|purple:終於要修了？|rock:不要修。一輩子都不要。|purple:……這是你講過最長的一句話。"]];
+var _ba=buildAlbum;buildAlbum=function(){_ba();ALBUM=ALBUM.concat(LOVES);};buildAlbum();
+Object.assign(TALK,{
+love:["a:今天可以一起下班嗎？|b:現在才早上十點。|a:我先預約。","a:你有沒有想我？|b:我們中午才一起吃飯。|a:那是兩小時前的事了。","a:（偷偷塞一顆糖）|b:現在上班耶。|a:所以是偷偷的。|b:……還有嗎？","a:同事問我最近怎麼氣色那麼好。|b:你怎麼說？|a:我說換了護手霜。|b:你沒有擦護手霜。","a:等一下要開會，好煩。|b:想我五分鐘。|a:會議有兩小時。|b:那多想幾次。","a:我把你的班表背起來了。|b:連我自己都背不起來。|a:所以你昨天才會走錯班。"],
+spill:["a:欸，你知道嗎？{p}和{q}在一起了。|b:我知道啊。|a:你怎麼知道？|b:全院只有他們以為沒人知道。","a:你有沒有發現{p}最近一直笑？|b:有，我以為是發薪水。|a:是跟{q}。|b:……那比發薪水難得。","a:我不能說是誰，但{p}和{q}在一起了。|b:你剛剛說了。|a:你就當作沒聽到。|b:好，我去跟別人說我沒聽到。"],
+tease:["a:聽說你最近有好消息？|b:哪有！誰說的？|a:你的臉說的。","a:恭喜啊。|b:恭喜什麼？|a:沒事，你繼續裝，我幫你保密。|b:……全院有幾個人在幫我保密？"]});
+THINK.confess=["心跳好快。去找{b}，把話說完","再不說，就要下班了"];ACTN.confess="去告白";
+/* ---------- 告白本體 ---------- */
+function confess(a,b){
+  var ok=rnd()<loveOdds(a,b),k=pk(a,b),sp=ok&&LOVES.filter(function(l){return l[1]===k&&l[4].split(":")[0]===a;})[0];
+  S.loveT=S.day;focusOn(a,10);
+  if(ok){startConv(a,b,sp?sp[4]:"a:"+ASK[a]+"|b:"+YES[b],{love:1,title:sp?sp[3]:"告白",end:function(){if(sp)S.seen[sp[0]]=S.day;pairUp(a,b);}});}
+  else startConv(a,b,"a:"+ASK[a]+"|b:"+(mate(b)?TAKEN.any:NO[b])+"|a:……沒關係。謝謝你聽我說完。",{sad:1,end:function(){
+    var r=S.rej[a+">"+b]||{n:0};S.rej[a+">"+b]={n:r.n+1,d:S.day};like(a,b,-8);like(b,a,1);A[a].sanity=clamp(A[a].sanity-18,8,100);fx(A[a].x,manY(A[a])-48,"（心碎）","#9fb0d8",1);
+    log(nm(a)+"鼓起勇氣向"+nm(b)+"告白，沒有成功。兩個人都很溫柔。",6,[a,b]);}});
+}
+function pairUp(a,b){
+  S.love[a]=b;S.love[b]=a;var k=pk(a,b);S.since[k]=S.day;S.knows[k]=[];like(a,b,12);like(b,a,12);
+  [a,b].forEach(function(i){var q=A[i];q.sanity=clamp(q.sanity+30,0,100);q.happy=5;q.tr.tsun=clamp(q.tr.tsun-3,5,99);fx(q.x,manY(q)-48,"♥♥♥","#ff8fb0",1);});sfx("album");
+  log(nm(a)+"和"+nm(b)+"在一起了！",9,[a,b]);
+  var r=roomIdOf(A[a]);if(r)inRoom(r).concat(NPCS.filter(function(n){return CAST[n].room===r;})).forEach(function(i){if(i!==a&&i!==b)learn(k,i);});
+  /* 暗自喜歡的人，心裡會空一下 */
+  IDS.forEach(function(i){if(i!==a&&i!==b&&!mate(i)&&(aff(i,a)>74||aff(i,b)>74)&&canPair(i,aff(i,a)>aff(i,b)?a:b)&&knows(k,i)){A[i].sanity=clamp(A[i].sanity-8,0,100);log(nm(i)+"笑著說恭喜，然後把飲料一口氣喝完。",3,[i]);}});
+}
+function learn(k,i){var p=k.split("-");if(p.indexOf(i)>=0||!S.knows[k]||knows(k,i))return;S.knows[k].push(i);if(A[i].mem)remember(i,"知道了"+nm(p[0])+"和"+nm(p[1])+"在一起。");
+  var n=S.knows[k].length;if(n===ALL.length-2)log(nm(p[0])+"和"+nm(p[1])+"的事，現在全院都知道了。只有他們以為沒有。",5,p);}
+function partWays(a,b,why){delete S.love[a];delete S.love[b];var k=pk(a,b);delete S.since[k];delete S.knows[k];S.rej[a+">"+b]={n:1,d:S.day};S.rej[b+">"+a]={n:1,d:S.day};log(nm(a)+"和"+nm(b)+"決定先當回同事。"+(why||"兩個人都把對方的杯子洗乾淨，才還回去。"),8,[a,b]);}
+/* 聊天之前先看有沒有感情戲。有就回傳 true */
+function loveTalk(x,y,auto){
+  var k=pk(x,y);
+  if(isPair(x,y)){if(rnd()<.6){startConv(x,y,pick(TALK.love),{love:1,end:function(){like(x,y,3);like(y,x,3);A[x].sanity=clamp(A[x].sanity+8,0,100);A[y].sanity=clamp(A[y].sanity+8,0,100);fx(A[y].x,manY(A[y])-48,"♥","#ff8fb0",1);}});return true;}return false;}
+  /* 自己告白：每天最多一次，兩邊都要夠熟 */
+  if(auto&&S.loveT!==S.day&&S.day>1){var p=aff(x,y)>=aff(y,x)?[x,y]:[y,x];if(aff(p[0],p[1])>=selfLove(p[0],p[1])&&aff(p[1],p[0])>=42&&!mate(y)&&!mate(x)&&!loveBlock(p[0],p[1])&&rnd()<.3){confess(p[0],p[1]);return true;}}
+  /* 消息只會在交情夠的人之間傳開 */
+  if(aff(x,y)>34){var c=couples().filter(function(q){var kk=pk(q[0],q[1]);return(knows(kk,x)||q.indexOf(x)>=0)&&q.indexOf(y)<0&&!knows(kk,y);})[0];
+    if(c&&rnd()<.4+A[x].tr.nosy/300){var ck=pk(c[0],c[1]),me=c.indexOf(x)>=0;startConv(x,y,me?"a:跟你說一件事，你不要說出去。|b:你和"+nm(mate(x))+"在一起了？|a:你怎麼知道！|b:你剛剛走路在跳。":pick(TALK.spill).replace(/{p}/g,nm(c[0])).replace(/{q}/g,nm(c[1])),{love:me?1:0,end:function(){learn(ck,y);addAff(x,y,2);}});return true;}
+    if(mate(y)&&knows(pk(y,mate(y)),x)&&rnd()<.18){startConv(x,y,pick(TALK.tease),{end:function(){addAff(x,y,2);}});return true;}}
+  return false;
+}
+/* 玩家替角色決定去告白 */
+function goConfess(a,b){var w=loveBlock(a,b),q=A[a];if(w){toast(w);return false;}
+  if(q.out||A[b].out){toast(nm(q.out?a:b)+"現在不在醫院。");return false;}if(mate(b)&&knows(pk(b,mate(b)),a)){toast(nm(b)+"已經有對象了，"+nm(a)+"也知道。");return false;}
+  if(q.conv||q.lift||q.tiger||q.act&&q.act.k==="broken"){toast(nm(a)+"現在走不開，等一下再試。");return false;}
+  q.path=[];q.act=null;begin(q,{k:"confess",room:roomIdOf(A[b])||CAST[b].room,b:b,dur:99});toast(nm(a)+"深呼吸，去找"+nm(b)+"了。",a);return true;}
+function confessStep(a,c){var b=A[c.b];if(b.out||c.t>45){a.think="今天還是說不出口。";a.act=null;return;}
+  var rm=roomIdOf(b);if(!rm||b.conv||b.lift||b.tiger||b.act&&b.act.k==="broken")return;
+  if(rm!==roomIdOf(a)){go(a,rm);c.on=false;return;}a.act=null;confess(a.id,c.b);}
+/* 一天結束：情侶感情更新，太淡就分開 */
+function loveEnd(){couples().forEach(function(p){var a=p[0],b=p[1];if(S.talked[pk(a,b)])like(a,b,1.5),like(b,a,1.5);if(aff(a,b)<30||aff(b,a)<30)partWays(a,b);});}
 </script>
 <script>
 /* ===== 當地天氣：Open-Meteo（和《靠北醫院》同一套，免金鑰） =====
@@ -1040,12 +1131,13 @@ function placeUi(force){
   h+='<div class="me">'+(sel?'<img alt="" src="'+ASSETS.H[sel]+'"><span>你現在是<b>'+nm(sel)+"</b></span><em>$"+(A[sel].cash|0)+"</em>":"")+(m[0]?'<p class="wait">'+m[0]+"</p>":"")+"</div>";
   if(PL.item){var T=ITEMS[PL.item];h+='<div class="buy"><p><img class="it" alt="" src="'+itemIcon(PL.item)+'"><b>'+T.n+"</b>要給誰？</p><div class='wf'>"+[sel].concat(here,ALL.filter(function(i){return i!==sel&&here.indexOf(i)<0;})).filter(function(i){return i&&!A[i].out;}).map(function(i){return'<button data-give="'+i+'"><img alt="" src="'+ASSETS.H[i]+'"><b>'+(i===sel?"自己":here.indexOf(i)>=0?"在這裡":"")+"</b></button>";}).join("")+'</div><button class="lk" id="pC">先不買</button></div>';}
   else{h+='<div class="to">'+here.map(function(i){return'<button data-to="'+i+'" aria-pressed="'+(PL.to===i)+'"><img alt="" src="'+ASSETS.H[i]+'">'+nm(i)+"</button>";}).join("")+"</div>";
-    h+='<div class="tk">'+[["chat","閒聊"],["praise","稱讚"],["ask","打聽"]].map(function(t){return'<button data-tk="'+t[0]+'"'+(ok&&PL.to&&!A[PL.to].conv?"":" disabled")+">"+t[1]+"</button>";}).join("")+"</div>";
+    h+='<div class="tk">'+[["chat","閒聊"],["praise","稱讚"],["ask","打聽"]].concat(sel&&PL.to&&!loveBlock(sel,PL.to)?[["love","告白"]]:[]).map(function(t){return'<button data-tk="'+t[0]+'"'+(ok&&PL.to&&!A[PL.to].conv?"":" disabled")+">"+t[1]+"</button>";}).join("")+"</div>";
     h+='<div class="its">'+Object.keys(ITEMS).filter(function(k){return ITEMS[k].at===PL.id;}).map(function(k){return'<button data-it="'+k+'"'+(ok&&A[sel].cash>=ITEMS[k].p?"":" disabled")+'><img class="it" alt="" src="'+itemIcon(k)+'"><span>'+ITEMS[k].n+"</span><em>$"+ITEMS[k].p+"</em></button>";}).join("")+"</div>";}
   if(force||PL.h!==h){PL.h=h;var e=$("pl"),wf=e.querySelector(".wf"),sl=wf?wf.scrollLeft:0,st=e.scrollTop;e.innerHTML=h;wf=e.querySelector(".wf");if(wf)wf.scrollLeft=sl;e.scrollTop=st;}
 }
 function placeTap(x,y){var b=null,d=60;(PL.who||[]).forEach(function(w){if(w.id===sel)return;var q=Math.hypot(w.sx-x,(w.sy+50-y)*.6);if(q<d){d=q;b=w.id;}});if(b){PL.to=b;PL.item=null;placeUi(true);if(meState()[1]&&!A[b].conv)placeTalk("chat");}}
-function placeTalk(k){if(!meState()[1]||!PL.to||A[PL.to].conv)return;if(A[PL.to].npc)npcTalk(sel,PL.to,k);else if(A[PL.to].lift||A[PL.to].tiger||A[PL.to].path.length)return;else if(quiet(sel,PL.to))toast("他們今天好像不太想說話。");
+function placeTalk(k){if(!meState()[1]||!PL.to||A[PL.to].conv)return;
+  if(k==="love"){askLove(sel,PL.to);return;}if(A[PL.to].npc)npcTalk(sel,PL.to,k);else if(A[PL.to].lift||A[PL.to].tiger||A[PL.to].path.length)return;else if(quiet(sel,PL.to))toast("他們今天好像不太想說話。");
   else if(k==="praise"){var t=PL.to,me=sel,n=S.said["p"+S.day+me+t]=(S.said["p"+S.day+me+t]||0)+1,g=n>2?-1:2.5;startConv(me,t,pick(PRAISEA)+"|b:"+(n>2?"你今天是不是要借錢？":A[t].tr.tsun>60?"……不用講這種話，留著講給主管聽。":"真的嗎？那我今天多撐一小時！"),{end:function(){like(t,me,g);fx(A[t].x,manY(A[t])-48,g>0?"♥":"……",g>0?"#ff8fb0":"#9fb0d8",1);}});}
   else if(k==="ask"){var T=TASTE[PL.to];startConv(sel,PL.to,"a:你喜歡吃什麼？|b:"+ITEMS[pick(T.love)].n+"。你問這個幹嘛？|a:……市場調查。",{end:function(){}});}
   else{S.cool[pk(sel,PL.to)]=0;talk(sel,PL.to);}
@@ -1088,7 +1180,7 @@ function cloudLogin(from){if(!CLOUD_ON||CLOUD.uuid)return;CLOUD.uuid=uuid4();CLO
 function taleText(s){return(s||[]).map(function(x){return clock(x.m)+" "+(x.l?"〔"+(x.r||"")+(x.ti?"・"+x.ti:"")+"〕"+x.l.map(function(l){return nm(l[0])+"："+l[1];}).join(" / "):x.t);}).join("\n");}
 function cloudData(){var b=S.book.slice(-3).map(function(d){return{day:d.d,title:d.t,story:taleText(d.s)};});if(!S.over)b.push({day:S.day,title:"進行中",story:taleText(S.tale)});
   var rank={};IDS.forEach(function(i){rank[nm(i)]=ALL.filter(function(j){return j!==i;}).sort(function(p,q){return aff(i,q)-aff(i,p);}).slice(0,3).map(function(j){return nm(j)+" "+Math.round(aff(i,j));});});
-  return{version:VER,savedAt:twTime(Date.now()),playSeconds:Math.round((Date.now()-CLOUD.t0)/1000),day:S.day,clock:clock(S.min),weather:wxText(wxNow()),weatherFrom:WX.on&&WX.state==="ok"?"實際天氣":"隨機天氣",stat:S.stat,scenes:ALBUM.filter(function(s){return S.seen[s[0]];}).map(function(s){return s[3];}),like:rank,levels:IDS.map(function(i){return nm(i)+" Lv."+A[i].lv;}),story:b};}
+  return{version:VER,savedAt:twTime(Date.now()),playSeconds:Math.round((Date.now()-CLOUD.t0)/1000),day:S.day,clock:clock(S.min),weather:wxText(wxNow()),weatherFrom:WX.on&&WX.state==="ok"?"實際天氣":"隨機天氣",stat:S.stat,scenes:ALBUM.filter(function(s){return S.seen[s[0]];}).map(function(s){return s[3];}),like:rank,couples:couples().map(function(p){var k=pk(p[0],p[1]);return{who:nm(p[0])+"、"+nm(p[1]),sinceDay:S.since[k],knownBy:S.knows[k].map(nm)};}),levels:IDS.map(function(i){return nm(i)+" Lv."+A[i].lv;}),story:b};}
 function cloudSave(leave){
   if(!CLOUD_ON||CLOUD.blocked||!CLOUD.uuid||!playing)return;if(CLOUD.busy&&!leave){CLOUD.again=true;return;}
   var body={gameid:CLOUD.game,uuid:CLOUD.uuid,playerid:NAME,playerdata:cloudData()},q="uuid=eq."+CLOUD.uuid+"&gameid=eq."+CLOUD.game;
@@ -1192,6 +1284,7 @@ function draw(rt){
     if(id==="yellow"&&S.dark){R(a.x-7,y-44,2,3,"#fff36b");R(a.x+6,y-46,2,3,"#fff36b");}
     if(id===sel)mark(a,y);
     /* 小狀態圖示：不用文字也看得懂 */
+    if(S.love[id]&&!a.lift&&roomIdOf(A[S.love[id]])===roomIdOf(a)&&!A[S.love[id]].out){var hb=Math.sin(now*4)>0?0:1,hx=a.x-3,hy=y-50-hb;[[1,0,2,1],[5,0,2,1],[0,1,8,2],[1,3,6,1],[2,4,4,1],[3,5,2,1]].forEach(function(q){R(hx+q[0],hy+q[1],q[2],q[3],"#ff5d85");});}
     if(!a.conv){if(p==="sleep")R(a.x+10,y-46-(now*4%4),4,1,"#fff");else if(a.sanity<25&&(now*2|0)%2){R(a.x+9,y-44,3,5,"#7ecbff");R(a.x+10,y-46,1,2,"#7ecbff");}}
   });
   function mark(a,y){var q=Math.sin(now*5)*1.5;R(a.x-4,y-52+q,9,2,INK);R(a.x-3,y-51+q,7,2,"#ffe27a");R(a.x-1,y-49+q,3,2,"#ffe27a");}
@@ -1250,7 +1343,7 @@ function card(force){
   var h="",B=$("cB");
   if(tab==="now"){var w=roomIdOf(a);h='<p class="st">'+(a.out?"不在醫院":(a.lift?"電梯裡":w?ROOMS[w].n:"走廊")+"・"+(a.act?ACTN[a.act.k]:"想事情")+"・心情"+mood(a))+"・外面"+wxText(wxNow())+"</p>";
     h+=lines.length?'<div class="ch">'+lines.slice(-14).map(function(l){return(l.n?"<hr>":"")+'<p class="'+(l.w===sel?"me":"")+'"><b style="color:'+CAST[l.w].c+'">'+nm(l.w)+"</b>"+esc(l.t)+"</p>";}).join("")+"</div>":'<p class="em">還沒聽到他說話，再等一下。</p>';}
-  if(tab==="like"){h='<p class="st">'+C.n+"心裡的排名。只算這一局，重新開院就是新的故事。</p>"+ALL.filter(function(i){return i!==sel;}).sort(function(p,q){return aff(sel,q)-aff(sel,p);}).map(function(i,n){return'<div class="rk'+(n?"":" one")+'"><em>'+(n?n+1:"♥")+'</em><img alt="" src="'+ASSETS.H[i]+'"><span>'+nm(i)+'</span><i><b style="width:'+Math.round(aff(sel,i))+'%"></b></i></div>';}).join("");}
+  if(tab==="like"){var mt=mate(sel),lk=mt&&pk(sel,mt);h=(mt?'<div class="cp"><img alt="" src="'+ASSETS.H[sel]+'"><b>♥</b><img alt="" src="'+ASSETS.H[mt]+'"><p>和'+nm(mt)+"交往第 "+(S.day-S.since[lk]+1)+" 天<small>"+(S.knows[lk].length?"知道的人："+S.knows[lk].map(nm).join("、"):"目前還沒有人知道")+"</small></p></div>":"")+'<p class="st">'+C.n+"心裡的排名。只算這一局，重新開院就是新的故事。</p>"+ALL.filter(function(i){return i!==sel;}).sort(function(p,q){return aff(sel,q)-aff(sel,p);}).map(function(i,n){return'<div class="rk'+(n?"":" one")+'"><em>'+(n?n+1:"♥")+'</em><img alt="" src="'+ASSETS.H[i]+'"><span>'+nm(i)+'</span><i><b style="width:'+Math.round(aff(sel,i))+'%"></b></i>'+(i===mt?"<u>交往中</u>":loveBlock(sel,i)?"":'<button data-cf="'+i+'">告白</button>')+"</div>";}).join("");}
   if(tab==="mind"){var mx=a.cand.length?Math.max(a.cand[0].s,1):1;h='<p class="st">上一次做決定時，腦中的念頭互相拔河：</p>'+(a.cand.length?a.cand.map(function(c,i){return'<div class="cd'+(i?"":" win")+'"><span>'+ACTN[c.k]+(c.b?"・"+nm(c.b):c.k==="round"||c.k==="foe"||c.k==="help"?"・"+ROOMS[c.room].n:"")+'</span><i><b style="width:'+clamp(c.s/mx*100,3,100)+'%"></b></i></div>';}).join(""):'<p class="em">腦袋目前是空的。</p>');}
   if(tab==="grow"){var need=70+a.lv*55;h='<div class="cd win"><span>經驗</span><i><b style="width:'+clamp(a.xp/need*100,0,100)+'%"></b></i></div>'+Object.keys(TRN).map(function(k){var o=C.tr[k],d=Math.round(a.tr[k]-o);return'<div class="cd"><span>'+TRN[k]+'</span><i><b style="width:'+a.tr[k]+'%"></b></i><em>'+(d?(d>0?"▲":"▼")+Math.abs(d):"－")+"</em></div>";}).join("")+'<p class="em">▲▼ 是和第一天相比的變化。每天的經歷會改變個性。</p>';}
   if(tab==="mem"){h=a.mem.length?a.mem.slice(-22).reverse().map(function(m){return'<p class="mm"><small>第 '+m.d+" 天 "+clock(m.m)+"</small>"+esc(m.t)+"</p>";}).join(""):'<p class="em">日誌還是空白的。</p>';}
@@ -1274,12 +1367,24 @@ function tapAvatar(id){
   if(PL.id){if(sel===id)return;var o=sel&&A[sel];if(o&&o.act&&o.act.k==="shopgo")o.act=null;sel=id;PL.item=null;strip();callIn();placeUi(true);return;}
   lines=[];select(sel===id?null:id);}
 function tray(o){trayOpen=o;$("gods").hidden=!o;$("god").setAttribute("aria-expanded",o);}
+/* 告白前的確認 */
+function askLove(a,b){var w=loveBlock(a,b);if(w){toast(w);return;}
+  modal('<div class="hd"><h2>要告白嗎？</h2></div><div class="lv"><img alt="'+nm(a)+'" src="'+ASSETS.P[a]+'"><b>♥</b><img alt="'+nm(b)+'" src="'+ASSETS.P[b]+'"></div><p class="lt">'+nm(a)+"想對"+nm(b)+"把話說清楚。直覺："+oddsText(a,b)+'。</p><p class="em">對方的好感越高越容易成功。被拒絕要隔三天才能再說，被拒絕兩次就不再提。</p><div class="mn"><button id="lc">再等等</button></div><button class="big" id="lg">去告白</button>');
+  $("lc").onclick=closeM;$("lg").onclick=function(){closeM();if(PL.id&&roomIdOf(A[b])===PL.id&&roomIdOf(A[a])===PL.id&&!A[b].conv&&!A[a].conv){confess(a,b);placeUi(true);}else{if(goConfess(a,b)&&PL.id)leavePlace();}};}
+/* ---------- 自動換日：日報停留幾秒後自己翻頁 ---------- */
+var AUTO={on:false,left:0,t:0,lock:null};try{AUTO.on=localStorage.getItem("kaobeiGodAuto")==="1";}catch(e){}
+function autoSet(o){AUTO.on=o;try{localStorage.setItem("kaobeiGodAuto",o?"1":"0");}catch(e){}autoLock();}
+/* 放著看的時候讓螢幕保持亮著（瀏覽器支援才有） */
+function autoLock(){if(!AUTO.on){if(AUTO.lock){AUTO.lock.release().catch(function(){});AUTO.lock=null;}return;}try{if(playing&&!document.hidden&&navigator.wakeLock&&!AUTO.lock)navigator.wakeLock.request("screen").then(function(l){AUTO.lock=l;l.addEventListener("release",function(){AUTO.lock=null;});},function(){});}catch(e){}}
+function autoTick(){clearTimeout(AUTO.t);var b=$("nx");if(!b||!S.over||$("mo").hidden)return;if(!AUTO.on){b.textContent="迎接第 "+S.day+" 天";return;}
+  b.textContent="迎接第 "+S.day+" 天（"+AUTO.left+" 秒後自動）";if(AUTO.left--<=0){b.click();return;}AUTO.t=setTimeout(autoTick,1000);}
 /* 院內日報 */
 function modal(h){$("mo").innerHTML='<div class="sheet">'+h+"</div>";$("mo").hidden=false;$("mo").firstElementChild.scrollTop=0;}
 function showPaper(){if(PL.id)leavePlace();cloudSave();var P=S.paper,h=P.hd[0];sfx("album");
   modal('<div class="np"><div class="mast"><small>第 '+P.day+" 天晚報</small><h2>雪漢院內日報</h2><small>天氣　'+wxText(wxNow())+'</small></div>"+(h?'<div class="hl">'+(h.who.length?'<div class="hi">'+h.who.slice(0,3).map(function(i){return'<img alt="'+nm(i)+'" src="'+ASSETS.P[i]+'">';}).join("")+"</div>":"")+"<h3>"+esc(h.t)+"</h3></div>":"<h3>平靜的一天，沒有人敢說出口。</h3>")+
   "<ul>"+P.hd.slice(1).map(function(e){return"<li><b>"+clock(e.m)+"</b>"+esc(e.t)+"</li>";}).join("")+"</ul>"+(P.grow.length?"<h4>今天有點不一樣的人</h4><div class='gr'>"+P.grow.map(function(g){return'<p><img alt="" src="'+ASSETS.H[g.id]+'"><span><b>'+nm(g.id)+"</b>"+(g.up?"升到 Lv."+g.lv+"　":"")+g.ch.map(function(c){return(c[1]>0?"更":"比較不")+TRN[c[0]]+"了";}).join("、")+"</span></p>";}).join("")+"</div>":"")+
-  '<div class="nu">'+[["解決鳥事",P.stat.foe],["互相幫忙",P.stat.help],["聊天",P.stat.talk],["吵架",P.stat.argue],["天意",P.stat.god]].map(function(n){return"<div><b>"+n[1]+"</b>"+n[0]+"</div>";}).join("")+'</div></div><button class="lk" id="rd">看這一天的完整故事</button><button class="big" id="nx">迎接第 '+(P.day+1)+" 天</button>");
+  (P.love&&P.love.length?"<h4>交往中的兩個人</h4><div class='gr'>"+P.love.map(function(l){return'<p><img alt="" src="'+ASSETS.H[l[0]]+'"><img alt="" src="'+ASSETS.H[l[1]]+'"><span><b>'+nm(l[0])+" ♥ "+nm(l[1])+"</b>交往第 "+l[2]+" 天，"+(l[3]?l[3]+" 個人知道":"還沒有人知道")+"</span></p>";}).join("")+"</div>":"")+'<div class="nu">'+[["解決鳥事",P.stat.foe],["互相幫忙",P.stat.help],["聊天",P.stat.talk],["吵架",P.stat.argue],["天意",P.stat.god]].map(function(n){return"<div><b>"+n[1]+"</b>"+n[0]+"</div>";}).join("")+'</div></div><label class="au"><input type="checkbox" id="au"'+(AUTO.on?" checked":"")+'>自動換日，放著就會一直演下去</label><button class="lk" id="rd">看這一天的完整故事</button><button class="big" id="nx">迎接第 '+(P.day+1)+" 天</button>");
+  $("au").onchange=function(){autoSet(this.checked);AUTO.left=8;autoTick();};AUTO.left=8;autoTick();
   $("rd").onclick=function(){bkWho=null;showStory(P.day);};
   $("nx").onclick=function(){$("mo").hidden=true;lines=[];nextDay();if(sel)card(true);last=performance.now();};}
 /* ---------- 故事簿：每日故事（含今天進行中）＋名場面 ---------- */
@@ -1290,7 +1395,7 @@ function showStory(d){
   var days=S.book.slice();if(!S.over)days.push({d:S.day,now:1,s:S.tale});if(!days.length)days.push({d:S.day,s:[]});
   var i=days.length-1;if(d)days.forEach(function(x,j){if(x.d===d)i=j;});var D=days[i];bkDay=D.d;
   var it=(D.s||[]).slice().sort(function(a,b){return a.m-b.m;}).filter(function(x){return !bkWho||x.w.indexOf(bkWho)>=0;}),part="",h="";
-  var LEAD={b:"空氣忽然安靜了一秒。",c:"感應燈亮了，有人走了過來。"};
+  var LEAD={b:"空氣忽然安靜了一秒。",c:"感應燈亮了，有人走了過來。",s:"有些話，說出口就已經很勇敢了。"};
   it.forEach(function(x){var p=x.m<690?"早上，撐住":x.m<810?"中午，誰有空吃飯":x.m<1050?"下午，鳥事加班":x.m<1140?"傍晚，下班的誘惑":"晚上，還沒走的人";
     if(p!==part){part=p;h+="<h3>"+p+"</h3>";}
     if(x.l){h+='<div class="sc'+(x.k?" "+x.k:"")+'"><p class="pl">'+clock(x.m)+"　"+esc(x.r)+(x.ti?"<b>"+esc(x.ti)+"</b>":"")+"</p>"+(LEAD[x.k]?"<p>"+LEAD[x.k]+"</p>":"")+x.l.map(function(l){return'<p class="ln"><img alt="" src="'+ASSETS.H[l[0]]+'"><span><b style="color:'+CAST[l[0]].c+'">'+nm(l[0])+"</b>"+esc(l[1])+"</span></p>";}).join("")+"</div>";}
@@ -1319,6 +1424,7 @@ var GUIDE=[
  {h:"懂：人物卡會告訴你他在想什麼",f:{r:"st4",x:-75,w:105,m:[["doc",87,"sad"]]},t:"理智、飽足、精神、社交會影響他接下來做什麼。理智見底時，他會去樓梯間坐著，等人來陪。",
   l:[["現在","他在哪裡，剛剛聊了什麼"],["好感","他心裡的排名，第一名有愛心"],["腦內","上一次做決定時，哪個念頭贏了"],["成長","等級，還有個性的變化"],["日誌","他記得的事"]]},
  {h:"逛：黃色門牌的地點可以進去",f:{r:"cafe",m:[["it",26,"talk",1,1],["maid",52,"happy",-1]]},t:"咖啡廳、員工餐廳、福利社都能點進去。你會扮演目前跟隨的人，可以和店家閒聊、稱讚、打聽喜好，也能買東西送人。送對喜好、送對天氣，好感加得多；一直送同一樣會被嫌。"},
+ {h:"告白：好感夠高就能說出口",f:{r:"garden",w:105,m:[["nurse",38,"happy",1],["yellow",66,"happy",-1]]},t:"人物卡的「好感」裡，夠熟的人旁邊會出現告白按鈕，在店裡也可以直接說。對方對他的好感越高越容易成功，不限性別，店家人物也可以。大家也會自己告白。成為情侶後，消息會在交情好的人之間慢慢傳開。"},
  {h:"天氣：外面的事會跑進來",f:{r:"garden",w:105,m:[["doc",50,"happy"]]},t:"第一天用你所在地的實際天氣，之後依序用預報。下雨、打雷、炎熱、寒冷、颳風會改變大家的心情和去處，也有只在特定天氣發生的名場面。有飛機飛過時可以點它許願。"},
  {h:"鳥事：會消耗理智的怪物",f:{r:"nurse",w:212,f:[["chili",58],["ceo",166,0,0,18]],m:[["nurse",38,"work",1,1],["rock",142,"work",1,1],["sw",190,"work",-1,0]]},t:"急件、便利貼、評鑑會自己走進來，頭上的橘條是剩餘體力。房間的主人會處理，熱心的同事會來幫忙。長官級的很難纏，人多比較快。"}
 ];
@@ -1326,16 +1432,17 @@ var GODS=[["送一杯珍奶",2,{r:"diet",x:20,w:62,m:[["diet",30,"happy"]]},"補
 var COMBO=[[{r:"rock",wet:1,m:[["aunt",30,"work",1,1]],f:[["ceo",84,0,1]]},"阿姨剛拖好的地板，長官看到會繞路。"],[{r:"diet",f:[["tiger",34,0,1],["stamp",84,.3,1]]},"營養師餓過頭又沒理智，會變成老虎，把鳥事嚇跑。"],[{r:"cup",pill:1,m:[["cup",28,"happy"]],f:[["folder",76,.5,1]]},"藥師打翻藥丸，同一層的鳥事會滑倒。"]];
 function showGuide(){
   modal('<div class="hd"><h2>玩法說明</h2><p>一句話：你是醫院的天花板，負責看，偶爾手滑。</p></div>'+GUIDE.map(function(s,i){return'<section class="gd"><canvas data-g="'+i+'" role="img" aria-label="'+s.h+'"></canvas><h3>'+s.h+"</h3><p>"+s.t+"</p>"+(s.l?"<dl>"+s.l.map(function(l){return"<div><dt>"+l[0]+"</dt><dd>"+l[1]+"</dd></div>";}).join("")+"</dl>":"")+"</section>";}).join("")+
-  '<section class="gd"><h3>天意：你能做的小手腳</h3><p>右下角的黃色按鈕。點數會慢慢恢復，最多 10 點。前三項要先跟隨一個人。</p><div class="gg">'+GODS.map(function(s,i){return'<div><canvas data-o="'+i+'" role="img" aria-label="'+s[0]+'"></canvas><b>'+s[0]+"<em>"+s[1]+" 點</em></b><span>"+s[3]+"</span></div>";}).join("")+'</div></section><section class="gd"><h3>規則會互相影響</h3><p>這裡先透露三個，其他的留給你撞見。</p><div class="gc">'+COMBO.map(function(s,i){return'<div><canvas data-b="'+i+'" role="img" aria-label="'+s[1]+'"></canvas><span>'+s[1]+'</span></div>';}).join("")+'</div></section><section class="gd"><h3>一天結束之後</h3><p>大家都下班後會出「院內日報」，個性也會跟著當天的經歷改變。所有對話和事件都收在故事簿，錯過也能回頭看。進度會自動存在這個瀏覽器，也能在設定裡下載進度檔。</p></section><section class="gd"><h3>上方按鈕</h3><dl class="ic"><div><dt>Ⅱ 1× 2× 4×</dt><dd>暫停與快轉</dd></div>'+[["auto","自動導播：沒跟隨人時，鏡頭自己去找好戲"],["alb","名場面收藏"],["menu","院務設定、玩法說明與故事簿"]].map(function(b){return"<div><dt>"+$(b[0]).innerHTML+"</dt><dd>"+b[1]+"</dd></div>";}).join("")+'</dl></section><button class="big" id="cl">回到醫院</button>');
+  '<section class="gd"><h3>天意：你能做的小手腳</h3><p>右下角的黃色按鈕。點數會慢慢恢復，最多 10 點。前三項要先跟隨一個人。</p><div class="gg">'+GODS.map(function(s,i){return'<div><canvas data-o="'+i+'" role="img" aria-label="'+s[0]+'"></canvas><b>'+s[0]+"<em>"+s[1]+" 點</em></b><span>"+s[3]+"</span></div>";}).join("")+'</div></section><section class="gd"><h3>規則會互相影響</h3><p>這裡先透露三個，其他的留給你撞見。</p><div class="gc">'+COMBO.map(function(s,i){return'<div><canvas data-b="'+i+'" role="img" aria-label="'+s[1]+'"></canvas><span>'+s[1]+'</span></div>';}).join("")+'</div></section><section class="gd"><h3>一天結束之後</h3><p>大家都下班後會出「院內日報」，個性也會跟著當天的經歷改變。勾選「自動換日」後，日報停留幾秒就會自己翻頁，可以放著一直看。所有對話和事件都收在故事簿，錯過也能回頭看。進度會自動存在這個瀏覽器，也能在設定裡下載進度檔。</p></section><section class="gd"><h3>上方按鈕</h3><dl class="ic"><div><dt>Ⅱ 1× 2× 4×</dt><dd>暫停與快轉</dd></div>'+[["auto","自動導播：沒跟隨人時，鏡頭自己去找好戲"],["alb","名場面收藏"],["menu","院務設定、玩法說明與故事簿"]].map(function(b){return"<div><dt>"+$(b[0]).innerHTML+"</dt><dd>"+b[1]+"</dd></div>";}).join("")+'</dl></section><button class="big" id="cl">回到醫院</button>');
   $("mo").querySelectorAll("canvas").forEach(function(c){var d=c.dataset;fig(c,d.g?GUIDE[d.g].f:d.o?GODS[d.o][2]:COMBO[d.b][0]);});
   $("cl").onclick=closeM;}
 function showAlbum(){var got=ALBUM.filter(function(s){return S.seen[s[0]];}).length;
   modal(bookTabs("a")+'<div class="hd"><p>已收錄 '+got+" / "+ALBUM.length+"　"+'兩個人越熟，越容易發生。用「牽線」可以加快。</p></div><div class="al">'+ALBUM.map(function(s){var o=S.seen[s[0]],p=s[1].split("-");return'<button data-s="'+s[0]+'"'+(o?"":" disabled")+">"+(o?'<img alt="" src="'+ASSETS.H[p[0]]+'"><img alt="" src="'+ASSETS.H[p[1]]+'"><b>'+s[3]+"</b>":'<b class="q">？？？</b>')+"</button>";}).join("")+'</div><button class="big" id="cl">回到醫院</button>');
   bindTabs();$("cl").onclick=closeM;$("mo").querySelectorAll("[data-s]").forEach(function(b){b.onclick=function(){var s=ALBUM.filter(function(x){return x[0]===b.dataset.s;})[0];
     modal('<div class="hd"><h2>'+esc(s[3])+"</h2><p>第 "+S.seen[s[0]]+' 天</p></div><div class="ch lg">'+s[4].split("|").map(function(l){var i=l.indexOf(":"),w=l.slice(0,i);return'<p><img alt="" src="'+ASSETS.H[w]+'"><span><b style="color:'+CAST[w].c+'">'+nm(w)+"</b>"+esc(l.slice(i+1))+"</span></p>";}).join("")+'</div><button class="big" id="bk">回收藏</button>');$("bk").onclick=showAlbum;};});}
-function showMenu(){modal('<div class="hd"><h2>院務設定</h2></div><div class="mn"><button id="m4" class="hi2"><canvas id="mc1"></canvas>玩法說明</button><button id="m5" class="hi2"><canvas id="mc2"></canvas>故事簿</button><button id="m1">'+(SND.on?"關閉聲音":"開啟聲音")+'</button><button id="m2">'+($("auto").classList.contains("on")?"關閉自動導播":"開啟自動導播")+'</button><button id="m6">'+(WX.on?"關閉實際天氣":"使用實際天氣")+'</button><button id="m7">進度檔：下載或讀取</button><button id="m3">重新開院（清除存檔）</button></div>'+'<p class="em">'+wxInfo()+"</p><p class='em'>"+CLOUD.msg+CLOUD.script+"</p>"+'<p class="ver">'+VER+'</p><button class="big" id="cl">回到醫院</button>');
+function showMenu(){modal('<div class="hd"><h2>院務設定</h2></div><div class="mn"><button id="m4" class="hi2"><canvas id="mc1"></canvas>玩法說明</button><button id="m5" class="hi2"><canvas id="mc2"></canvas>故事簿</button><button id="m1">'+(SND.on?"關閉聲音":"開啟聲音")+'</button><button id="m2">'+($("auto").classList.contains("on")?"關閉自動導播":"開啟自動導播")+'</button><button id="m8">'+(AUTO.on?"關閉自動換日":"開啟自動換日")+'</button><button id="m6">'+(WX.on?"關閉實際天氣":"使用實際天氣")+'</button><button id="m7">進度檔：下載或讀取</button><button id="m3">重新開院（清除存檔）</button></div>'+'<p class="em">'+wxInfo()+"</p><p class='em'>"+CLOUD.msg+CLOUD.script+"</p>"+'<p class="ver">'+VER+'</p><button class="big" id="cl">回到醫院</button>');
   fig($("mc1"),{r:"diet",x:30,w:52,m:[["diet",26,"happy"]]});fig($("mc2"),{r:"tea",x:22,w:52,m:[["aunt",15,"talk",1,1],["it",38,"stand",-1]]});$("m4").onclick=showGuide;$("m5").onclick=function(){bkWho=null;showStory();};
   $("cl").onclick=closeM;$("m1").onclick=function(){SND.set(!SND.on);showMenu();};$("m2").onclick=function(){$("auto").click();showMenu();};
+  $("m8").onclick=function(){autoSet(!AUTO.on);showMenu();};
   $("m6").onclick=function(){wxSet(!WX.on);showMenu();};$("m7").onclick=showSave;
   $("m3").onclick=function(){if(this.dataset.y){if(PL.id)leavePlace();newGame();save();select(null);lines=[];closeM();toast("醫院重新開張，人力依然補充中。");}else{this.dataset.y=1;this.textContent="再按一次，全部重來";}};}
 function showSave(){modal('<div class="hd"><h2>進度檔</h2><p>這一局的好感、故事和收藏都在裡面。換裝置或想留住某個結局時用。</p></div><div class="mn"><button id="s1">下載進度檔</button><button id="s2">讀取進度檔</button><button id="s3">複製進度碼</button></div><input type="file" id="s4" accept=".json,application/json" hidden><label class="pst">貼上進度碼<textarea id="s5" rows="3"></textarea></label><button class="lk" id="s6">用這段進度碼讀取</button><p class="em">讀取後會取代目前的進度，建議先下載一份。</p><button class="big" id="cl">回到醫院</button>');
@@ -1366,7 +1473,7 @@ function tap(x,y){if(!playing)return;if(PL.id){placeTap(x,y);return;}
   if(best){if(aim)tapAvatar(best);else if(best!==sel){lines=[];select(best);}}else if(sel&&!aim)select(null);else if(!sel){hands=0;dirT=0;overview();}}
 /* ---------- 綁定 ---------- */
 $("strip").onclick=function(e){var b=e.target.closest("[data-id]");if(b&&playing)tapAvatar(b.dataset.id);};
-$("card").addEventListener("click",function(e){var b=e.target.closest("[data-tab]");if(b){tab=b.dataset.tab;document.body.classList.add("open");card(true);}});
+$("card").addEventListener("click",function(e){var cf=e.target.closest("[data-cf]");if(cf){askLove(sel,cf.dataset.cf);return;}var b=e.target.closest("[data-tab]");if(b){tab=b.dataset.tab;document.body.classList.add("open");card(true);}});
 $("toast").onclick=function(){var w=this.dataset.who;if(w&&playing&&!PL.id&&!A[w].npc&&!A[w].out&&w!==sel){lines=[];select(w);}};
 $("god").onclick=function(){tray(!trayOpen);};
 $("gods").onclick=function(e){var b=e.target.closest("button");if(b)god(b.dataset.g,+b.dataset.c);};
@@ -1376,7 +1483,7 @@ $("auto").onclick=function(){this.classList.toggle("on");if(!this.classList.cont
 $("alb").onclick=showAlbum;$("menu").onclick=showMenu;
 addEventListener("resize",resize);
 addEventListener("keydown",function(e){if(!playing||e.target.closest("button"))return;if(e.key===" "){e.preventDefault();$("spd").children[paused?speed===1?1:speed===2?2:3:0].click();}if(e.key==="Escape"){if(!$("mo").hidden&&!S.over)closeM();else if(PL.id)leavePlace();else select(null);}});
-document.addEventListener("visibilitychange",function(){if(document.hidden&&playing){if(!S.over)save();cloudSave(true);}last=performance.now();});
+document.addEventListener("visibilitychange",function(){if(document.hidden&&playing){if(!S.over)save();cloudSave(true);}last=performance.now();if(!document.hidden)autoLock();});
 /* ---------- 主迴圈 ---------- */
 var last=performance.now(),uiT=0,svT=0;
 function loop(t){requestAnimationFrame(loop);var rt=Math.min(.1,Math.max(0,(t-last)/1000));last=t;if(!S)return;
@@ -1384,7 +1491,7 @@ function loop(t){requestAnimationFrame(loop);var rt=Math.min(.1,Math.max(0,(t-la
   if(run){var q=rt*speed;while(q>0&&!S.over){var d=Math.min(.05,q);step(d);q-=d;}if(!S.over)stepConvs(rt,speed);mono(rt);}
   camera(rt);draw(run?rt:0);SND.bgm();uiT-=rt;if(uiT<=0&&playing){uiT=.25;hud();}
   svT+=rt;if(svT>15&&playing&&!S.over){svT=0;save();if((loop.n=(loop.n||0)+1)%8===0)cloudSave();}}
-function start(){var nv=nameClean($("nick").value),same=nv===NAME&&nv;nameSet(nv);playing=true;wxFetch();cloudLogin(same?"沿用上次":nv?"玩家輸入":"自動取名");SND.boot();$("title").hidden=true;document.body.classList.add("play");strip();resize();overview();hands=0;if(S.over)showPaper();else if(!sel&&!localHint())$("hint").hidden=false;}
+function start(){var nv=nameClean($("nick").value),same=nv===NAME&&nv;nameSet(nv);playing=true;autoLock();wxFetch();cloudLogin(same?"沿用上次":nv?"玩家輸入":"自動取名");SND.boot();$("title").hidden=true;document.body.classList.add("play");strip();resize();overview();hands=0;if(S.over)showPaper();else if(!sel&&!localHint())$("hint").hidden=false;}
 function localHint(){try{var h=localStorage.getItem("kaobeiGodHint");localStorage.setItem("kaobeiGodHint","1");return h;}catch(e){return 0;}}
 function boot(d){
   drawBuilding();NPCS.forEach(function(i){var m=man(i,"stand",0),c=mk(104,104),g=c.getContext("2d");g.imageSmoothingEnabled=false;g.drawImage(m,6,2,26,26,0,0,104,104);ASSETS.H[i]=c.toDataURL();c=mk(CW*6,CH*6);g=c.getContext("2d");g.imageSmoothingEnabled=false;g.drawImage(m,0,0,CW*6,CH*6);ASSETS.P[i]=c.toDataURL();});

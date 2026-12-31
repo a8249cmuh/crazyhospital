@@ -59,6 +59,7 @@ h2,h3,h4,p{margin:0}
 <button data-g="foe" data-c="1">丟一件鳥事<small>落在跟隨的人附近，看誰會來幫忙</small><em>1</em></button>
 <button data-g="idle" data-c="2">說出「今天好閒」<small>醫院禁語，後果自負</small><em>2</em></button>
 <button data-g="dark" data-c="3">停電<small>全院關燈，等人去搶修</small><em>3</em></button>
+<button data-g="fire" data-c="3">放煙火<small>大家會上頂樓一起抬頭看</small><em>3</em></button>
 <button data-g="pot" data-c="4">煮火鍋<small>香味會把所有人叫到餐廳</small><em>4</em></button></div>
 <div id="aim" class="px" hidden><span></span><button id="aimX">取消</button></div>
 <div id="hint" class="px" hidden>點一個人，看他今天怎麼過</div>
@@ -98,6 +99,9 @@ h2,h3,h4,p{margin:0}
 .lv.no{background:#e3e7f5}.lv.no b{color:#5a5f7d}#cfb{position:fixed;z-index:5;top:calc(106px + env(safe-area-inset-top));left:50%;transform:translateX(-50%);width:max-content;max-width:94vw;background:#ff7d9c;color:#3b0a1a;font-weight:900;font-size:15px;display:flex;align-items:center;gap:12px;padding:0 6px 0 14px}#cfb button{padding:0 10px;text-decoration:underline;text-underline-offset:3px;white-space:nowrap}
 .sea{display:inline-block;background:var(--ink);color:var(--sun);font-weight:900;padding:4px 12px;margin-bottom:8px}.sus{display:grid;grid-template-columns:1fr auto;gap:4px 10px;align-items:center;background:#ffe0c2;padding:8px 10px;margin-bottom:8px;font-weight:700;font-size:15px}.sus i{grid-column:1;height:10px;background:#fff;display:block}.sus i b{display:block;height:100%;background:#e2552b}.sus button{grid-column:2;grid-row:1/3;background:var(--navy);color:#fff;padding:0 10px;font-size:14px}.sus button:disabled{opacity:.5}
 .sc.w{background:#ffe0c2}.pks{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:8px}.pks button{background:#ffe3ea;padding:10px 6px}.pks img{display:block;height:130px;max-width:100%;object-fit:contain;margin:0 auto 6px}
+.tn{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:6px}.tn button{display:grid;grid-template-columns:44px 1fr;gap:10px;align-items:center;text-align:left;background:var(--mint);padding:8px;line-height:1.35}.tn i{font-style:normal;background:var(--teal);color:#fff;width:44px;height:44px;display:grid;place-items:center}.tn span{font-size:14px;font-weight:500}.tn b{display:block;font-size:17px;font-weight:900}.tn [aria-pressed=true]{background:var(--sun)}
+.vl,.sts label{display:flex;align-items:center;justify-content:space-between;gap:12px;font-weight:700;min-height:48px}.vl{margin-top:10px}.vl input{flex:1;max-width:260px;height:44px;accent-color:var(--teal)}.sth{font-size:19px;font-weight:900;margin-top:10px}.sts label{border-top:1px solid #dfe3f0}.sts select{font:700 16px/1.3 inherit;font-family:inherit;min-height:44px;padding:0 8px;border:2px solid #cfd6e6;background:#fff;color:var(--ink);max-width:56%}
+.pr{display:block;padding:8px 0;border-top:1px solid #dfe3f0;font-weight:700}.pr span{display:flex;justify-content:space-between}.pr em{font-style:normal;color:var(--teal)}.pr input{width:100%;height:36px;accent-color:var(--teal);display:block}.sts1 select{width:100%;font:700 16px/1.3 inherit;font-family:inherit;min-height:48px;padding:0 8px;border:2px solid #cfd6e6;background:#fff;color:var(--ink)}#mo h3.sth{margin-top:18px}
 .pst{display:block;font-weight:700;margin-top:12px}.pst textarea{display:block;width:100%;font:16px/1.4 monospace;border:2px solid #cfd6e6;user-select:text;-webkit-user-select:text}
 @media(min-width:900px){#pl{left:auto;right:12px;top:64px;bottom:96px;width:360px;max-height:none}}
 </style>
@@ -150,13 +154,13 @@ h4{font-size:16px;font-weight:900;margin:14px 0 6px}
 var CAST={
 diet:{n:"營養師",room:"diet",c:"#f2a93b",tr:{kind:62,tsun:88,out:72,grit:48,nosy:50},
  t:["衛教單新手","菜單仲裁者","全院伙食總監","火鍋戰略顧問","下班自由人"],round:"看大家有沒有好好吃飯",
- fight:["看衛教單！","叫學姐！","Roar~"],solo:["窗台又滿了，才不是我擺的。","營養師下班後就自由囉。","上班講健康，下班講珍奶。","今天那個人好安靜……關我什麼事。","菜要軟的，水果要脆的，人要坦率的。"]},
+ fight:["看衛教單！","叫學姐！","Roar~"],solo:["窗台又滿了，才不是我擺的。","營養師下班後就自由囉。","上班講健康，下班講珍奶。","今天那個人好安靜……關我什麼事。","菜要軟的，水果要脆的，人要坦率的。","屁咧。……（嘴角有點上揚）"]},
 it:{n:"資訊大學長",room:"it",c:"#3fae5a",tr:{kind:80,tsun:25,out:82,grit:60,nosy:42},
  t:["重開機學徒","在我電腦是好的","全院滑鼠救星","機房守護者","傳說中的大學長"],round:"去各單位修電腦",
- fight:["有重開機過了嗎？","能動就不要改！","先截圖再罵！"],solo:["在我電腦是好的呀。","學姐今天還沒罵我，有點不安。","綠色零食沒過期，機台今天很乖。","客戶回饋第 413 筆：「笨蛋」。存檔。","機房 22 度，沒有窗戶，但有希望。"]},
+ fight:["有重開機過了嗎？","能動就不要改！","先截圖再罵！"],solo:["在我電腦是好的呀。","學姐今天還沒罵我，有點不安。","綠色零食沒過期，機台今天很乖。","客戶回饋第 413 筆：「笨蛋」。存檔。","機房 22 度，沒有窗戶，但有希望。","IP 多少？……我是在問電腦。"]},
 nurse:{n:"護理師",room:"nurse",c:"#3d8fd1",tr:{kind:75,tsun:55,out:60,grit:72,nosy:48},
  t:["借筆新人","叫人鈴反射神經","護理站台柱","三支筆傳奇","房貸戰士"],round:"巡房量血壓",
- fight:["不會痛，一下下就好。","叫人鈴不是服務鈴！","排隊！"],solo:["口袋三支筆，沒有一支是我的。","上次去廁所，是上一班的事。","再二十九年，房子就是我的了。","剛剛有鈴響嗎？……沒有，是我的腦。","新家的小夜燈，會說辛苦了。"]},
+ fight:["請問姓名、生日？","不會痛，一下下就好。","叫人鈴不是服務鈴！","排隊！"],solo:["口袋三支筆，沒有一支是我的。","上次去廁所，是上一班的事。","再二十九年，房子就是我的了。","剛剛有鈴響嗎？……沒有，是我的腦。","新家的小夜燈，會說辛苦了。"]},
 yellow:{n:"電擊技術員",room:"yellow",c:"#e8c220",tr:{kind:60,tsun:75,out:68,grit:58,nosy:40},
  t:["靜電新人","順路達人","插座檢查員","全院總電源","口是心非冠軍"],round:"檢查各樓層插座",
  fight:["全部退後，充電中！","三、二、一！","這個我來電！"],solo:["我只是順路。","頭髮翹是靜電，不是睡過頭。","班表剛好跟她一樣，剛好。","家在反方向？繞遠路健康。"]},
@@ -298,6 +302,9 @@ STORY.push(
 ["w6","doc-pink",22,"霧裡什麼都沒有","pink:外面霧好大，什麼都看不到。|doc:很美啊，像一幅畫。|pink:我是說我的機車。","","","fog"],
 ["w7","diet-sw",44,"地下室的晴天","sw:今天天氣真好。|diet:妳辦公室在地下，怎麼知道？|sw:你們每個人進來都一臉不甘願。","","","clear"],
 ["w8","aunt-sw",18,"隨風而去","sw:我的卷宗被風吹走了！|aunt:哪一份？|sw:全部。|aunt:恭喜，今天可以準時下班了。","","","wind"],
+["u1","diet-it",44,"屁咧","it:學姐，我今天有沒有比較帥？|diet:屁咧。|it:所以是有。|diet:屁咧！|it:連說兩次，那就是很帥。"],
+["u2","it-nurse",24,"互相核對","nurse:電腦又壞了！|it:IP 多少？|nurse:請問姓名、生日？|it:……我們是在互相報案嗎？"],
+["u3","diet-purple",22,"營養成分分析","purple:妳剛剛在看著我們寫什麼？|diet:工作筆記。|purple:標題寫《輪子與鎚子》。|diet:……那是營養成分分析。|purple:第二章呢？"],
 ["k1","it-maid",20,"你好幽默喔","maid:學長，你好好笑喔！|it:謝謝，但我心裡有人了。|maid:我是說，你識別證戴反了。"],
 ["k2","diet-lunch",26,"裝飾","lunch:營養師，這份合格嗎？|diet:雞腿多了一隻。|lunch:那是裝飾。|diet:……裝飾得很好，每份都要。"],
 ["k3","aunt-lunch",36,"兩位阿姨","aunt:今天雞腿一人幾隻？|lunch:公文說一隻。|aunt:實際上呢？|lunch:公文又不會來吃飯。"],
@@ -521,7 +528,7 @@ tool:function(r,b){for(var i=0;i<3;i++){r(8+i*9,2,2,34,"#c08a50");r(5+i*9,1,8,6,
 </script>
 <script>
 /* ===== 模擬核心：不串 AI，全部是「需求 × 個性 × 關係 × 記憶」算出來的 ===== */
-var VER="ver.20261231.F",KEY="kaobeiGod";
+var VER="ver.20261231.H",KEY="kaobeiGod";
 var DAY0=480,DAY1=1320,MPS=4.2; /* 08:00–22:00，每秒 4.2 遊戲分鐘 */
 var S=null,A={},rnd=Math.random;
 function pick(a){return a[rnd()*a.length|0];}
@@ -532,12 +539,12 @@ function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{"&":"&amp;
 /* 好感是單向的：aff(a,b) 是 a 對 b。越高越難再加；雙方增減略有不同，排名才會有起伏 */
 function aff(a,b){var v=S.aff[a+">"+b];return v===undefined?20:v;}
 function aff2(a,b){return(aff(a,b)+aff(b,a))/2;}
-function like(a,b,v){S.aff[a+">"+b]=clamp(aff(a,b)+(v>0?v*(1.12-aff(a,b)/110):v),0,100);}
+function like(a,b,v){S.aff[a+">"+b]=clamp(aff(a,b)+(v>0?v*gp("like")/100*(1.12-aff(a,b)/110):v),0,100);}
 function addAff(a,b,v){like(a,b,v*(.7+rnd()*.6));like(b,a,v*(.7+rnd()*.6));}
-function clock(m){m=m|0;return("0"+(m/60|0)).slice(-2)+":"+("0"+(m%60)).slice(-2);}
+function clock(m){m=m|0;return("0"+(m/60|0)%24).slice(-2)+":"+("0"+(m%60)).slice(-2);}
 
 function newGame(){
-  S={v:2,sus:{},ttl:{},low:{},scn:{},duel:null,love:{},since:{},knows:{},rej:{},loveT:0,seed:rnd()*1e6|0,day:1,min:DAY0,aff:{},grud:{},owe:{},seen:{},said:{},log:[],stat:null,snack:3,quiet:0,nextQuiet:7,book:[]};
+  S={v:2,cyc:{},test:{},fesDone:"",sec:{},sus:{},ttl:{},low:{},scn:{},duel:null,love:{},since:{},knows:{},rej:{},loveT:0,seed:rnd()*1e6|0,day:1,min:DAY0,aff:{},grud:{},owe:{},seen:{},said:{},log:[],stat:null,snack:3,quiet:0,nextQuiet:7,book:[]};
   ALL.forEach(function(a){ALL.forEach(function(b){if(a!==b)S.aff[a+">"+b]=clamp((AFF1[a+">"+b]||AFF0[pk(a,b)]||17)+(rnd()*13-6),6,80);});});
   A={};IDS.forEach(function(id){A[id]={id:id,food:72,energy:88,social:62,sanity:86,pride:50,lv:1,xp:0,tr:Object.assign({},CAST[id].tr),mem:[],cash:120};});makeNpc();
   startDay();
@@ -556,6 +563,7 @@ function startDay(){
     a.food=clamp(a.food,60,82);a.energy=clamp(a.energy+50,72,100);a.sanity=clamp(a.sanity+32,68,100);a.social=clamp(a.social,45,75);a.pride=clamp(a.pride*.7+18,30,75);
     a.today={help:0,helped:0,argue:0,broke:0,gossip:0,foe:0,talk:0};a.think="今天也要活著下班";a.cand=[];});
   log("第 "+S.day+" 天開門，人力依然補充中。",1,[]);
+  fesDay();testDay();
   if(S.day%5===0)log("今天是禮拜五，資訊大學長宣布：不更新。",3,["it"]);
 }
 /* 事件紀錄：w 權重決定能不能上院內日報 */
@@ -578,8 +586,10 @@ function decide(a){
   function add(k,s,room,o){o=o||{};c.push({k:k,s:s*(.86+rnd()*.28)-(a.last===k&&k!=="work"?14:0),room:room,b:o.b,foe:o.foe,x:o.x,dur:o.dur||6});}
   if(a.force){var F=a.force;a.force=null;if(F.k==="visit"&&!A[F.b].out){return begin(a,{k:"follow",room:roomIdOf(A[F.b])||CAST[F.b].room,b:F.b,dur:3});}}
   if(a.sanity<6&&!a.tiger){return begin(a,{k:"broken",room:"st"+a.f,dur:26});}
+  if(S.ev)return begin(a,{k:"fes",room:fesF().room,x:ROOMS[fesF().room].x+8+IDS.indexOf(a.id)*8,dur:1e6});
   if(S.party>0&&(a.id==="diet"||rnd()<.9))return begin(a,{k:"hotpot",room:"food",dur:7});
-  add("work",25+(100-a.pride)*.22+(h>17.5?-24:8),home,{dur:7+rnd()*4});
+  var ph=perHit(a.id);if(ph){add("snack",20+ph*20,"shop",{dur:4});add("cafe",14+ph*18,"cafe",{dur:8});}
+  add("work",25-ph*10+(100-a.pride)*.22+(h>17.5?-24:8),home,{dur:7+rnd()*4});
   add("bored",12,home,{dur:3});
   n=(100-a.food)/100;add("eat",n*n*112+(h>11.7&&h<13.3?20:0),"food",{dur:6});
   add("snack",n*n*62+(a.id==="pink"||a.id==="it"?14:4),"shop",{dur:4});
@@ -601,7 +611,7 @@ function decide(a){
     if(B.lift||B.act&&B.act.k==="broken")return;var rm=roomIdOf(B);if(rm)add("visit",s,rm,{b:b,dur:4});});
   var rr=pick(Object.keys(ROOMS).filter(function(k){return ROOMS[k].o&&k!==home;}));
   add("round",(a.id==="purple"||a.id==="aunt"||a.id==="sw"?44:27)+(h>17.5?-22:0),rr,{dur:a.id==="aunt"?5:3.5});
-  if(h>=17.4)add("home",26+(mates(a.id).length===1&&A[mate(a.id)].act&&A[mate(a.id)].act.k==="home"?40:0)+(h-17.4)*24-foesIn(home).length*14+(a.id==="diet"?12:0)+(a.sanity<40?12:0),"gate",{x:ROOMS.gate.x+72,dur:.3});
+  if(h>=17.4)add("home",(S.end>1320?-300:0)+26+(mates(a.id).length===1&&A[mate(a.id)].act&&A[mate(a.id)].act.k==="home"?40:0)+(h-17.4)*24-foesIn(home).length*14+(a.id==="diet"?12:0)+(a.sanity<40?12:0),"gate",{x:ROOMS.gate.x+72,dur:.3});
   c.sort(function(p,q){return q.s-p.s;});
   a.cand=c.slice(0,1);c.forEach(function(o){if(a.cand.length<4&&!a.cand.some(function(p){return p.k===o.k;}))a.cand.push(o);});
   begin(a,c[0]);
@@ -614,21 +624,21 @@ function begin(a,o){a.act={k:o.k,room:o.room,b:o.b,foe:o.foe,dur:o.dur,t:0,on:fa
 
 /* ---------- 每一步 ---------- */
 function step(dt){
-  S.min+=dt*MPS;
+  S.min+=dt*MPS*100/gp("day");fesStep(dt);if(S.over)return;
   var avg=0,inn=0;IDS.forEach(function(i){if(!A[i].out){avg+=A[i].sanity;inn++;}});avg=inn?avg/inn:80;S.avg=avg;
   S.god=Math.min(10,S.god+dt/7);if(S.party>0)S.party-=dt;
   for(var k in S.cool)S.cool[k]-=dt;for(k in S.wet)S.wet[k]-=dt;
   /* 鳥事生成：一天三波，再依全院理智暗中加減（動態難度） */
   var h=S.min/60,wave=.55+1.1*Math.max(Math.exp(-Math.pow(h-10.5,2)),Math.exp(-Math.pow(h-14.5,2)),1.25*Math.exp(-Math.pow((h-17)*1.3,2)));
-  S.spawn-=dt*wave*(avg<45?.45:avg<60?.8:avg>78?1.35:1);
+  S.spawn-=dt*(S.ev?.15:1)*gp("foe")/100*wave*(avg<45?.45:avg<60?.8:avg>78?1.35:1);
   var cap=avg<45?3:avg>75?8:6;
   if(S.spawn<=0){S.spawn=6.5+rnd()*5;if(h<20&&S.foes.length<cap)spawnFoe();}
   S.roamT-=dt;if(S.roamT<=0){S.roamT=36+rnd()*26;if(h<19&&avg>42&&!S.foes.some(function(f){return FOES[f.k].boss;}))spawnFoe(rnd()<.62?pick(ROAM):pick(["printer","crash","exam","squid"]));}
   S.foes.forEach(function(f){stepFoe(f,dt);});S.foes=S.foes.filter(function(f){return !f.gone;});
   IDS.forEach(function(id){stepMan(A[id],dt);});
   if(S.dark&&S.fixp>=12){S.dark=0;S.fixp=0;log("電力恢復，全院為"+(S.fixer?nm(S.fixer):"某人")+"歡呼三秒。",4,S.fixer?[S.fixer]:[]);IDS.forEach(function(i){A[i].sanity=clamp(A[i].sanity+5,0,100);});}
-  cfStep(dt);seaStep(dt);wxStep(dt);npcStep(dt);tryTalks();
-  if(S.min>=DAY1||(h>18&&IDS.every(function(i){return A[i].out;})))endDay();
+  cfStep(dt);seaStep(dt);landlord(dt);wxStep(dt);npcStep(dt);tryTalks();
+  if(S.min>=S.end&&!S.ev||(h>18&&!S.ev&&IDS.every(function(i){return A[i].out;})))endDay();
 }
 function spawnFoe(k,room,quietly){
   k=k||pick(SMALL);var D=FOES[k];
@@ -666,14 +676,14 @@ function titleIx(l){return l<3?0:l<6?1:l<10?2:l<15?3:4;}
 function stepMan(a,dt){
   var id=a.id;a.t+=dt;a.happy=Math.max(0,(a.happy||0)-dt);
   if(a.out){if(a.inT>0){a.inT-=dt;if(a.inT<=0){a.out=false;a.x=ROOMS.gate.x+72;a.f=6;}}return;}
-  a.food=clamp(a.food-dt*.62,0,100);a.energy=clamp(a.energy-dt*.68,0,100);a.social=clamp(a.social-dt*.85,0,100);
+  a.food=clamp(a.food-dt*.62*mul(id,"eat"),0,100);var ph=perHit(id);a.energy=clamp(a.energy-dt*(.68+ph*.3)/mul(id,"stam"),0,100);if(ph)a.sanity=clamp(a.sanity-dt*.32*ph,0,100);if(S.end>1320&&S.min>1050)a.sanity=clamp(a.sanity+dt*.26,0,100);a.social=clamp(a.social-dt*.85,0,100);
   a.sanity=clamp(a.sanity+dt*(-.12-(a.food<18?.5:0)-(a.energy<15?.45:0)-(S.min>1050?.2:0)),0,100);
   /* 規則：營養師餓過頭又沒理智，會變老虎 */
   if(a.tiger>0){a.tiger-=dt;foesIn(roomIdOf(a)).forEach(function(f){f.who[id]=9;killFoe(f);});if(a.tiger<=0){a.sanity=55;a.food=48;a.act=null;log("老虎恢復成營養師，並表示剛剛沒有發生任何事。",3,["diet"]);}return;}
   if(id==="diet"&&a.food<16&&a.sanity<48&&!a.conv&&!a.lift){a.tiger=9;a.path=[];a.act=null;log("營養師餓過頭，變成老虎了。Roar～",6,["diet"]);focusOn("diet",6);sfx("roar");return;}
   a.sanity=clamp(a.sanity+dt*wxDrift(a),0,100);if(S.wt.hot&&roomIdOf(a)!=="it")a.energy=clamp(a.energy-dt*.16,0,100);
   if(a.conv){a.pose="talk";a.social=clamp(a.social+dt*3,0,100);a.sanity=clamp(a.sanity+dt*.45,0,100);return;}
-  if(a.path.length){var p=a.path[0],v=(a.act&&(a.act.k==="help"||a.act.k==="fix"||a.act.k==="comfort"||a.act.k==="home")?46:a.act&&a.act.k==="confess"?72:34)*(a.energy<15?.7:1)*(id==="purple"?1.15:1);
+  if(a.path.length){var p=a.path[0],v=(a.act&&(a.act.k==="help"||a.act.k==="fix"||a.act.k==="comfort"||a.act.k==="home")?46:a.act&&a.act.k==="confess"?72:34)*(a.energy<15?.7:1)*(id==="purple"?1.15:1)*mul(id,"walk")*(a.act&&a.act.k==="fes"?1.7:1);
     a.pose="walk";
     if(p.x!==undefined){var d=p.x-a.x;if(Math.abs(d)<=v*dt){a.x=p.x;a.path.shift();}else{a.dir=d<0?-1:1;a.x+=a.dir*v*dt;}}
     else{a.pose="stand";if(!a.lift)a.lift={y:fy(a.f),f:p.f};var ty=fy(p.f),dy=ty-a.lift.y,lv=S.dark?28:95;if(Math.abs(dy)<=lv*dt){a.f=p.f;a.lift=null;a.path.shift();}else a.lift.y+=(dy<0?-1:1)*lv*dt;}
@@ -687,7 +697,7 @@ function stepMan(a,dt){
         S.foes.forEach(function(f){if(ROOMS[f.room].f===a.f&&!f.dead){f.hp-=30;f.stun=5;f.who.cup=2;fx(f.x,fy(a.f)-34,"滑倒！","#fff",1);if(f.hp<=0)killFoe(f);}});}break;
     case"foe":case"help":var f=c.foe;if(!f||f.dead||f.gone||f.room!==roomIdOf(a)){a.act=null;return;}
       a.pose="work";a.dir=f.x<a.x?-1:1;f.hit=.3;f.who[id]=(f.who[id]||0)+dt;
-      f.hp-=dt*(5+a.lv*.7)*(a.energy<15?.6:1)*(id==="rock"&&FOES[f.k].boss?1.7:1)*(id==="it"&&(f.k==="crash"||f.k==="printer")?1.9:1)*(id==="ice"?1.15:1);
+      f.hp-=dt*mul(id,"work")*(5+a.lv*.7)*(a.energy<15?.6:1)*(id==="rock"&&FOES[f.k].boss?1.7:1)*(id==="it"&&(f.k==="crash"||f.k==="printer")?1.9:1)*(id==="ice"?1.15:1);
       if(!a.shout||a.t-a.shout>5){a.shout=a.t+rnd()*2;fx(a.x,fy(a.f)-46,pick(CAST[id].fight),"#fff",1);sfx("hit");}
       if(f.hp<=0)killFoe(f);break;
     case"eat":a.pose="sit";a.food=clamp(a.food+dt*11,0,100);a.energy=clamp(a.energy+dt*2,0,100);break;
@@ -697,6 +707,8 @@ function stepMan(a,dt){
     case"shopgo":a.pose="stand";a.dir=1;break;
     case"confess":confessStep(a,c);return;
     case"wait":return;
+    case"fes":a.pose=a.happy>0?"happy":"stand";a.sanity=clamp(a.sanity+dt*1.2,0,100);if(!S.ev)a.act=null;else if(roomIdOf(a)!==fesF().room)a.act=null;return;
+    case"watch":a.pose=a.t%3<1.6?"happy":"stand";a.sanity=clamp(a.sanity+dt*2,0,100);break;
     case"duel":return;
     case"deliver":deliver(a,c);return;
     case"garden":a.pose="sit";a.sanity=clamp(a.sanity+dt*3.8,0,100);a.energy=clamp(a.energy+dt*2,0,100);break;
@@ -728,8 +740,8 @@ function finish(a,c){
   if(c.k==="eat"&&rnd()<.12){var b=pick(IDS);if(b!==a.id&&!A[b].out&&aff(a.id,b)<60){S.grud[pk(a.id,b)]=1;log(nm(a.id)+"誤吃了"+nm(b)+"的便當，兇手嘴角有飯粒。",3,[a.id,b]);}}
   a.act=null;
   /* 逛店時，偶爾會自己買東西送給最喜歡的人 */
-  if((c.k==="snack"||c.k==="cafe")&&rnd()<.22&&a.cash>90){var sh=c.k==="cafe"?"cafe":"shop",tp=IDS.filter(function(i){return i!==a.id&&!A[i].out&&!quiet(a.id,i);}).sort(function(p,q){return aff(a.id,q)-aff(a.id,p);})[rnd()<.75?0:1];
-    if(tp){var g=TASTE[tp].love.filter(function(i){return ITEMS[i].at===sh;})[0]||pick(Object.keys(ITEMS).filter(function(i){return ITEMS[i].at===sh;}));a.cash-=ITEMS[g].p;begin(a,{k:"deliver",room:roomIdOf(A[tp])||CAST[tp].room,b:tp,dur:99});a.act.item=g;}}
+  if((c.k==="snack"||c.k==="cafe")&&rnd()<.22&&a.cash>90){var sh=c.k==="cafe"?"cafe":"shop",care=a.tr.kind>50?IDS.filter(function(i){return i!==a.id&&!A[i].out&&perHit(i)>.3&&(isPair(a.id,i)||aff(a.id,i)>58)&&!S.met["cr"+i];})[0]:null,tp=care||IDS.filter(function(i){return i!==a.id&&!A[i].out&&!quiet(a.id,i);}).sort(function(p,q){return aff(a.id,q)-aff(a.id,p);})[rnd()<.75?0:1];
+    if(care)S.met["cr"+care]=1;if(tp){var g=care?(sh==="shop"?"soup":"cocoa"):TASTE[tp].love.filter(function(i){return ITEMS[i].at===sh;})[0]||pick(Object.keys(ITEMS).filter(function(i){return ITEMS[i].at===sh;}));a.cash-=ITEMS[g].p;begin(a,{k:"deliver",room:roomIdOf(A[tp])||CAST[tp].room,b:tp,dur:99});a.act.item=g;}}
 }
 
 /* ---------- 對話：依特別日子→名場面→吵架／和好→記憶→八卦→日常 的順序挑 ---------- */
@@ -739,7 +751,7 @@ function tryTalks(){
     for(var j=i+1;j<IDS.length;j++){var b=A[IDS[j]];if(!free(b)||b.f!==a.f||roomIdOf(b)!==r)continue;var k=pk(a.id,b.id);if(S.cool[k]>0||quiet(a.id,b.id))continue;
       if(rnd()<.008+(200-a.social-b.social)*.00012+aff(a.id,b.id)*.0001){talk(rnd()<.5?a.id:b.id,null,k);return;}}}
 }
-function free(a){return !(S.cf&&(S.cf.a===a.id||S.cf.b===a.id))&&!a.out&&!a.conv&&!a.lift&&!a.path.length&&!a.tiger&&a.act&&a.act.on&&["foe","help","broken","comfort","fix","home","shopgo","deliver","confess","duel"].indexOf(a.act.k)<0;}
+function free(a){return !(S.cf&&(S.cf.a===a.id||S.cf.b===a.id))&&!a.out&&!a.conv&&!a.lift&&!a.path.length&&!a.tiger&&a.act&&a.act.on&&["foe","help","broken","comfort","fix","home","shopgo","deliver","confess","duel","fes","watch"].indexOf(a.act.k)<0;}
 function talk(x,y,key){
   if(!y){var q=key.split("-");y=q[0]===x?q[1]:q[0];}
   if(quiet(x,y)){return;}
@@ -751,12 +763,12 @@ function talk(x,y,key){
   if(!S.said["s"+S.day+k]){var ready=STORY.filter(function(s){return s[1]===k&&!S.seen[s[0]]&&af>=s[2]&&(!s[7]||S.wt[s[7]])&&(!s[6]||(!A[s[6]].conv&&roomIdOf(A[s[6]])===roomIdOf(a)));});
     if(ready.length&&rnd()<.72){S.said["s"+S.day+k]=1;S.pend[k]=0;return play(ready[0]);}}
   if(S.grud[k]&&rnd()<.5){delete S.grud[k];return startConv(x,y,pick(TALK.sorry),{end:function(){addAff(x,y,7);log(nm(x)+"和"+nm(y)+"和好了，沒有人先道歉。",4,[x,y]);}});}
-  var temper=(isPair(x,y)?.35:1)*(200-a.sanity-b.sanity)/200*(1.1-af/110)+(S.grud[k]?.25:0);
+  var temper=(perHit(x)+perHit(y))*.1+(isPair(x,y)?.35:1)*(200-a.sanity-b.sanity)/200*(1.1-af/110)+(S.grud[k]?.25:0);
   if(rnd()<temper*.55){S.stat.argue++;a.today.argue++;b.today.argue++;return startConv(x,y,pick(TALK.argue),{bad:1,end:function(){addAff(x,y,-5);fx(a.x,manY(a)-48,"……","#9fb0d8",1);S.grud[k]=1;a.sanity-=5;b.sanity-=5;log(nm(x)+"和"+nm(y)+"吵了一架，主題：便當與人生。",4,[x,y]);}});}
   var ow=S.owe[x+">"+y];if(ow&&rnd()<.55){delete S.owe[x+">"+y];T=ow==="comfort"?["a:那天樓梯間的事……|b:什麼事？我只是去算階梯。|a:……幾階？|b:忘了，下次再一起算。"]:TALK.help;
     return startConv(x,y,pick(T).replace(/{foe}/g,FOES[ow]?FOES[ow].n:"那天"),{end:function(){addAff(x,y,4);}});}
   if(rnd()<a.tr.nosy/240){var nw=S.log.filter(function(e){return e.w>=3&&!e.sec&&e.who.length&&e.who.indexOf(x)<0&&e.who.indexOf(y)<0;});if(nw.length){var e=pick(nw);a.today.gossip++;return startConv(x,y,pick(TALK.gossip).replace("{news}",e.t.replace(/。$/,"……")),{end:function(){addAff(x,y,2);}});}}
-  T=TALK.any;if(a.sanity<38)T=TALK.low;else if(a.food<32)T=TALK.hungry;else if(h>17.6&&rnd()<.6)T=TALK.eve;else if(h<9.2&&rnd()<.6)T=TALK.morn;else if(af>62&&rnd()<.45)T=TALK.close;else if(rnd()<.3){var wt=Object.keys(S.wt).filter(function(q){return TALK.wx[q];});if(wt.length)T=TALK.wx[pick(wt)];}else if(af<17&&rnd()<.5)T=TALK.cold;
+  T=TALK.any;var FT=S.fes&&TALK["f_"+S.fes];if(FT&&rnd()<.4&&FT.some(function(s){return S.said[s]!==S.day;}))T=FT;else if(a.sanity<38)T=TALK.low;else if(a.food<32)T=TALK.hungry;else if(h>17.6&&rnd()<.6)T=TALK.eve;else if(h<9.2&&rnd()<.6)T=TALK.morn;else if(af>62&&rnd()<.45)T=TALK.close;else if(rnd()<.3){var wt=Object.keys(S.wt).filter(function(q){return TALK.wx[q];});if(wt.length)T=TALK.wx[pick(wt)];}else if(af<17&&rnd()<.5)T=TALK.cold;
   var fresh=T.filter(function(s){return S.said[s]!==S.day;});T=pick(fresh.length?fresh:T);S.said[T]=S.day;
   startConv(x,y,T,{end:function(){addAff(x,y,1.6);remember(x,"和"+nm(y)+"聊了一下。");remember(y,"和"+nm(x)+"聊了一下。");}});
 }
@@ -824,12 +836,13 @@ function npcTalk(x,n,mode){
   startConv(x,n,T,o);return true;
 }
 /* ---------- 送禮：喜好、天氣、重複送都會影響好感 ---------- */
-function giftScore(x,y,it){var T=TASTE[y],I=ITEMS[it],n=S.said["g"+S.day+x+y+it]||0,v=T.love.indexOf(it)>=0?9:T.hate.indexOf(it)>=0?-3:4.5,w=v>0?(S.wt[I.w]?I.w:S.wt[I.w2]?I.w2:""):"";if(w)v+=3;if(n&&v>0)v*=n>1?0:.35;return{v:v,w:w,n:n};}
+function giftScore(x,y,it){var T=TASTE[y],I=ITEMS[it],n=S.said["g"+S.day+x+y+it]||0,v=T.love.indexOf(it)>=0?9:T.hate.indexOf(it)>=0?-3:4.5,w=v>0?(S.wt[I.w]?I.w:S.wt[I.w2]?I.w2:""):"";if(w)v+=3;if(v>0&&perHit(y)>.2&&WARM.indexOf(it)>=0){v*=1.5;w=w||"cold";}if(it==="ice"&&perHit(y)>.2)v=-2;if(v>0&&fesF()&&fesF().love)v*=1.4;if(n&&v>0)v*=n>1?0:.35;return{v:v,w:w,n:n};}
 function giveGift(x,y,it){
   var g=giftScore(x,y,it),I=ITEMS[it],b=A[y],lv=TASTE[y].love.indexOf(it)>=0,r=g.n&&g.v>=0?pick(GIFTLINE.again):lv?REACT[y][0]:g.v<0?REACT[y][1]:g.w?GIFTLINE.wx[g.w]:pick(GIFTLINE.ok);
   S.said["g"+S.day+x+y+it]=g.n+1;
   /* 同一天送兩位對象同一樣東西，很容易露餡 */
   if(isPair(x,y)&&mates(x).length>1){var gk="gm"+x+it;if(S.met[gk]&&S.met[gk]!==y){addSus(x,22);log(nm(y)+"和"+nm(S.met[gk])+"發現彼此手上都有"+I.n+"，款式一模一樣。",4,[y,S.met[gk]]);S.log[S.log.length-1].sec=1;}S.met[gk]=y;}
+  S.met["gift"+pk(x,y)]=1;
   startConv(x,y,"a:（遞出"+I.n+"）"+pick(GIFTLINE.give)+"|b:"+r,{gift:1,end:function(){like(y,x,g.v);like(x,y,Math.max(0,g.v*.3));b.food=clamp(b.food+I.f,0,100);b.sanity=clamp(b.sanity+(g.v<0?2:I.s),0,100);b.energy=clamp(b.energy+I.e,0,100);b.happy=g.v>0?2.4:0;fx(b.x,manY(b)-48,g.v>8?"♥♥♥":g.v>3?"♥":"……",g.v>3?"#ff8fb0":"#9fb0d8",1);if(g.v>3)sfx("up");
     log(nm(x)+"送了"+I.n+"給"+nm(y)+(g.v>8?"，對方笑了很久。":g.v>0?"。":"，場面有一點安靜。"),g.v>8?4:3,[x,y]);}});}
 /* 拿著東西去找人；對方忙就等一下，下班了就放在桌上 */
@@ -870,12 +883,12 @@ function endDay(){
 }
 function nextDay(){startDay();if(S.snack<=0){spawnFoe("crash","it");S.snack=3;log("機台上的綠色零食過期了，主機當場罷工。",5,["it"]);}save();}
 /* 存檔：只留需要的欄位 */
-function pack(){var o={app:"kaobei-god",v:2,ver:VER,seed:S.seed,day:S.day,over:S.over,min:S.min,god:S.god,aff:S.aff,grud:S.grud,owe:S.owe,seen:S.seen,sus:S.sus,ttl:S.ttl,low:S.low,scn:S.scn,duel:S.duel,love:S.love,since:S.since,knows:S.knows,rej:S.rej,loveT:S.loveT,snack:S.snack,quiet:S.quiet,nextQuiet:S.nextQuiet,wasQuiet:S.wasQuiet,book:S.book,tale:S.tale,ag:{}};
+function pack(){var o={app:"kaobei-god",v:2,ver:VER,seed:S.seed,day:S.day,over:S.over,min:S.min,god:S.god,aff:S.aff,grud:S.grud,owe:S.owe,seen:S.seen,cyc:S.cyc,fesDone:S.fesDone,sec:S.sec,sus:S.sus,ttl:S.ttl,low:S.low,scn:S.scn,duel:S.duel,love:S.love,since:S.since,knows:S.knows,rej:S.rej,loveT:S.loveT,snack:S.snack,quiet:S.quiet,nextQuiet:S.nextQuiet,wasQuiet:S.wasQuiet,book:S.book,tale:S.tale,ag:{}};
   IDS.forEach(function(i){var a=A[i];o.ag[i]={food:a.food,energy:a.energy,social:a.social,sanity:a.sanity,pride:a.pride,lv:a.lv,xp:a.xp,tr:a.tr,mem:a.mem,cash:a.cash};});return o;}
 /* 空間不夠時，從最舊的一天開始只留標題 */
 function save(){for(var n=0;n<100;n++){try{localStorage.setItem(KEY,JSON.stringify(pack()));return;}catch(e){var o=S.book.filter(function(b){return b.s;})[0];if(!o)return;delete o.s;}}}
 function loadSave(o){if(!o||!(o.v===1||o.v===2)||!o.ag||!o.aff)return false;newGame();
-  ["seed","day","god","grud","owe","seen","snack","quiet","nextQuiet","wasQuiet","book","love","since","knows","rej","loveT","sus","ttl","low","scn","duel"].forEach(function(k){if(o[k]!==undefined)S[k]=o[k];});
+  ["seed","day","god","grud","owe","seen","snack","quiet","nextQuiet","wasQuiet","book","love","since","knows","rej","loveT","cyc","fesDone","sec","sus","ttl","low","scn","duel"].forEach(function(k){if(o[k]!==undefined)S[k]=o[k];});
   /* 舊存檔的對象是單一位，轉成清單 */
   for(var lv in S.love)if(typeof S.love[lv]==="string")S.love[lv]=[S.love[lv]];
   /* 舊存檔的好感是雙向共用，轉成各自一份 */
@@ -901,7 +914,7 @@ function breakUp(a,b){[[a,b],[b,a]].forEach(function(p){S.love[p[0]]=mates(p[0])
 function knows(k,id){var l=S.knows[k];return!!l&&l.indexOf(id)>=0;}
 /* 成功率：對方的好感為主；對方心裡若明顯有更在意的人，機會會打折；心情有一點影響 */
 function loveBase(a,b){var top=ALL.filter(function(i){return i!==a&&canPair(b,i);}).reduce(function(m,i){return Math.max(m,aff(b,i));},0);return clamp((aff(b,a)-34)/52,0,1)*(top-aff(b,a)>=8?.6:1);}
-function loveOdds(a,b){if(mate(b)&&!SEA.on||hearsay(a,b))return 0;return clamp((loveBase(a,b)+(A[b].sanity-50)/500)*(mate(b)?.45:1),.04,.97);}
+function loveOdds(a,b){if(mate(b)&&!SEA.on||hearsay(a,b))return 0;return clamp((loveBase(a,b)+gp("love")/100+(fesF()&&(fesF().love||fesF().fire)?.12:0)+(A[b].sanity-50)/500)*(mate(b)?.45:1),.04,.97);}
 /* 角色自己告白時的傾向：本來就有火花的比較快，閨蜜、父子梗、長輩不會自己往那邊走（玩家仍可牽成） */
 var SPARK=["diet-it","nurse-yellow","purple-rock"],PAL=["cup-it","diet-sw"];
 function selfLove(a,b){var k=pk(a,b);if(SPARK.indexOf(k)>=0)return LOVE_AUTO;if(PAL.indexOf(k)>=0||ELDER.indexOf(a)>=0||ELDER.indexOf(b)>=0)return 999;return 84;}
@@ -943,6 +956,7 @@ function confess(a,b){
 function pairUp(a,b){
   S.love[a]=mates(a).concat(b);S.love[b]=mates(b).concat(a);var k=pk(a,b);S.since[k]=S.day;S.knows[k]=[];like(a,b,12);like(b,a,12);
   [a,b].forEach(function(i){var q=A[i];q.sanity=clamp(q.sanity+30,0,100);q.happy=5;q.tr.tsun=clamp(q.tr.tsun-3,5,99);fx(q.x,manY(q)-48,"♥♥♥","#ff8fb0",1);});sfx("album");
+  if(a==="aunt"||b==="aunt")knowSecret(a==="aunt"?b:a); /* 阿姨的對象一定會知道她的祕密 */
   log(nm(a)+"和"+nm(b)+"在一起了！",9,[a,b]);S.log[S.log.length-1].sec=1;
   [a,b].forEach(function(i){var n=mates(i).length;if(n>1){S.sus[i]=S.sus[i]||12;log(i==="it"&&n===2?"有些老員工說，今天感覺到一股熟悉的氣息。傳說，好像回來了。":nm(i)+"同時和 "+n+" 個人交往，獲得稱號「"+seaTitle(i)+"」。",7,[i]);S.log[S.log.length-1].sec=1;}});
   var r=roomIdOf(A[a]);if(r)inRoom(r).concat(NPCS.filter(function(n){return CAST[n].room===r;})).forEach(function(i){if(i!==a&&i!==b)learn(k,i);});
@@ -959,6 +973,8 @@ function partWays(a,b,why){breakUp(a,b);S.rej[a+">"+b]={n:1,d:S.day};S.rej[b+">"
 function loveTalk(x,y,auto){
   var k=pk(x,y);
   if(S.duel&&[S.duel.x].concat(mates(S.duel.x)).some(function(i){return i===x||i===y;}))return false;
+  if(secretTalk(x,y)||periodTalk(x,y))return true;
+  if(S.ev)return false;
   if(isPair(x,y)){var sx0=mates(x).length>1?x:mates(y).length>1?y:null;
     if(sx0&&S.low[sx0]===S.day)return false;
     /* 旁邊的人可能看出端倪；另一位對象剛好在場，就是當場撞見 */
@@ -1000,7 +1016,7 @@ function cfStep(dt){var C=S.cf;if(!C)return;C.t+=dt;var a=A[C.a],b=A[C.b];
 function confessStep(a,c){var b=A[c.b],rm=roomIdOf(b);if(!S.cf||S.cf.a!==a.id){a.act=null;return;}
   if(!rm||cfBusy(b)||b.path.length)return;if(rm!==roomIdOf(a)){go(a,rm);c.on=false;return;}confess(a.id,c.b);}
 /* 一天結束：情侶感情更新，太淡就分開 */
-function loveEnd(){seaEnd();couples().forEach(function(p){var a=p[0],b=p[1];if(S.talked[pk(a,b)])like(a,b,1.5),like(b,a,1.5);if(aff(a,b)<30||aff(b,a)<30)partWays(a,b);});}
+function loveEnd(){testEnd();seaEnd();couples().forEach(function(p){var a=p[0],b=p[1];if(S.talked[pk(a,b)])like(a,b,1.5),like(b,a,1.5);if(aff(a,b)<30||aff(b,a)<30)partWays(a,b);});}
 </script>
 <script>
 /* ===== 當地天氣：Open-Meteo（和《靠北醫院》同一套，免金鑰） =====
@@ -1051,7 +1067,7 @@ function streetStep(rt){
   if(ST.ct<=0){ST.ct=2.5+Math.random()*4;var d=Math.random()<.5?1:-1;ST.cars.push({x:d>0?-330:W+330,d:d,v:46+Math.random()*30,t:Math.random()<.2?"bus":Math.random()<.35?"moto":"car",c:pick(CARC)});}
   if(ST.pt<=0){ST.pt=(bad?5:2.2)+Math.random()*3;d=Math.random()<.5?1:-1;if(h<20.5||Math.random()<.3)ST.ped.push({x:d>0?-280:W+280,d:d,v:(bad?22:13)+Math.random()*6,p:Math.random()*8|0,o:Math.random()*4|0});}
   if(ST.bt<=0){ST.bt=11+Math.random()*16;if(!S.wt.storm&&h<18.6){d=Math.random()<.5?1:-1;ST.bird.push({x:d>0?-260:W+260,y:.12+Math.random()*.4,d:d,n:2+Math.random()*4|0,v:30+Math.random()*16});}}
-  if(ST.at<=0&&!ST.plane){ST.at=75+Math.random()*70;d=Math.random()<.5?1:-1;ST.plane={x:d>0?-280:W+280,y:.1+Math.random()*.12,d:d};planeStory();}
+  if(ST.at<=0&&!ST.plane&&!S.ev&&!S.show){ST.at=75+Math.random()*70;d=Math.random()<.5?1:-1;ST.plane={x:d>0?-280:W+280,y:.1+Math.random()*.12,d:d};planeStory();}
   ST.cars.forEach(function(c){c.x+=c.d*c.v*rt;});ST.cars=ST.cars.filter(function(c){return c.x>-360&&c.x<W+360;});
   ST.ped.forEach(function(p){p.x+=p.d*p.v*rt;});ST.ped=ST.ped.filter(function(p){return p.x>-300&&p.x<W+300;});
   ST.bird.forEach(function(b){b.x+=b.d*b.v*rt;});ST.bird=ST.bird.filter(function(b){return b.x>-300&&b.x<W+300;});
@@ -1362,6 +1378,326 @@ function layLow(i){if(S.god<3){say("天意不夠，需要 3 點。");return;}S.g
 function seaEnd(){ALL.forEach(function(i){var M=mates(i);if(M.length<2){if(S.sus[i])S.sus[i]=0;return;}var kn=0;M.forEach(function(m){kn+=S.knows[pk(i,m)].length;if(!S.talked[pk(i,m)])like(m,i,-2.5*(M.length-1));});S.sus[i]=clamp((S.sus[i]||0)-16+kn*.5,0,100);});}
 </script>
 <script>
+/* ===== 保潔阿姨的祕密 =====
+   她其實是包租婆，清潔是興趣，也當作做功德。只有她交情夠深的人會知道，知道的人會替她保密。 */
+var SECRET_AT=70;
+YES.aunt="還叫阿姨？叫寶貝。";
+CAST.aunt.solo.push("喂？水管喔？我晚點去修。","這間收完，還有三間。……我是說廁所。","做功德，不用謝。");
+var SECRETS={nurse:"nurse:阿姨，我房貸還有二十九年。|aunt:房子多也很煩。|nurse:阿姨妳好會開玩笑喔。|aunt:（電話響）喂？三樓漏水？哪一棟的三樓？|nurse:……哪一棟？",
+it:"it:阿姨，妳這串鑰匙好多，要管幾間廁所？|aunt:不是廁所，是房子。|it:……那妳為什麼還來掃地？|aunt:興趣。順便做功德。|it:（默默把腳抬起來）",
+diet:"diet:阿姨，妳中午怎麼都不吃？|aunt:在算帳，今天月初。|diet:算什麼帳？|aunt:收租啊。一條街，很難算。|diet:……那妳的便當，我以後幫妳加蛋。",
+any:"a:阿姨，妳手機一直響，在兼差嗎？|b:房客啦。|a:妳也在租房子喔？|b:對啊，我租給別人。|a:……租幾間？|b:看你問的是哪一條街。"};
+var SECSC=["h1","aunt-nurse",0,"哪一棟的三樓",SECRETS.nurse];
+var _bc=buildAlbum;buildAlbum=function(){_bc();ALBUM=ALBUM.concat([SECSC]);};buildAlbum();
+TALK.aunt=["a:阿姨，今天也來上班啊？|b:興趣。|a:房客沒有找妳？|b:噓。今天是掃地的日子。","a:阿姨，房租可以算我便宜一點嗎？|b:可以啊，那你來幫我拖地。|a:……我照原價就好。","a:阿姨，妳這樣一個月賺多少？|b:掃地嗎？賺功德。|a:我是說另外那個。|b:另外那個，也是功德。"];
+function knowSecret(x){if(x==="aunt"||S.sec[x])return;S.sec[x]=S.day;remember(x,"知道了保潔阿姨的祕密，答應不說出去。");}
+/* 聊天時：交情夠深就會意外得知；已經知道的人，偶爾和她心照不宣 */
+function secretTalk(x,y){
+  if(x!=="aunt"&&y!=="aunt")return false;var o=x==="aunt"?y:x;
+  if(!S.sec[o]&&aff("aunt",o)>=SECRET_AT&&aff(o,"aunt")>=45&&rnd()<.6){var t=SECRETS[o]||SECRETS.any.replace(/(^|\|)a:/g,"$1"+o+":").replace(/(^|\|)b:/g,"$1aunt:");
+    focusOn(o,10);startConv(o,"aunt",t,{title:SECSC[3],end:function(){S.seen.h1=S.day;S.scn.h1=["h1",pk("aunt",o),0,SECSC[3],t];knowSecret(o);addAff(o,"aunt",5);log(nm(o)+"知道了一件關於保潔阿姨的事，決定誰都不說。",6,[o,"aunt"]);S.log[S.log.length-1].sec=1;}});return true;}
+  if(S.sec[o]&&rnd()<.25){startConv(o,"aunt",pick(TALK.aunt),{end:function(){addAff(o,"aunt",2.5);}});return true;}
+  return false;}
+/* 伏筆：開分院大老闆看到阿姨，會忽然站得很直 */
+function landlord(dt){if(S.met.lord||A.aunt.out||A.aunt.lift)return;var r=roomIdOf(A.aunt),f=r&&foesIn(r).filter(function(q){return q.k==="tycoon";})[0];
+  if(f&&rnd()<dt*.5){S.met.lord=1;f.gone=1;fx(f.x,fy(ROOMS[r].f)-44,"（立正）","#ffe27a",1);fx(A.aunt.x,manY(A.aunt)-46,"這個月的呢？","#ffd0ec",1);log("開分院大老闆看到保潔阿姨，忽然站得很直，說了聲「馬上匯」就走了。沒有人知道為什麼。",6,["aunt"]);}}
+</script>
+<script>
+/* ===== 可調參數（出廠值寫在這裡，玩家調整後存在瀏覽器） =====
+   想改預設開關，改 CONFIG 這兩行就好 */
+var CONFIG={festival:"auto", /* auto 依真實日期、off 關閉、或直接寫節慶代號 */
+            period:false};   /* 生理期系統預設開或關 */
+var GPAR={day:["一天的長度",50,200,100,"%"],foe:["鳥事頻率",20,200,100,"%"],like:["好感增加速度",50,200,100,"%"],love:["告白成功率加成",-30,30,0,"%"],test:["感情考驗頻率",0,200,100,"%"]};
+var CPAR={kind:["熱心",5,99],tsun:["嘴硬",5,99],out:["外向",5,99],grit:["抗壓",5,99],nosy:["八卦",5,99],stam:["體力",50,200,100],eat:["食量",50,200,100],work:["工作速度",50,200,100],walk:["走路速度",50,200,100]};
+var YPAR={plen:["週期（天）",27,30],pdur:["每次天數",5,7],pain:["不適程度",0,3]};
+var PAR={g:{},c:{},fes:null,per:null};try{var _p=JSON.parse(localStorage.getItem("kaobeiGodPar")||"{}");PAR={g:_p.g||{},c:_p.c||{},fes:_p.fes||null,per:typeof _p.per==="boolean"?_p.per:null};}catch(e){}
+function parSave(){try{localStorage.setItem("kaobeiGodPar",JSON.stringify(PAR));}catch(e){}}
+var TR0={};ALL.forEach(function(i){TR0[i]=Object.assign({},CAST[i].tr);});
+function num(v,lo,hi,d){v=+v;return isFinite(v)?Math.min(hi,Math.max(lo,v)):d;}
+function gp(k){var q=GPAR[k];return PAR.g[k]===undefined?q[3]:num(PAR.g[k],q[1],q[2],q[3]);}
+function cp(i,k){var v=(PAR.c[i]||{})[k],q=CPAR[k],d=TR0[i][k]!==undefined?TR0[i][k]:q[3];return v===undefined?d:num(v,q[1],q[2],d);}
+function mul(i,k){return cp(i,k)/100;}
+/* 個性參數直接改起始值；調整時把差額加到目前的角色身上，成長不會不見 */
+function applyTraits(shift){ALL.forEach(function(i){Object.keys(TRN).forEach(function(k){var n=cp(i,k),o=CAST[i].tr[k];CAST[i].tr[k]=n;if(shift&&A[i])A[i].tr[k]=clamp(A[i].tr[k]+n-o,5,99);});});}
+applyTraits(false);
+
+/* ===== 生理期：獨立開關 =====
+   保潔阿姨已過更年期，沒有生理期。其他女性角色每人週期 27–30 天、一次 5–7 天，開局時隨機決定。
+   影響程度因人而異：前兩天最明顯，有些人幾乎沒感覺。 */
+var CYCLERS=["diet","nurse","doc","sw","ice","pink","maid","lunch"];
+function perOn(){return PAR.per===null?CONFIG.period:PAR.per;}
+function hasPeriod(i){return CYCLERS.indexOf(i)>=0&&(PAR.c[i]||{}).per!==false;}
+function cyc(i){if(!S.cyc)S.cyc={};if(!S.cyc[i]){var L=27+(rnd()*4|0);S.cyc[i]={len:L,dur:5+(rnd()*3|0),off:rnd()*L|0,pain:rnd()*4|0};}
+  var c=S.cyc[i],p=PAR.c[i]||{};return{len:num(p.plen,27,30,c.len),dur:num(p.pdur,5,7,c.dur),off:c.off,pain:num(p.pain,0,3,c.pain)};}
+/* 第幾天；0 代表不在生理期 */
+function perDay(i){if(!perOn()||!hasPeriod(i))return 0;var c=cyc(i),d=(S.day-1+c.off)%c.len;return d<c.dur?d+1:0;}
+/* 影響強度 0–1 */
+function perHit(i){var d=perDay(i);if(!d)return 0;return[0,.35,.7,1][cyc(i).pain]*(d<=2?1:d===3?.6:.3);}
+function perText(i){var d=perDay(i);if(!d)return"";var h=perHit(i);return"生理期第 "+d+" 天・"+(h>.6?"不太舒服，想坐著":h>.25?"有點累":"沒什麼感覺");}
+var WARM=["soup","cocoa","warm","broth"];
+TALK.period=["a:我想請生理假。|b:可以啊，先找代班。|a:代班的也在請生理假。|b:……那妳坐著，我去擋。","a:妳有暖暖包嗎？|b:有。還有熱可可，跟一句「妳坐著我來」。|a:我先拿最後那個。","a:我今天只想躺著。|b:那先坐著，坐著離躺著比較近。|a:主管來了。|b:那就站著，心裡躺著。"];
+TALK.percare=["b:（遞出熱紅豆湯）|a:你怎麼知道？|b:妳今天嘆氣的間隔變短了。|a:……你在幫我做統計喔？","b:今天的重物我都搬走了。|a:我又沒有說什麼。|b:對啊，我剛好想運動。|a:……謝謝。"];
+/* 她和很熟的人才會聊到；另一半則是默默照顧 */
+function periodTalk(x,y){var w=perHit(x)>.25?x:perHit(y)>.25?y:null;if(!w||S.met["pt"+w])return false;var o=w===x?y:x;
+  if(isPair(w,o)||aff(w,o)>62&&LADY.indexOf(o)>=0){if(rnd()>.5)return false;S.met["pt"+w]=1;var pair=isPair(w,o);startConv(w,o,pick(pair?TALK.percare:TALK.period),{love:pair?1:0,end:function(){like(w,o,pair?6:4);like(o,w,1.5);A[w].sanity=clamp(A[w].sanity+14,0,100);A[w].energy=clamp(A[w].energy+8,0,100);}});return true;}return false;}
+
+/* ===== 節慶 ===== */
+var LUN=null;try{LUN=new Intl.DateTimeFormat("en-u-ca-chinese",{month:"numeric",day:"numeric"});}catch(e){}
+/* 瀏覽器內建曆法把 2027 年正月算晚一天（朔在 23:56），這個月手動往前修 */
+function lunar(d){try{if(d>=new Date(2027,1,6)&&d<new Date(2027,2,8))d=new Date(d.getFullYear(),d.getMonth(),d.getDate()+1);var s=LUN.format(d);return/^\d+\/\d+$/.test(s)?s:"";}catch(e){return"";}}
+/* at 活動開始的遊戲時間（分）、room 集合地點、fire 放煙火、look 裝飾 */
+var FES={
+nye:{n:"跨年夜",at:1392,go:1440,end:1440,room:"garden",fire:1,look:"gold",open:"今天全院跨年值班。頂樓說好了，十二點一起看煙火。",call:"快十二點了，大家往頂樓移動。",done:"新年快樂。新的一年，人力依然補充中。",title:"跨年煙火",
+ lines:"a:新年新希望，我希望可以準時下班。|b:你去年也許這個。|a:對，所以今年是續訂。|c:（咻——碰！）好漂亮……|b:喂，叫人鈴響了。|a:……新年快樂。",
+ talk:["a:今年最後一天了。|b:你有什麼感想？|a:明年的班表，跟今年一樣。","a:你跨年要去哪裡？|b:頂樓。|a:好遠喔。|b:對啊，要搭電梯。"]},
+ny:{n:"元旦",at:500,room:"garden",look:"gold",sun:1,open:"新年第一天。日出沒有請假，大家也沒有。",call:"頂樓看得到第一道曙光，走！",done:"今年的第一張照片，每個人都閉著眼睛。",title:"第一道曙光",
+ lines:"a:新年第一天，要許願。|b:希望今年不要那麼忙。|a:噓！不要說出來！|c:（三支電話同時響）|b:……我什麼都沒說。",
+ talk:["a:新年快樂！|b:同事快樂。|a:你為什麼看起來沒有很快樂？|b:我從去年上班到今年。"]},
+cny0:{n:"除夕",at:1090,room:"food",look:"red",pot:1,open:"今天除夕。留守的人，晚上一起在員工餐廳圍爐。",call:"圍爐了！打飯阿姨說今天沒有份量標準。",done:"圍爐結束，火鍋見底，魚沒有人敢吃完。",title:"留守圍爐",
+ lines:"a:年夜飯耶，好豐盛。|b:魚不要吃完，要年年有餘。|c:那鳥事可以吃完嗎？|a:那個每年都有餘。",
+ talk:["a:你今天不回家圍爐喔？|b:值班。|a:我也是。|b:那今天這裡就是家。|a:……你很會欸。"]},
+cny:{n:"春節",at:560,room:"food",look:"red",money:1,open:"恭喜發財！今天全院的打招呼都變長了。",call:"有人在員工餐廳發紅包！",done:"紅包拆完了。金額不多，但沒有人被扣款。",title:"紅包的厚度",
+ lines:"a:紅包！好厚！|b:裡面是什麼？|a:一張一百，還有五張排班表。|c:難怪這麼厚。",
+ talk:["a:恭喜發財！|b:紅包拿來。|a:我們同輩耶。|b:那你恭喜我就好。","a:過年不能掃地喔。|b:阿姨呢？|a:她在頂樓，看起來很難受。"]},
+lantern:{n:"元宵節",at:1100,room:"garden",look:"red",open:"元宵節。大廳掛滿燈籠，還有燈謎。",call:"頂樓猜燈謎，獎品是一碗湯圓。",done:"燈謎全部猜完，答案有一半是「排班」。",title:"猜燈謎",
+ lines:"a:燈謎：什麼東西越補越少？|b:人力。|a:答對了……我都還沒開始念選項。|c:下一題也是人力嗎？|a:下一題是假。",talk:["a:你吃湯圓了嗎？|b:吃了，芝麻的。|a:幾顆？|b:在我被叫走之前，一顆半。"]},
+val:{n:"情人節",at:1100,room:"garden",look:"pink",love:1,open:"情人節。福利社阿伯把巧克力放到最前排，還自己先吃了一顆。",call:"傍晚的頂樓，好像特別多人剛好路過。",done:"天黑了，大家各自回到崗位。有幾個人走路在跳。",title:"剛好路過頂樓",
+ lines:"a:你怎麼在這裡？|b:路過。|a:頂樓只有樓梯跟電梯會到。|b:……我路過得比較認真。",talk:["a:你今天有收到巧克力嗎？|b:有，便利商店送的。|a:那是集點換的。|b:也是一種長久的感情。"]},
+apr:{n:"愚人節",at:0,look:"",open:"院內公告：今天全院準時下班。",late:["中午補發公告：愚人節快樂，照常加班。",730],title:"",talk:["a:聽說今天可以準時下班！|b:真的嗎？|a:今天幾月幾號？|b:……把我的感動還來。"]},
+labor:{n:"勞動節",at:0,look:"",open:"勞動節。院方感謝大家的辛勞，並安排大家繼續勞動。",talk:["a:今天勞動節，不是放假嗎？|b:對，我們用勞動慶祝。"]},
+nurse:{n:"護理師節",at:1000,room:"food",look:"pink",thank:"nurse",open:"護理師節快樂。院方致贈每人一張感謝狀，請自行列印。",call:"大家偷偷在員工餐廳準備了點心，要給護理師。",done:"護理師坐著吃完了一整份點心，創下今年紀錄。",title:"坐著吃完一整份",
+ lines:"a:護理師，節日快樂！|nurse:謝謝……我現在可以坐下嗎？|b:可以，叫人鈴我們輪流接。|nurse:（坐下）|nurse:……我忘記坐著吃東西是什麼感覺了。",talk:["a:今天護理師節耶。|b:有放假嗎？|a:有放鞭炮。"]},
+dragon:{n:"端午節",at:725,room:"food",look:"green",open:"端午節。員工餐廳出現兩種粽子，氣氛開始緊張。",call:"南部粽和北部粽，正在員工餐廳對峙。",done:"投票結果平手。打飯阿姨說，兩種都多包了。",title:"南北粽大戰",
+ lines:"a:粽子就是要水煮。|b:蒸的才有口感。|c:你們有沒有想過，誰包的？|a:阿姨包的都好吃。|b:這個我同意。",talk:["a:你吃幾顆粽子了？|b:三顆。|a:營養師知道嗎？|b:她吃四顆。"]},
+qixi:{n:"七夕",at:1100,room:"garden",look:"pink",love:1,open:"七夕。牛郎織女一年見一次，有些人同一層樓也差不多。",call:"頂樓看得到星星，有人說要去確認一下。",done:"星星看完了。值班的，繼續值班。",title:"同一層樓的距離",
+ lines:"a:牛郎織女一年才見一次，好可憐。|b:我們上次一起吃飯是什麼時候？|a:……去年。|b:那我們先去吃飯吧。",talk:["a:七夕會下雨，是眼淚。|b:不是，是我們頂樓漏水。"]},
+father:{n:"父親節",at:0,look:"",open:"父親節。藥師一早就拿著一張卡片，在機房門口徘徊。",duo:["cup","it","卡片寫錯人","cup:爸，父親節快樂！|it:我說過我不是你爸。|cup:卡片都寫了，不能浪費。|it:（打開）「謝謝你每天記得幫我重開機」……|it:明年字寫大一點。"],talk:["a:父親節，你打電話回家了嗎？|b:打了。|a:說什麼？|b:他說「嗯，換你媽聽」。"]},
+moon:{n:"中秋節",at:1110,room:"garden",look:"moon",open:"中秋節。頂樓禁止烤肉，所以大家準備了「室外加熱測試」。",call:"頂樓飄來烤肉味……不，是加熱測試的味道。",done:"測試結束，結論：很好吃。",title:"室外加熱測試",
+ lines:"a:這不是烤肉，是設備測試。|b:那為什麼有吐司？|a:對照組。|c:月亮好圓喔。|b:跟我的黑眼圈一樣圓。",talk:["a:你喜歡什麼口味的月餅？|b:蛋黃酥。|a:那不是月餅。|b:……我們先不要吵這個。"]},
+hallo:{n:"萬聖節",at:1000,room:"pink",look:"orange",open:"萬聖節。今天的黑眼圈，不用化妝。",call:"大廳有變裝比賽！",done:"冠軍是值完大夜的那位。評審表示：太逼真了。",title:"最逼真的變裝",
+ lines:"a:哇，你的殭屍妝好像真的！|b:我沒有化妝。|a:……|c:他剛下大夜。|a:冠軍！給他冠軍！",talk:["a:不給糖就搗蛋！|b:給你，補件單。|a:……這比搗蛋還可怕。"]},
+xmas:{n:"聖誕節",at:1040,room:"food",look:"xmas",swap:1,open:"聖誕節。大廳的聖誕樹又站起來了，去年它也是這樣撐過來的。",call:"交換禮物時間！員工餐廳集合。",done:"禮物交換完畢。有人拿到了自己帶來的那一份。",title:"交換禮物",
+ lines:"a:我抽到這個，好重！|b:打開看看。|a:……一包影印紙。|c:那是我最珍貴的東西耶！",talk:["a:你有跟聖誕老人許願嗎？|b:有，我要人力。|a:他怎麼說？|b:他說他也只有一個人。"]},
+week:{n:"假日",at:0,look:"",open:"今天是假日。門診休息，急件沒有休息。",talk:["a:今天假日耶，好安靜。|b:不要說那個字！|a:我說假日。|b:後面那個字！","a:假日加班有什麼感覺？|b:停車位很好找。"]}
+};
+Object.keys(FES).forEach(function(k){FES[k].k=k;TALK["f_"+k]=FES[k].talk;});
+var FSC=Object.keys(FES).filter(function(k){return FES[k].title;}).map(function(k){return["f_"+k,"diet-it",0,FES[k].title,FES[k].lines||""];}).concat([["f_father","cup-it",0,FES.father.duo[2],FES.father.duo[3]]]);
+var _bd=buildAlbum;buildAlbum=function(){_bd();ALBUM=ALBUM.concat(FSC);};buildAlbum();
+/* 依真實日期判斷今天是什麼節 */
+function fesByDate(d){var m=d.getMonth()+1,x=d.getDate(),w=d.getDay(),k=m+"/"+x,l=lunar(d),t=new Date(d.getFullYear(),d.getMonth(),x+1),fix={"12/31":"nye","1/1":"ny","2/14":"val","4/1":"apr","5/1":"labor","5/12":"nurse","8/8":"father","10/31":"hallo","12/24":"xmas","12/25":"xmas"};
+  if(lunar(t)==="1/1")return"cny0";if(["1/1","1/2","1/3"].indexOf(l)>=0)return"cny";
+  return fix[k]||{"1/15":"lantern","5/5":"dragon","7/7":"qixi","8/15":"moon"}[l]||(w===0||w===6?"week":"");}
+function fesMode(){return PAR.fes||CONFIG.festival;}
+function fesKey(){var m=fesMode();return m==="off"?"":m==="auto"?fesByDate(new Date()):FES[m]?m:"";}
+/* 每天早上決定節慶；同一個真實日期，主活動只演一次，之後的日子只留裝飾和對話 */
+function fesDay(){var k=fesKey(),F=FES[k];S.fes=k;S.ev=null;S.end=1320;FW.p=[];FW.r=[];if(!F)return;
+  var tag=k+new Date().toDateString();S.fesMain=!!F.at&&(fesMode()!=="auto"||S.fesDone!==tag);S.fesTag=tag;
+  if(S.fesMain&&F.end)S.end=F.end;log(S.fesMain||!F.at?F.open:F.n+"的裝飾還掛著，大家都捨不得拆。",S.fesMain||!F.at?5:2,[]);if(typeof toast==="function"&&playing)say("今天是"+F.n+"。"+(S.fesMain?"有特別活動！":""));
+  if(F.duo&&!(S.fesDone===tag))S.pend[pk(F.duo[0],F.duo[1])]=1;}
+function fesF(){return FES[S.fes]||null;}
+function fesStep(dt){
+  var F=fesF();fwStep(dt);
+  if(S.show){S.show.t-=dt;if(S.show.t<=0)S.show=null;}
+  if(!F)return;
+  if(F.late&&!S.met.late&&S.min>F.late[1]){S.met.late=1;log(F.late[0],6,[]);say(F.late[0]);}
+  if(F.duo&&!S.met.duo&&S.min>560){var a=A[F.duo[0]],b=A[F.duo[1]];if(!a.out&&!b.out&&!cfBusy(a)&&!cfBusy(b)&&!a.path.length){S.met.duo=1;b.path=[];var r=roomIdOf(b);if(r&&roomIdOf(a)!==r){a.act=null;begin(a,{k:"visit",room:r,b:b.id,dur:4});}else if(r)fesScene(F,[F.duo[0],F.duo[1]]);if(!S.convs.some(function(c){return c.o.fes;}))S.met.duo=0;}}
+  if(!S.ev){if(S.fesMain&&S.min>=F.at&&!S.duel){S.ev={t:0,st:"go"};log(F.call,5,[]);say(F.call);if(S.cf)cfEnd();IDS.forEach(function(i){var q=A[i];if(!q.out&&!cfBusy(q)){q.path=[];q.act=null;}});focusFes(F,16);}return;}
+  var E=S.ev;E.t+=dt;if(F.room==="garden"&&playing)S.sky=2;if(F.go)S.min=Math.min(S.min,F.go);
+  if(E.st==="go"){var here=inRoom(F.room).filter(function(i){return A[i].act&&A[i].act.k==="fes"&&A[i].act.on;}),want=IDS.filter(function(i){return!A[i].out;}).length;
+    if((!F.go||S.min>=F.go)&&(here.length>=Math.min(want,9)||E.t>20)){E.st="show";E.t=0;E.n=6;}}
+  else if(E.st==="show"){
+    if(F.fire&&E.n>0){var c=Math.ceil(5-E.t);if(c<E.n){E.n=c;if(c>0){fx(ROOMS[F.room].x+52,fy(0)-62,String(c),"#ffe27a",1);sfx("pop",c+6);S.count={n:c,t:.95};}else{S.count={n:"新年快樂！",t:3};fireworks(24);sfx("album");}}}
+    if(!E.cast&&E.t>(F.fire?6:1.5)&&!(F.thank&&E.t<16&&!A[F.thank].out&&(roomIdOf(A[F.thank])!==F.room||A[F.thank].conv))){E.cast=1;fesParty(F);}
+    if(E.t>(F.fire?31:20)&&!S.convs.some(function(c){return c.o.fes;}))fesEnd(F);}
+}
+function focusFes(F,s){if(typeof sel!=="undefined"&&playing&&F.room==="garden")S.sky=s;}
+function fesEnd(F){S.ev=null;S.fesMain=false;S.fesDone=S.fesTag;log(F.done,8,[]);IDS.forEach(function(i){var q=A[i];if(q.act&&q.act.k==="fes")q.act=null;});if(F.go)S.min=S.end;}
+/* 名場面：a、b、c 由在場的人演 */
+function fesScene(F,who){var t=F.duo?F.duo[3]:F.lines;["a","b","c"].forEach(function(r,n){t=t.replace(new RegExp("(^|\\|)"+r+":","g"),"$1"+who[Math.min(n,who.length-1)]+":");});
+  var third=who.slice(2);startConv(who[0],who[1],t,{title:F.duo?F.duo[2]:F.title,fes:1,third:third.length?third:undefined,end:function(){var id="f_"+F.k;S.seen[id]=S.day;S.scn[id]=[id,pk(who[0],who[1]),0,F.duo?F.duo[2]:F.title,t];if(F.duo)S.fesDone=S.fesTag;who.forEach(function(i,n){who.slice(n+1).forEach(function(j){addAff(i,j,4);});});}});}
+/* 主活動的效果 */
+function fesParty(F){
+  var P=inRoom(F.room).filter(function(i){return!A[i].conv&&!A[i].tiger;}).sort(function(){return rnd()-.5;});
+  P.forEach(function(i){var q=A[i];q.sanity=clamp(q.sanity+26,0,100);q.social=100;q.happy=8;if(F.pot||F.room==="food")q.food=clamp(q.food+35,0,100);if(F.money)q.cash=(q.cash||0)+100;});
+  for(var i=0;i<P.length;i++)for(var j=i+1;j<P.length;j++)addAff(P[i],P[j],isPair(P[i],P[j])?6:1.6);
+  if(F.money)log("每個人都拿到紅包，零用錢多了 100。",3,[]);
+  if(F.thank&&!A[F.thank].out){P.forEach(function(i){if(i!==F.thank)like(F.thank,i,3);});A[F.thank].sanity=100;P=P.filter(function(i){return i!==F.thank;}).slice(0,2).concat(P.indexOf(F.thank)>=0?[F.thank]:[]);if(P.indexOf(F.thank)<0)return;}
+  if(F.swap&&P.length>3){var its=Object.keys(ITEMS);P.forEach(function(i,n){var g=P[(n+1)%P.length],it=pick(its),s=giftScore(g,i,it);like(i,g,s.v);if(n<3)log(nm(i)+"交換到"+nm(g)+"準備的"+ITEMS[it].n+(s.v>8?"，開心到轉圈。":s.v<0?"，努力保持微笑。":"。"),3,[i,g]);});}
+  if(F.love)couples().forEach(function(c){if(P.indexOf(c[0])>=0&&P.indexOf(c[1])>=0){like(c[0],c[1],5);like(c[1],c[0],5);log(nm(c[0])+"和"+nm(c[1])+"在頂樓牽了三秒的手，以為沒人看到。",5,c);S.log[S.log.length-1].sec=1;}});
+  if(F.fire)couples().forEach(function(c){if(P.indexOf(c[0])>=0&&P.indexOf(c[1])>=0){log("煙火最亮的時候，"+nm(c[0])+"沒有看天空，在看"+nm(c[1])+"。",6,c);S.log[S.log.length-1].sec=1;}});
+  if(F.title&&P.length>1){if(F.k==="val"||F.k==="qixi"){var c=couples().filter(function(q){return P.indexOf(q[0])>=0&&P.indexOf(q[1])>=0;})[0];if(c)P=[c[0],c[1]];else P=P.slice(0,2);}fesScene(F,P.slice(0,3));}
+}
+/* 天意：任何一天晚上都能放煙火 */
+function godFire(){S.show={t:14};fireworks(13);S.sky=14;log("沒有人知道是誰在頂樓後面放煙火。但每個人都抬頭了。",5,[]);
+  IDS.forEach(function(i){var q=A[i];if(q.out)return;q.sanity=clamp(q.sanity+10,0,100);if(!cfBusy(q)&&!(q.act&&/foe|help|confess|duel|wait/.test(q.act.k))){q.path=[];q.act=null;begin(q,{k:"watch",room:"garden",dur:9});}});
+  couples().forEach(function(c){like(c[0],c[1],3);like(c[1],c[0],3);});}
+THINK.fes=["大家都往那邊走，我也去看看"];ACTN.fes="參加活動";THINK.watch=["有煙火！頂樓看得到"];ACTN.watch="看煙火";
+
+/* ===== 煙火粒子（世界座標，畫在大樓後面的天空） ===== */
+var FW={p:[],r:[],t:0,n:0},FWC=["#ff5d85","#ffe27a","#7dffce","#8fd0ff","#d7a4ff","#ff9d5c","#ffffff"];
+function fireworks(sec){FW.t=sec;FW.n=0;}
+function burst(x,y){var n=CALM?26:72,c=pick(FWC),c2=pick(FWC),T=Math.random(),heart=T<.18,ring=T>.8,i,a,v;
+  for(i=0;i<n;i++){a=i/n*6.283;if(heart){v=2.5;FW.p.push({x:x,y:y,vx:16*Math.pow(Math.sin(a),3)*v,vy:-(13*Math.cos(a)-5*Math.cos(2*a)-2*Math.cos(3*a)-Math.cos(4*a))*v,l:2.1,m:2.1,c:"#ff5d85"});}
+    else{v=ring?46:18+Math.random()*42;FW.p.push({x:x,y:y,vx:Math.cos(a)*v,vy:Math.sin(a)*v,l:1.5+Math.random()*1,m:2.5,c:i%3?c:c2});}}
+  sfx("boom");FW.flash=.22;if(FW.p.length>1100)FW.p.splice(0,FW.p.length-1100);}
+function fwStep(dt){if(FW.t>0){FW.t-=dt;FW.n-=dt;if(FW.n<=0){FW.n=CALM?1.1:.16+Math.random()*.32;var x=RA-10+Math.random()*(WB-40);FW.r.push({x:x,y:fy(0)-10,to:fy(0)-112-Math.random()*92,vx:(Math.random()-.5)*10});if(FW.r.length%3===1)sfx("whiz");}}}
+/* 用真實時間更新，快轉也看得清楚 */
+function fwDraw(R,rt){FW.flash=Math.max(0,(FW.flash||0)-rt);
+  FW.r.forEach(function(q){q.y-=150*rt;q.x+=q.vx*rt;R(q.x,q.y,1.4,4,"#fff3a0");R(q.x,q.y+4,1,4,"rgba(255,200,120,.5)");if(q.y<=q.to){q.d=1;burst(q.x,q.y);}});FW.r=FW.r.filter(function(q){return!q.d;});
+  FW.p.forEach(function(q){q.l-=rt;q.vx*=1-1.3*rt;q.vy=q.vy*(1-1.3*rt)+11*rt;q.x+=q.vx*rt;q.y+=q.vy*rt;cx.globalAlpha=clamp(q.l/q.m*2.6,0,1);var s=q.l<.5&&(q.l*20|0)%2?1.4:2.8;R(q.x,q.y,s,s,q.c);});cx.globalAlpha=1;FW.p=FW.p.filter(function(q){return q.l>0;});}
+/* ===== 節慶裝飾 ===== */
+var LOOKC={gold:["#ffe27a","#fff","#ff9d5c"],red:["#e2485b","#ffd23d"],pink:["#ff8fb0","#fff","#ff5d85"],green:["#5cb162","#ffe27a"],orange:["#ff9d3b","#8b5cc4"],xmas:["#e2485b","#5fd08a","#ffe27a","#58b9ea"],moon:["#ffe27a","#fff3c4"]};
+function fesDecor(R,now){var F=fesF();if(!F||!F.look)return;var C=LOOKC[F.look],i,x,y,ty=fy(0)-FH+4;
+  /* 樓層邊緣的燈串 */
+  for(var f=0;f<7;f++)for(i=0;i<24;i++){x=RA+i*9;y=fy(f)-FH+7+Math.abs(i%6-3)*-.7+2;if(f===0&&x<RB)continue;R(x,y,2.6,2.6,(now*2+i+f|0)%3?C[(i+f)%C.length]:"#fff8d8");}
+  if(F.look==="red")[RA+18,RA+70,RB+30,RB+80].forEach(function(q,n){for(var g=1;g<7;g+=2){var yy=fy(g)-FH+10+Math.sin(now*2+n+g)*.6;R(q,yy,1,3,INK);R(q-4,yy+3,9,7,"#e2485b");R(q-3,yy+2,7,9,"#e2485b");R(q-1,yy+3,3,7,"#ff8a7a");R(q-2,yy+11,5,1,"#ffd23d");}});
+  if(F.look==="xmas"){x=ROOMS.gate.x+34;y=fy(6);R(x-1,y-5,4,5,"#7a5238");[[14,6],[11,12],[8,18],[5,24],[2,29]].forEach(function(t,n){R(x+1-t[0],y-5-t[1],t[0]*2,7,n%2?"#3f8f4b":"#4fa85c");R(x-t[0]+3+(now*2+n|0)%4*3,y-3-t[1],2,2,C[(n+(now*2|0))%4]);});R(x-1,y-39,4,4,"#ffe27a");}
+  if(F.look==="orange")[RA+12,RA+88,RB+22].forEach(function(q){y=fy(6);R(q-6,y-9,13,9,INK);R(q-5,y-8,11,7,"#ff9d3b");R(q,y-11,2,3,"#4f9e55");R(q-3,y-6,2,2,"#2a2440");R(q+2,y-6,2,2,"#2a2440");R(q-2,y-3,5,1,"#2a2440");});
+  if(F.look==="moon"&&S.min>1080){R(118,20,22,30,"#fff3c4");R(114,24,30,22,"#fff3c4");R(122,28,4,4,"#ecdca0");R(132,36,5,4,"#ecdca0");}
+  if(F.look==="gold"){var T=String(new Date().getFullYear()+(F.k==="nye"?1:0));sign(R,T,RB+62,ty-52,now);}
+  if(F.k==="moon"&&S.ev||F.k==="moon"&&S.min>1100){x=RA+62;y=fy(0);R(x,y-9,18,3,INK);R(x+1,y-10,16,2,"#ff7a3d");R(x+3,y-12,4,2,"#a8583a");R(x+10,y-12,4,2,"#a8583a");for(i=0;i<3;i++)R(x+3+i*5,y-16-(now*8+i*4)%10,2,3,"rgba(255,255,255,.6)");}
+}
+var DIG={0:"757",1:"262",2:"747",3:"717",4:"571",5:"747",6:"477",7:"711",8:"777",9:"771"};
+/* 年份燈牌：3x5 點陣字 */
+var D5={0:[7,5,5,5,7],1:[2,6,2,2,7],2:[7,1,7,4,7],3:[7,1,7,1,7],4:[5,5,7,1,1],5:[7,4,7,1,7],6:[7,4,7,5,7],7:[7,1,1,2,2],8:[7,5,7,5,7],9:[7,5,7,1,7]};
+function sign(R,t,x,y,now){R(x-4,y-3,t.length*12+4,20,INK);t.split("").forEach(function(d,n){D5[d].forEach(function(row,j){for(var i=0;i<3;i++)if(row&(4>>i))R(x+n*12+i*3,y+j*3,2.6,2.6,(now*3+n+j|0)%6?"#ffe27a":"#fff");});});}
+/* 倒數大字：畫在螢幕中央 */
+function drawCount(rt){var c=S.count;if(!c)return;c.t-=rt;if(c.t<=0){S.count=null;return;}var v=view(),big=typeof c.n==="number",z=big?Math.min(v.w,v.h)*.42*(1+(.95-c.t)*.25):Math.min(64,v.w/6.2);
+  cx.globalAlpha=clamp(c.t*3,0,1);cx.font="900 "+z+"px 'Noto Sans TC',sans-serif";cx.textAlign="center";cx.textBaseline="middle";cx.lineJoin="round";cx.lineWidth=z*.14;cx.strokeStyle=INK;cx.strokeText(c.n,v.x+v.w/2,v.y+v.h*.36);cx.fillStyle=big?"#ffe27a":"#fff";cx.fillText(c.n,v.x+v.w/2,v.y+v.h*.36);cx.globalAlpha=1;}
+
+/* ===== 感情考驗：交往中的人會遇到的事 =====
+   早上出題，當天多聊幾句或送過禮就過關；太冷淡就可能分手 */
+var TESTS=[["班表完全錯開，一個上班一個下班","錯開的班表沒有錯開他們","連續三天只在電梯門關起來時看到對方"],["有一位被借去分院支援，今天才回來","一見面就把累積的話一次講完","距離沒有很遠，只是誰都沒有先打電話"],["有一位忘記了紀念日，自己還不知道","補過了一個很小、但很認真的紀念日","紀念日過了，也沒有人再提起"],["訊息已讀，但一整天沒有回","原來是手機掉進碎紙機旁邊，誤會一場","等到最後，等的人先把燈關了"],["兩個人為了晚餐吃什麼，冷戰到早上","決定兩種都點","發現吵的其實不是晚餐"]];
+function testDay(){S.test={};couples().forEach(function(p){var k=pk(p[0],p[1]);if(S.day-(S.since[k]||S.day)<3||rnd()>.16*gp("test")/100)return;var n=rnd()*TESTS.length|0;S.test[k]=n;log("感情考驗："+nm(p[0])+"和"+nm(p[1])+"，"+TESTS[n][0]+"。",6,p);S.log[S.log.length-1].sec=1;});}
+function testEnd(){Object.keys(S.test||{}).forEach(function(k){var p=k.split("-"),T=TESTS[S.test[k]];if(!isPair(p[0],p[1]))return;
+  /* 只匆匆講過一次話，不一定夠；送過禮或多聊幾次就穩了 */
+  var n=S.talked[k]||0,ok=S.met["gift"+k]||n>3||n>0&&rnd()<.6;
+  if(ok){like(p[0],p[1],8);like(p[1],p[0],8);log(nm(p[0])+"和"+nm(p[1])+"過關了："+T[1]+"。",7,p);S.log[S.log.length-1].sec=1;}
+  else if(Math.min(aff(p[0],p[1]),aff(p[1],p[0]))<88&&rnd()<.55)partWays(p[0],p[1],T[2]+"。");
+  else{like(p[0],p[1],-8);like(p[1],p[0],-8);log(nm(p[0])+"和"+nm(p[1])+"勉強撐過今天，但兩個人都沒睡好。",5,p);S.log[S.log.length-1].sec=1;}});S.test={};}
+
+/* ===== 參數面板 ===== */
+function showParams(w){w=w||"all";
+  function row(k,q,v,g){return'<label class="pr"><span>'+q[0]+"<em>"+v+(q[4]||(q[3]===100?"%":""))+'</em></span><input type="range" data-'+(g?"g":"p")+'="'+k+'" min="'+q[1]+'" max="'+q[2]+'" value="'+v+'"></label>';}
+  var h='<div class="hd"><h2>遊戲參數</h2><p>全部都有出廠值，改壞了隨時可以還原。</p></div><div class="wf"><button data-pw="all" aria-pressed="'+(w==="all")+'">全體</button>'+ALL.map(function(i){return'<button data-pw="'+i+'" aria-label="'+nm(i)+'" aria-pressed="'+(w===i)+'"><img alt="" src="'+ASSETS.H[i]+'"></button>';}).join("")+"</div>";
+  if(w==="all"){h+='<h3 class="sth">節慶活動</h3><label class="sts1"><select id="pfes"><option value="auto">自動（依今天的日期）</option><option value="off">關閉</option>'+Object.keys(FES).map(function(k){return'<option value="'+k+'">指定：'+FES[k].n+"</option>";}).join("")+'</select></label><p class="em">改了之後，下一個遊戲日生效。指定某個節慶，就能隨時看到它的活動。</p><button class="lk" id="pnow">今天馬上套用（重新開始這一天）</button><h3 class="sth">生理期</h3><label class="au"><input type="checkbox" id="pper"'+(perOn()?" checked":"")+'>開啟生理期系統</label><p class="em">會影響女性角色的體力、情緒、決策與感情。個別週期在各人的頁面調整。</p><h3 class="sth">整體節奏</h3>'+Object.keys(GPAR).map(function(k){return row(k,GPAR[k],gp(k),1);}).join("");}
+  else{h+='<h3 class="sth">'+nm(w)+"</h3>"+Object.keys(CPAR).filter(function(k){return!CAST[w].npc||TR0[w][k]!==undefined;}).map(function(k){return row(k,CPAR[k],cp(w,k));}).join("");
+    if(CYCLERS.indexOf(w)>=0){var c=cyc(w);h+='<h3 class="sth">生理期</h3><label class="au"><input type="checkbox" id="phas"'+(hasPeriod(w)?" checked":"")+">這個角色有生理期</label>"+Object.keys(YPAR).map(function(k){return row(k,YPAR[k],{plen:c.len,pdur:c.dur,pain:c.pain}[k]);}).join("")+(perOn()?'<p class="em">今天：'+(perText(w)||"不在生理期")+"</p>":'<p class="em">目前生理期系統是關閉的，要到「全體」開啟才會生效。</p>');}
+    else if(w==="aunt")h+='<p class="em">保潔阿姨已過更年期，沒有生理期。</p>';}
+  h+='<button class="lk" id="pr0">'+(w==="all"?"全部還原出廠值（含每個人）":"還原"+nm(w)+"的出廠值")+'</button><button class="big" id="cl">回到醫院</button>';modal(h);
+  var box=$("mo").firstElementChild,wf=box.querySelector(".wf"),on=wf.querySelector("[aria-pressed=true]");wf.scrollLeft=on.offsetLeft-wf.offsetLeft-wf.clientWidth/2+22;
+  $("cl").onclick=closeM;box.querySelectorAll("[data-pw]").forEach(function(b){b.onclick=function(){showParams(b.dataset.pw);};});
+  box.querySelectorAll("input[type=range]").forEach(function(r){r.oninput=function(){var k=r.dataset.g||r.dataset.p,q=r.dataset.g?GPAR[k]:CPAR[k]||YPAR[k];r.previousElementSibling.lastElementChild.textContent=r.value+(q[4]||(q[3]===100?"%":""));if(r.dataset.g)PAR.g[k]=+r.value;else{(PAR.c[w]=PAR.c[w]||{})[k]=+r.value;applyTraits(true);}parSave();};});
+  if($("pfes")){$("pfes").value=fesMode();$("pfes").onchange=function(){PAR.fes=this.value;parSave();};$("pper").onchange=function(){PAR.per=this.checked;parSave();};$("pnow").onclick=function(){if(S.over)return closeM();if(PL.id)leavePlace();startDay();lines=[];closeM();};}
+  if($("phas"))$("phas").onchange=function(){(PAR.c[w]=PAR.c[w]||{}).per=this.checked;parSave();};
+  $("pr0").onclick=function(){if(w==="all")PAR={g:{},c:{},fes:null,per:null};else delete PAR.c[w];applyTraits(true);parSave();showParams(w);};}
+</script>
+<script>
+/* ===== 自製背景音樂：8 首原創小曲，全部用程式即時演奏 =====
+   旋律以八分音符為單位：音名＝發聲、- ＝延長、. ＝休止；每首有 A、B 兩段，照 AABA 演奏 */
+var TUNES={
+morning:{g:0.9,n:"晨間巡房",d:"烏克麗麗加口哨，輕快有精神",bpm:112,lead:"whistle",comp:"uke",drum:"pop",
+ A:["C G Am F C G F/G C","G4 C5 E5 - D5 C5 E5 . D5 B4 G4 - . G4 A4 B4 C5 - E5 C5 A4 - C5 . A4 C5 F5 - E5 D5 C5 . G4 C5 E5 - D5 C5 E5 . D5 B4 G4 - . G4 A4 B4 C5 A4 F4 A4 B4 D5 G5 F5 E5 - C5 - C5 . . ."],
+ B:["F G Em Am F G C G","A4 . C5 . F5 - E5 C5 B4 . D5 . G5 - F5 D5 E5 D5 B4 G4 B4 - E5 . C5 B4 A4 E4 A4 - . . A4 . C5 . F5 - E5 F5 G5 - F5 D5 B4 - D5 . E5 C5 G4 C5 E5 G5 E5 C5 D5 - B4 - G4 . . ."]},
+march:{g:1,n:"便利貼進行曲",d:"8-bit 小跑步，越忙越好笑",bpm:126,lead:"chip",comp:"stab",drum:"march",
+ A:["G D Em C G D C/D G","D5 . D5 B4 D5 . G5 . F#5 E5 D5 . A4 . D5 . E5 . E5 B4 E5 . G5 . E5 D5 C5 . E4 G4 C5 . D5 . D5 B4 D5 . G5 . A5 G5 F#5 . D5 . F#5 . G5 E5 C5 E5 F#5 D5 A4 C5 B4 . G4 . G4 . . ."],
+ B:["C G Am D C G A7 D","E5 - - G5 E5 . C5 . D5 - - G5 D5 . B4 . C5 B4 A4 B4 C5 D5 E5 . D5 . A4 . F#4 . D4 . E5 - - G5 E5 . C5 . D5 B4 G4 B4 D5 G5 B5 . A5 . G5 . E5 . C#5 . D5 . E5 . F#5 . A5 ."]},
+latte:{g:1.2,n:"拿鐵時光",d:"搖擺小爵士，適合坐下來",bpm:92,sw:.62,lead:"ep",comp:"soft",drum:"brush",
+ A:["FM7 Dm7 Gm7 C7 Am7 D7 Gm7/C7 F6",". A4 C5 E5 - D5 C5 . . A4 C5 D5 - C5 A4 . . Bb4 D5 F5 - D5 Bb4 . . E5 D5 Bb4 G4 - . . . G5 E5 C5 - D5 E5 . . F#5 D5 C5 A4 - . . Bb4 D5 F5 D5 E5 C5 Bb4 G4 A4 - - - F4 . . ."],
+ B:["BbM7 C7 Am7 Dm7 Gm7 C7 F6 C7","D5 - F5 - A5 - F5 . E5 - G5 - Bb5 - G5 . G5 E5 C5 . E5 - . . F5 D5 A4 . C5 - . . Bb4 . D5 F5 . D5 Bb4 . G4 . Bb4 D5 . E5 D5 . C5 - A4 - F4 - A4 C5 E5 - D5 - C5 - Bb4 ."]},
+drumstick:{g:1.1,n:"雞腿多一隻",d:"木琴蹦蹦跳跳，像在偷偷加菜",bpm:118,lead:"marimba",comp:"stab",drum:"pop",
+ A:["D G A7 D D G A7 D","D5 F#5 A5 F#5 D5 . A4 . B4 D5 G5 D5 B4 . G4 . C#5 E5 A5 E5 C#5 E5 G5 . F#5 . D5 . A4 . . . D5 F#5 A5 F#5 D5 . A4 . B4 D5 G5 B5 G5 . D5 . C#5 . E5 . G5 F#5 E5 C#5 D5 . D5 . D5 . . ."],
+ B:["Bm F#m G D Em A7 G/A7 D","F#5 . B4 . F#5 E5 D5 . C#5 . A4 . C#5 D5 E5 . D5 B4 G4 B4 D5 . B4 . A4 . F#4 . A4 . D5 . E5 . G5 E5 B4 . E5 . C#5 . E5 C#5 A4 . C#5 . D5 B4 G4 D5 E5 C#5 A4 E5 F#5 . . A4 D5 . . ."]},
+soup:{g:1.4,n:"紅豆湯慢慢煮",d:"音樂盒，懷舊又溫暖",bpm:88,lead:"box",comp:"arp",drum:"",
+ A:["C Am F G C Am Dm/G C","E5 - G5 - A5 - G5 E5 C5 - D5 - E5 - - . F5 - E5 - C5 - A4 C5 D5 - - - G4 - - . E5 - G5 - C6 - A5 G5 E5 - D5 - C5 - - . D5 - F5 - D5 - B4 - C5 - - - - - . ."],
+ B:["F C Dm Am F C D7 G","A5 - - G5 F5 - C5 - G5 - - E5 C5 - - . F5 - - E5 D5 - A4 - E5 - - D5 C5 - - . A5 - G5 - F5 - A5 - G5 - E5 - C5 - E5 - F#5 - D5 - A4 - C5 - B4 - D5 - G5 - - ."]},
+offwork:{g:1.15,n:"準時下班",d:"傍晚的城市流行，走路會跟著晃",bpm:102,lead:"ep",comp:"stab",drum:"city",
+ A:["DM7 C#m7 Bm7 E7 DM7 C#m7 Bm7/E7 AM7","F#5 - . E5 C#5 - A4 . G#4 - B4 C#5 - E5 - . D5 - . C#5 B4 - F#4 . G#4 B4 D5 - C#5 B4 - . F#5 - . A5 F#5 - C#5 . E5 - G#5 E5 - B4 - . D5 C#5 B4 F#4 G#4 B4 D5 F#5 E5 - - C#5 - A4 . ."],
+ B:["F#m7 Bm7 E7 AM7 F#m7 Bm7 E7 AM7","A4 C#5 E5 - C#5 E5 F#5 . F#5 D5 B4 - D5 - F#5 . G#5 - F#5 E5 D5 - B4 . C#5 - E5 - A4 - . . A5 - F#5 C#5 - E5 F#5 . D5 - B4 F#4 - A4 B4 . B4 D5 G#5 - F#5 - D5 . E5 - - - . C#5 B4 ."]},
+sneaky:{g:1.5,n:"海王出沒",d:"躡手躡腳的探戈，心虛專用",bpm:122,lead:"pizz",comp:"tango",drum:"tango",
+ A:["Am Am Dm E7 Am F E7 Am","A4 . . C5 B4 . A4 . E4 . . A4 G#4 . E4 . D5 . . F5 E5 . D5 . B4 . G#4 . B4 . D5 . C5 . . E5 D5 . C5 . A4 . . C5 F5 . A4 . G#4 B4 D5 F5 E5 D5 B4 G#4 A4 . E4 . A4 . . ."],
+ B:["C G F E7 Am Dm E7 E7","E5 - C5 . G4 . C5 . D5 - B4 . G4 . B4 . C5 - A4 . F4 . A4 . B4 . . . G#4 . E4 . E5 . E5 . C5 . A4 . F5 . F5 . D5 . A4 . E5 D#5 E5 D#5 E5 . B4 . G#4 . B4 . D5 . E5 ."]},
+count:{g:1,n:"倒數五秒",d:"節慶派對，亮晶晶又熱鬧",bpm:128,lead:"whistle",comp:"stab",drum:"city",
+ A:["C F G C Am F G C","E5 E5 G5 - E5 C5 E5 . F5 - A5 - F5 C5 F5 . G5 F5 E5 D5 B4 D5 G5 . E5 - C5 - G4 . . . E5 E5 A5 - E5 C5 E5 . F5 - A5 G5 F5 E5 F5 . D5 E5 F5 D5 G5 F5 E5 D5 C5 . E5 . C5 . . ."],
+ B:["F G Em Am F G C G","A4 C5 F5 - A5 - F5 . B4 D5 G5 - B5 - G5 . G5 - E5 B4 - E5 G5 . A5 - E5 C5 - E5 A5 . A5 G5 F5 - C5 F5 A5 . B5 A5 G5 - D5 G5 B5 . C6 - G5 E5 - G5 C6 . B5 - G5 - D5 . . ."]},
+waltz:{g:1.25,n:"雨天圓舞曲",d:"三拍子，像雨滴在窗上跳舞",bpm:132,bar:6,lead:"box",comp:"waltz",drum:"",
+ A:["D A Bm G D Em A7 D","F#5 - - E5 D5 - C#5 - - A4 - . D5 - - C#5 B4 - B4 - D5 - G4 . A4 - D5 - F#5 - G5 - - F#5 E5 - C#5 - E5 - A4 C#5 D5 - - - - ."],
+ B:["G D Em Bm G D E7 A","B4 - D5 - G5 - F#5 - - D5 A4 - G4 - B4 - E5 - D5 - - B4 F#4 - B4 - D5 - B5 - A5 - F#5 - D5 - E5 - G#4 - B4 - C#5 - - E5 - ."]}
+};
+/* 場景 → 預設曲目 */
+var SCENES={day:["大樓・白天","morning"],eve:["大樓・傍晚以後","offwork"],rain:["大樓・下雨","waltz"],cafe:["咖啡廳","latte"],food:["員工餐廳","drumstick"],shop:["福利社","soup"],war:["告白與修羅場","sneaky"],fes:["節慶活動與煙火","count"]};
+var BGM={cfg:{},vol:.7,cur:null,pre:null,i:0,nt:0,bus:null,nz:null};
+try{var _m=JSON.parse(localStorage.getItem("kaobeiGodBgm")||"{}");BGM.cfg=_m.cfg||{};if(typeof _m.vol==="number")BGM.vol=clamp(_m.vol,0,1);}catch(e){}
+function bgmSave(){try{localStorage.setItem("kaobeiGodBgm",JSON.stringify({cfg:BGM.cfg,vol:BGM.vol}));}catch(e){}}
+function bgmOf(sc){var v=BGM.cfg[sc];return v==="off"?null:TUNES[v]?v:SCENES[sc][1];}
+function sceneNow(){if(S.ev||S.show)return"fes";if(S.duel&&!S.duel.wait||S.cf||S.convs.some(function(c){return c.o.war;}))return"war";if(PL.id)return PL.id;return S.min>=1050?"eve":S.wt.rain||S.wt.storm?"rain":"day";}
+var NOTE={C:0,"C#":1,Db:1,D:2,"D#":3,Eb:3,E:4,F:5,"F#":6,Gb:6,G:7,"G#":8,Ab:8,A:9,"A#":10,Bb:10,B:11};
+function hz(m){return 440*Math.pow(2,(m-69)/12);}
+function midi(s){var r=/^([A-G][#b]?)(\d)$/.exec(s);return r?NOTE[r[1]]+12*(+r[2]+1):null;}
+/* 和弦名 → 根音與組成音 */
+function chord(s){var r=/^([A-G][#b]?)(.*)$/.exec(s),q={"":[0,4,7],m:[0,3,7],"7":[0,4,7,10],m7:[0,3,7,10],M7:[0,4,7,11],"6":[0,4,7,9]}[r[2]]||[0,4,7];return{r:NOTE[r[1]],q:q};}
+function voicing(c){return c.q.slice(-3).map(function(x){var m=60+(c.r+x)%12;return m>67?m-12:m;}).sort(function(a,b){return a-b;});}
+/* 預先把曲譜展開成一格一格 */
+function compile(T){if(T.seq)return T.seq;var bar=T.bar||8,q=[];["A","A","B","A"].forEach(function(p){var ch=T[p][0].split(" "),me=T[p][1].split(" ");
+  for(var i=0;i<me.length;i++){var b=i/bar|0,cs=ch[b%ch.length].split("/"),c=chord(cs.length>1&&i%bar>=bar/2?cs[1]:cs[0]),n=null,L=1;if(me[i]!=="."&&me[i]!=="-"){n=midi(me[i]);while(me[i+L]==="-")L++;}q.push({n:n,L:L,c:c,s:i%bar,b:b});}});return T.seq=q;}
+/* ---------- 樂器 ---------- */
+function Band(ac,out){
+  var nz=ac.createBuffer(1,ac.sampleRate*.3|0,ac.sampleRate),d=nz.getChannelData(0);for(var i=0;i<d.length;i++)d[i]=Math.random()*2-1;
+  function tone(f,t,len,v,w,at,o){o=o||{};var os=ac.createOscillator(),g=ac.createGain(),x=g;os.type=w;os.frequency.setValueAtTime(f,t);if(o.to)os.frequency.exponentialRampToValueAtTime(o.to,t+len);
+    g.gain.setValueAtTime(.0001,t);g.gain.linearRampToValueAtTime(v,t+(at||.005));if(o.hold){g.gain.setValueAtTime(v*.8,t+Math.max(at||.005,len*.7));g.gain.linearRampToValueAtTime(.0001,t+len);}else g.gain.exponentialRampToValueAtTime(.0001,t+len);
+    if(o.lp){x=ac.createBiquadFilter();x.type="lowpass";x.frequency.value=o.lp;g.connect(x);}os.connect(g);x.connect(out);
+    if(o.vib){var l=ac.createOscillator(),lg=ac.createGain();l.frequency.value=5.5;lg.gain.value=f*.008;l.connect(lg);lg.connect(os.frequency);l.start(t);l.stop(t+len+.03);}
+    os.start(t);os.stop(t+len+.03);}
+  function noise(t,len,v,type,f){var s=ac.createBufferSource(),g=ac.createGain(),q=ac.createBiquadFilter();s.buffer=nz;q.type=type;q.frequency.value=f;g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.0001,t+len);s.connect(q);q.connect(g);g.connect(out);s.start(t);s.stop(t+len+.01);}
+  var kick=function(t,v){tone(130,t,.16,v||.3,"sine",.003,{to:45});},hat=function(t,v){noise(t,.035,v||.05,"highpass",7500);},snr=function(t,v){noise(t,.11,v||.1,"bandpass",1900);},wood=function(t,v){tone(900,t,.05,v||.05,"triangle",.002,{to:600});};
+  var LEAD={whistle:function(f,t,l){tone(f*2,t,l,.085,"sine",.03,{hold:1,vib:l>.4});tone(f,t,l,.05,"triangle",.02,{hold:1});},
+    chip:function(f,t,l){tone(f,t,Math.min(l,.3),.07,"square",.004,{hold:1,lp:2600});},
+    ep:function(f,t,l){tone(f,t,l+.35,.13,"sine",.006);tone(f*2,t,.3,.035,"triangle",.004);tone(f*4,t,.08,.012,"sine",.002);},
+    marimba:function(f,t){tone(f,t,.32,.2,"sine",.003);tone(f*4,t,.07,.05,"sine",.002);},
+    box:function(f,t,l){tone(f,t,l+.7,.12,"sine",.003);tone(f*3,t,.35,.022,"sine",.002);tone(f*2,t,.5,.035,"triangle",.002);},
+    pizz:function(f,t){tone(f,t,.2,.17,"triangle",.003);tone(f*2,t,.09,.03,"square",.002,{lp:2500});}};
+  return function(T,e,t,st){
+    var c=e.c,v=voicing(c),s=e.s,ba=36+c.r;if(ba<40)ba+=12;var fi=ba+7>55?ba-5:ba+7;
+    if(e.n!==null)LEAD[T.lead](hz(e.n),t,e.L*st*.94);
+    function bass(m,l,vol){tone(hz(m),t,l,vol||.2,"triangle",.006,{lp:900});}
+    function ch(l,vol,w,gap){v.forEach(function(m,i){tone(hz(m),t+i*(gap||0),l,vol,w||"triangle",.004,{lp:3000});});}
+    var k=T.comp;
+    if(k==="uke"){if(s===0)bass(ba,st*2.5);if(s===4)bass(fi,st*2.5);if([0,2,3,5,6].indexOf(s)>=0)ch(.22,.045,"triangle",s%2?-.0+.006:.01);}
+    if(k==="stab"){if(s===0||s===3)bass(ba,st*1.6);if(s===4||s===6)bass(s===4?fi:ba,st*1.6);if(s===2||s===6||(T.drum==="city"&&s===5))ch(.16,.042,"triangle");}
+    if(k==="soft"){if(s%2===0)bass([ba,ba+c.q[1],ba+7,ba+(c.q[3]||9)][s/2],st*2,.19);if(s===0||s===5)ch(st*2.2,.036,"sine");}
+    if(k==="arp"){if(s===0)bass(ba,st*7,.15);tone(hz(v[[0,1,2,1,0,1,2,1][s]]),t,.5,.038,"triangle",.004);}
+    if(k==="tango"){if([0,3,4,6].indexOf(s)>=0)bass(s===4?fi:ba,st*1.2,.2);if(s===3||s===6)ch(.1,.045,"square");}
+    if(k==="waltz"){if(s===0)bass(ba,st*5,.17);if(s===2||s===4)ch(.35,.034,"triangle");}
+    var D=T.drum;
+    if(D==="pop"){if(s===0||s===4)kick(t,.24);if(s===2||s===6)snr(t,.075);hat(t,s%2?.03:.018);}
+    if(D==="march"){if(s%4===0)kick(t,.24);if(s%2===1)snr(t,.035);if(s===2||s===6)snr(t,.09);}
+    if(D==="brush"){if(s%2===0)noise(t,.09,.03,"highpass",5000);if(s===3||s===7)hat(t,.022);if(s===0)kick(t,.12);}
+    if(D==="city"){if(s===0||s===3||s===4)kick(t,s===3?.14:.25);if(s===2||s===6)snr(t,.1);hat(t,s%2?.032:.02);}
+    if(D==="tango"){if(s===0||s===4)kick(t,.17);if(s===3||s===6)wood(t,.07);if(s===7&&e.b%2)wood(t,.05);}
+  };}
+/* 每一格的時間；搖擺曲把前半拍拉長 */
+function stepLen(T,s){var h=60/T.bpm;return T.sw?h*(s%2?1-T.sw:T.sw):h/2;}
+/* 每個畫面呼叫一次：決定曲目、淡出淡入換場、往前排 0.35 秒 */
+function bgmTick(){
+  var ac=SND.ac;if(!ac)return;if(!BGM.bus){BGM.bus=ac.createGain();BGM.bus.gain.value=BGM.vol*1.8;BGM.fd=ac.createGain();BGM.fd.connect(BGM.bus);BGM.bus.connect(SND.m);BGM.play=Band(ac,BGM.fd);}
+  var now=ac.currentTime;if(!SND.on||!playing||document.hidden){BGM.nt=now+.12;return;}
+  var want=BGM.pre||bgmOf(sceneNow());
+  if(want!==BGM.cur){if(!BGM.sw){BGM.sw=now+.45;BGM.fd.gain.cancelScheduledValues(now);BGM.fd.gain.setValueAtTime(BGM.fd.gain.value,now);BGM.fd.gain.linearRampToValueAtTime(.0001,now+.4);}
+    if(now>=BGM.sw){BGM.sw=0;BGM.cur=want;BGM.i=0;BGM.nt=now+.08;BGM.fd.gain.cancelScheduledValues(now);BGM.fd.gain.setValueAtTime(want?TUNES[want].g:1,now+.05); /* g：每首的音量校正 */}return;}
+  if(BGM.sw){BGM.sw=0;BGM.fd.gain.cancelScheduledValues(now);BGM.fd.gain.linearRampToValueAtTime(want?TUNES[want].g:1,now+.2);}
+  if(!want)return;var T=TUNES[want],q=compile(T);if(BGM.nt<now)BGM.nt=now+.05;
+  while(BGM.nt<now+.35){var e=q[BGM.i%q.length],st=stepLen(T,e.s);BGM.play(T,e,BGM.nt,st);BGM.nt+=st;BGM.i++;}
+}
+/* ---------- 選曲介面 ---------- */
+function showMusic(){
+  modal('<div class="hd"><h2>背景音樂</h2><p>先試聽，再替每個場景挑一首。全部是為這個遊戲寫的原創小曲。</p></div><div class="tn">'+Object.keys(TUNES).map(function(k){var T=TUNES[k];return'<button data-tn="'+k+'" aria-pressed="'+(BGM.pre===k)+'"><i>'+(BGM.pre===k?"■":"▶")+"</i><span><b>"+T.n+"</b>"+T.d+"</span></button>";}).join("")+'</div><label class="vl">音樂音量<input type="range" id="mv" min="0" max="100" value="'+Math.round(BGM.vol*100)+'"></label><h3 class="sth">每個場景播哪一首</h3><div class="sts">'+Object.keys(SCENES).map(function(s){var c=BGM.cfg[s]||SCENES[s][1];return"<label>"+SCENES[s][0]+'<select data-sc="'+s+'">'+Object.keys(TUNES).map(function(k){return'<option value="'+k+'"'+(c===k?" selected":"")+">"+TUNES[k].n+"</option>";}).join("")+'<option value="off"'+(c==="off"?" selected":"")+">不播放</option></select></label>";}).join("")+'</div><button class="lk" id="mr">恢復預設搭配</button><button class="big" id="cl">回到醫院</button>');
+  $("cl").onclick=closeM;$("mr").onclick=function(){BGM.cfg={};bgmSave();showMusic();};
+  $("mv").oninput=function(){BGM.vol=this.value/100;if(BGM.bus)BGM.bus.gain.value=BGM.vol*1.8;bgmSave();};
+  var box=$("mo").firstElementChild;box.querySelectorAll("[data-tn]").forEach(function(b){b.onclick=function(){if(!SND.on)SND.set(true);SND.boot();var k=b.dataset.tn;BGM.pre=BGM.pre===k?null:k;box.querySelectorAll("[data-tn]").forEach(function(q){var o=q.dataset.tn===BGM.pre;q.setAttribute("aria-pressed",o);q.querySelector("i").textContent=o?"■":"▶";});};});
+  box.querySelectorAll("[data-sc]").forEach(function(s){s.onchange=function(){BGM.cfg[s.dataset.sc]=s.value;bgmSave();};});
+}
+</script>
+<script>
 /* ===== 畫面、鏡頭與操作 ===== */
 var $=function(i){return document.getElementById(i);},cv=$("cv"),cx=cv.getContext("2d"),DPR=1,VW=0,VH=0;
 var cam={x:W/2,y:WH/2,z:1,tx:W/2,ty:WH/2,tz:1},ovY=fy(4),sel=null,playing=false,paused=false,speed=1,hands=0,dirT=0,tab="now",aim=null,FIMG={},trayOpen=false;
@@ -1382,6 +1718,8 @@ function camera(rt){
   if(sel){var a=A[sel];if(hands<=0){cam.tx=a.x+(a.out?0:0);cam.ty=manY(a)-24;}}
   else if(dirT>0){dirT-=rt;var q=A[cam.who];if(q&&!q.out){cam.tx=q.x;cam.ty=manY(q)-22;}if(dirT<=0)overview();}
   else if(hands<=0)overview();
+  /* 煙火時鏡頭抬頭看天空 */
+  if(S.sky>0&&!sel){S.sky-=rt;if(hands<=0){var sz=Math.min(view().w/270,view().h/235);cam.tz=sz;cam.tx=WB/2;cam.ty=fy(0)-86;}}
   var e=1-Math.pow(.002,rt);cam.x+=(cam.tx-cam.x)*e;cam.y+=(cam.ty-cam.y)*e;cam.z+=(cam.tz-cam.z)*e;
 }
 function sx(x){var v=view();return v.x+v.w/2+(x-cam.x)*cam.z;}
@@ -1401,7 +1739,9 @@ function draw(rt){
   for(var i=0;i<26;i++){var hh=40+(i*53)%90,bx=-420+i*46;if(bx>-40&&bx<W-60)continue;R(bx,fy(6)+4-hh,40,hh,night>.5?"#2b2f5c":"#a9cfd6");for(var wy=0;wy<hh-14;wy+=12)for(var wx=0;wx<3;wx++)R(bx+6+wx*11,fy(6)+12-hh+wy,5,5,night>.4&&(i*7+wy+wx)%3?"#ffd98a":night>.5?"#23264d":"#c6e2e6");}
   R(-900,G+8,2200,900,"#6d4c3d");blit.z=z;blit.X=sx;blit.Y=sy;drawStreet(R,now,G,night,Math.max(-330,Wx-10),Math.min(W+330,Wx+WW+10));
   drawWeather(R,now,Wx,Wy,WW,WH2+60/z,G);if(S.wt.fog){cx.globalAlpha=.5;R(Wx,Wy,WW,G-Wy+12,"#eef2f5");cx.globalAlpha=1;}
+  if(FW.flash>0){cx.globalAlpha=FW.flash*.5;R(Wx-2,Wy-20,WW+4,WH2+40,"#fff6d8");cx.globalAlpha=1;}fwDraw(R,rt);
   cx.drawImage(BUILD,sx(0),sy(0),W*z,WH*z);
+  fesDecor(R,now);
   /* 地板水光 */
   for(var k in S.wet)if(S.wet[k]>0&&ROOMS[k]){var r=ROOMS[k];cx.globalAlpha=Math.min(1,S.wet[k]/3);R(r.x,fy(r.f)-1,r.w||RW,3,"#a9e6ff");for(i=0;i<5;i++)R(r.x+((i*23+now*6)%(r.w||RW)),fy(r.f),6,1,"#fff");cx.globalAlpha=1;}
   /* 機房燈號、火鍋 */
@@ -1447,7 +1787,7 @@ function draw(rt){
   /* 飄字 */
   S.fx.forEach(function(f){f.a+=rt;var fs=f.big?14:13,X=sx(f.x),Y=sy(f.y)-f.a*16;if(z<1.5&&!sel&&f.t.length>5||X<4||X>VW-4)return;cx.globalAlpha=clamp((2.1-f.a)*2,0,1);cx.font="900 "+fs+"px 'Noto Sans TC',sans-serif";cx.textAlign="center";cx.lineWidth=4;cx.lineJoin="round";cx.strokeStyle=INK;X=clamp(X,50,VW-50);cx.strokeText(f.t,X,Y);cx.fillStyle=f.c;cx.fillText(f.t,X,Y);cx.globalAlpha=1;});
   S.fx=S.fx.filter(function(f){return f.a<2.1;});
-  bubbles();
+  bubbles();drawCount(rt);
 }
 /* 對話泡泡：固定螢幕字級，縮小時也讀得到；一次最多三個 */
 function wrap(t,w){var o=[],l="";for(var i=0;i<t.length;i++){var c=t[i];if(cx.measureText(l+c).width>w&&"，。！？」…）".indexOf(c)<0){o.push(l);l=c;}else l+=c;}if(l)o.push(l);return o;}
@@ -1469,7 +1809,7 @@ function bubble(t,col,X,Y,v,used,mono){cx.textAlign="left";cx.textBaseline="midd
 }
 function px(x,y,w,h,c,n){cx.fillStyle=c;cx.fillRect(x+n,y,w-n*2,h);cx.fillRect(x,y+n,w,h-n*2);}
 /* 自言自語：優先給正在跟隨的人 */
-function mono(rt){if(S.monoB)S.monoB.t-=rt;S.mono-=rt;if(S.mono>0)return;S.mono=sel?5+rnd()*4:4+rnd()*4;
+function mono(rt){if(S.monoB)S.monoB.t-=rt;S.mono-=rt;if(S.mono>0||S.ev)return;S.mono=sel?5+rnd()*4:4+rnd()*4;
   var c=IDS.filter(function(i){var a=A[i];return !a.out&&!a.conv&&!a.lift&&!a.tiger;});if(!c.length)return;var id=sel&&c.indexOf(sel)>=0&&rnd()<.75?sel:pick(c),a=A[id];
   S.monoB={id:id,s:rnd()<.45||a.sanity<30?a.think:pick(CAST[id].solo),t:3.6};}
 function onLine(c,L){sfx("pop",IDS.indexOf(L.w));if(c.i===0&&c.o.title&&c.ps.indexOf(sel)<0)toast("名場面上演中："+c.o.title,c.ps[0]);if(c.ps.indexOf(sel)>=0)lines.push({w:L.w,t:L.t,n:c.i===0});if(lines.length>24)lines.shift();if(sel&&!PL.id&&tab==="now")card();}
@@ -1493,8 +1833,9 @@ function card(force){
   $("cNd").innerHTML=[["理智",a.sanity],["飽足",a.food],["精神",a.energy],["社交",a.social]].map(function(n){return"<div><span>"+n[0]+'</span><i><b style="width:'+(n[1]|0)+"%;background:"+mcol(n[1])+'"></b></i></div>';}).join("");
   el.querySelectorAll("[data-tab]").forEach(function(b){b.setAttribute("aria-selected",b.dataset.tab===tab);});
   var h="",B=$("cB");
-  if(tab==="now"){var w=roomIdOf(a);h='<p class="st">'+(a.out?"不在醫院":(a.lift?"電梯裡":w?ROOMS[w].n:"走廊")+"・"+(a.act?ACTN[a.act.k]:"想事情")+"・心情"+mood(a))+"・外面"+wxText(wxNow())+"</p>";
+  if(tab==="now"){var w=roomIdOf(a);h='<p class="st">'+(a.out?"不在醫院":(a.lift?"電梯裡":w?ROOMS[w].n:"走廊")+"・"+(a.act?ACTN[a.act.k]:"想事情")+"・心情"+mood(a))+"・外面"+wxText(wxNow())+(perText(sel)?"<br>"+perText(sel):"")+"</p>";
     h+=lines.length?'<div class="ch">'+lines.slice(-14).map(function(l){return(l.n?"<hr>":"")+'<p class="'+(l.w===sel?"me":"")+'"><b style="color:'+CAST[l.w].c+'">'+nm(l.w)+"</b>"+esc(l.t)+"</p>";}).join("")+"</div>":'<p class="em">還沒聽到他說話，再等一下。</p>';}
+  if(tab==="now"&&sel==="aunt"&&Object.keys(S.sec).length)h='<p class="st">她其實是包租婆，清潔是興趣，也當作做功德。這件事只有少數人知道。</p>'+h;
   if(tab==="like"){var ms=mates(sel),tt=seaTitle(sel);h=(tt?'<p class="sea">'+tt+"</p>":"")+(ms.length>1?'<div class="sus"><span>風聲：'+susText(S.sus[sel]||0)+'</span><i><b style="width:'+Math.round(S.sus[sel]||0)+'%"></b></i><button id="low"'+(S.low[sel]===S.day||S.duel?" disabled":"")+">"+(S.low[sel]===S.day?"今天低調中":"低調一天（天意 3）")+"</button></div>":"")+ms.map(function(mt){var lk=pk(sel,mt);return'<div class="cp"><img alt="" src="'+ASSETS.H[sel]+'"><b>♥</b><img alt="" src="'+ASSETS.H[mt]+'"><p>和'+nm(mt)+"交往第 "+(S.day-S.since[lk]+1)+" 天<small>"+(S.knows[lk].length?"知道的人："+S.knows[lk].map(nm).join("、"):"目前還沒有人知道")+"</small></p></div>";}).join("")+'<p class="st">'+C.n+"心裡的排名。只算這一局，重新開院就是新的故事。</p>"+ALL.filter(function(i){return i!==sel;}).sort(function(p,q){return aff(sel,q)-aff(sel,p);}).map(function(i,n){return'<div class="rk'+(n?"":" one")+'"><em>'+(n?n+1:"♥")+'</em><img alt="" src="'+ASSETS.H[i]+'"><span>'+nm(i)+'</span><i><b style="width:'+Math.round(aff(sel,i))+'%"></b></i>'+(isPair(sel,i)?"<u>交往中</u>":loveBlock(sel,i)?"":'<button data-cf="'+i+'">告白</button>')+"</div>";}).join("");}
   if(tab==="mind"){var mx=a.cand.length?Math.max(a.cand[0].s,1):1;h='<p class="st">上一次做決定時，腦中的念頭互相拔河：</p>'+(a.cand.length?a.cand.map(function(c,i){return'<div class="cd'+(i?"":" win")+'"><span>'+ACTN[c.k]+(c.b?"・"+nm(c.b):c.k==="round"||c.k==="foe"||c.k==="help"?"・"+ROOMS[c.room].n:"")+'</span><i><b style="width:'+clamp(c.s/mx*100,3,100)+'%"></b></i></div>';}).join(""):'<p class="em">腦袋目前是空的。</p>');}
   if(tab==="grow"){var need=70+a.lv*55;h='<div class="cd win"><span>經驗</span><i><b style="width:'+clamp(a.xp/need*100,0,100)+'%"></b></i></div>'+Object.keys(TRN).map(function(k){var o=C.tr[k],d=Math.round(a.tr[k]-o);return'<div class="cd"><span>'+TRN[k]+'</span><i><b style="width:'+a.tr[k]+'%"></b></i><em>'+(d?(d>0?"▲":"▼")+Math.abs(d):"－")+"</em></div>";}).join("")+'<p class="em">▲▼ 是和第一天相比的變化。每天的經歷會改變個性。</p>';}
@@ -1512,7 +1853,7 @@ function god(g,c){if(S.god<c||S.over)return;
   if(g==="pair"){aim={from:sel,c:c};tray(false);$("aim").hidden=false;$("aim").firstElementChild.textContent="要讓"+nm(sel)+"遇見誰？點下面的頭像";return;}
   S.god-=c;S.stat.god++;sfx("god");
   if(g==="gift")godGift(sel);if(g==="foe"){var r=roomIdOf(A[sel])||CAST[sel].room;if(ROOMS[r].stair)r=CAST[sel].room;spawnFoe(null,r);log("天上掉下一件鳥事，正中"+ROOMS[r].n+"。",2,[sel]);if(A[sel].act&&!A[sel].conv&&!A[sel].lift&&A[sel].act.k!=="broken")A[sel].act=null;}
-  if(g==="idle")godIdle();if(g==="dark")godDark();if(g==="pot")godPot();if(!wide())tray(false);hud();}
+  if(g==="idle")godIdle();if(g==="dark")godDark();if(g==="pot")godPot();if(g==="fire")godFire();if(!wide())tray(false);hud();}
 function tapAvatar(id){
   if(aim){var f=aim.from,c=aim.c;aim=null;$("aim").hidden=true;if(id===f)return;
     if(A[id].out||A[f].out){toast(nm(A[id].out?id:f)+"現在不在醫院。");return;}
@@ -1545,7 +1886,7 @@ function autoTick(){clearTimeout(AUTO.t);var b=$("nx");if(!b||!S.over||$("mo").h
 /* 院內日報 */
 function modal(h){$("mo").innerHTML='<div class="sheet">'+h+"</div>";$("mo").hidden=false;$("mo").firstElementChild.scrollTop=0;}
 function showPaper(){if(PL.id)leavePlace();cloudSave();var P=S.paper,h=P.hd[0];sfx("album");
-  modal('<div class="np"><div class="mast"><small>第 '+P.day+" 天晚報</small><h2>雪漢院內日報</h2><small>天氣　"+wxText(wxNow())+"</small></div>"+(h?'<div class="hl">'+(h.who.length?'<div class="hi">'+h.who.slice(0,3).map(function(i){return'<img alt="'+nm(i)+'" src="'+ASSETS.P[i]+'">';}).join("")+"</div>":"")+"<h3>"+esc(h.t)+"</h3></div>":"<h3>平靜的一天，沒有人敢說出口。</h3>")+
+  modal('<div class="np"><div class="mast"><small>第 '+P.day+" 天晚報</small><h2>雪漢院內日報</h2><small>天氣　"+wxText(wxNow())+(fesF()&&S.fes!=="week"?"　"+fesF().n+"特刊":"")+"</small></div>"+(h?'<div class="hl">'+(h.who.length?'<div class="hi">'+h.who.slice(0,3).map(function(i){return'<img alt="'+nm(i)+'" src="'+ASSETS.P[i]+'">';}).join("")+"</div>":"")+"<h3>"+esc(h.t)+"</h3></div>":"<h3>平靜的一天，沒有人敢說出口。</h3>")+
   "<ul>"+P.hd.slice(1).map(function(e){return"<li><b>"+clock(e.m)+"</b>"+esc(e.t)+"</li>";}).join("")+"</ul>"+(P.grow.length?"<h4>今天有點不一樣的人</h4><div class='gr'>"+P.grow.map(function(g){return'<p><img alt="" src="'+ASSETS.H[g.id]+'"><span><b>'+nm(g.id)+"</b>"+(g.up?"升到 Lv."+g.lv+"　":"")+g.ch.map(function(c){return(c[1]>0?"更":"比較不")+TRN[c[0]]+"了";}).join("、")+"</span></p>";}).join("")+"</div>":"")+
   (P.love&&P.love.length?"<h4>交往中的兩個人</h4><div class='gr'>"+P.love.map(function(l){return'<p><img alt="" src="'+ASSETS.H[l[0]]+'"><img alt="" src="'+ASSETS.H[l[1]]+'"><span><b>'+nm(l[0])+" ♥ "+nm(l[1])+"</b>交往第 "+l[2]+" 天，"+(l[3]?l[3]+" 個人知道":"還沒有人知道")+"</span></p>";}).join("")+"</div>":"")+'<div class="nu">'+[["解決鳥事",P.stat.foe],["互相幫忙",P.stat.help],["聊天",P.stat.talk],["吵架",P.stat.argue],["天意",P.stat.god]].map(function(n){return"<div><b>"+n[1]+"</b>"+n[0]+"</div>";}).join("")+'</div></div><label class="au"><input type="checkbox" id="au"'+(AUTO.on?" checked":"")+'>自動換日，放著就會一直演下去</label><button class="lk" id="rd">看這一天的完整故事</button><button class="big" id="nx">迎接第 '+(P.day+1)+" 天</button>");
   $("au").onchange=function(){autoSet(this.checked);AUTO.left=8;autoTick();};AUTO.left=8;autoTick();
@@ -1583,12 +1924,13 @@ var GUIDE=[
  {h:"懂：人物卡會告訴你他在想什麼",f:{r:"st4",x:-75,w:105,m:[["doc",87,"sad"]]},t:"理智、飽足、精神、社交會影響他接下來做什麼。理智見底時，他會去樓梯間坐著，等人來陪。",
   l:[["現在","他在哪裡，剛剛聊了什麼"],["好感","他心裡的排名，第一名有愛心"],["腦內","上一次做決定時，哪個念頭贏了"],["成長","等級，還有個性的變化"],["日誌","他記得的事"]]},
  {h:"逛：黃色門牌的地點可以進去",f:{r:"cafe",m:[["it",26,"talk",1,1],["maid",52,"happy",-1]]},t:"咖啡廳、員工餐廳、福利社都能點進去。你會扮演目前跟隨的人，可以和店家閒聊、稱讚、打聽喜好，也能買東西送人。送對喜好、送對天氣，好感加得多；一直送同一樣會被嫌。"},
+ {h:"節慶與感情考驗",f:{r:"garden",w:105,m:[["cup",30,"happy",1],["nurse",56,"happy",1],["it",80,"happy",-1]]},t:"遇到跨年、春節、情人節、中秋等節日，醫院會有裝飾和特別活動，跨年夜還有倒數和煙火。平常的晚上，也能用天意放煙火。交往中的人偶爾會遇到「感情考驗」，當天讓他們多聊幾句或送個禮就能過關，太冷淡就有分手的危險。每個角色的屬性、節慶和生理期，都能在設定的「遊戲參數」調整。"},
  {h:"告白：好感夠高就能說出口",f:{r:"garden",w:105,m:[["nurse",38,"happy",1],["yellow",66,"happy",-1]]},t:"人物卡的「好感」裡，夠熟的人旁邊會出現告白按鈕，在店裡也可以直接說。對方對他的好感越高越容易成功，不限性別，店家人物也可以。大家也會自己告白。成為情侶後，消息會在交情好的人之間慢慢傳開。"},
  {h:"海王模式：藏得好，就能一直藏",f:{r:"tea",w:105,m:[["nurse",24,"stand",1],["cup",52,"sad",1],["doc",80,"stand",-1]]},t:"在設定裡開啟後，有對象的人也能再告白。同時兩位是見習海王或海后，三位以上就是正式的。注意「風聲」：兩位對象同處一室、被人看到約會、送兩人同一款禮物，風聲都會變大。被對象知道就是東窗事發，修羅場上只能選一位。想撐久一點，可以花天意低調一天。"},
  {h:"天氣：外面的事會跑進來",f:{r:"garden",w:105,m:[["doc",50,"happy"]]},t:"第一天用你所在地的實際天氣，之後依序用預報。下雨、打雷、炎熱、寒冷、颳風會改變大家的心情和去處，也有只在特定天氣發生的名場面。有飛機飛過時可以點它許願。"},
  {h:"鳥事：會消耗理智的怪物",f:{r:"nurse",w:212,f:[["chili",58],["ceo",166,0,0,18]],m:[["nurse",38,"work",1,1],["rock",142,"work",1,1],["sw",190,"work",-1,0]]},t:"急件、便利貼、評鑑會自己走進來，頭上的橘條是剩餘體力。房間的主人會處理，熱心的同事會來幫忙。長官級的很難纏，人多比較快。"}
 ];
-var GODS=[["送一杯珍奶",2,{r:"diet",x:20,w:62,m:[["diet",30,"happy"]]},"補理智。熱心的人可能轉送給更累的人"],["牽線",2,{r:"tea",x:20,w:62,m:[["aunt",18,"talk",1,1],["it",44,"stand",-1]]},"讓他忽然想去找某個人"],["丟一件鳥事",1,{r:"ice",x:20,w:62,f:[["natto",42]],m:[["ice",16,"work",1,1]]},"看看誰會來幫忙"],["說「今天好閒」",2,{r:"pink",x:10,w:62,f:[["chili",12],["shiitake",31],["stamp",50]]},"醫院禁語，鳥事一次來五件"],["停電",3,{r:"it",x:0,w:62,dark:1,m:[["yellow",20,"work",1,1],["it",44,"work",-1,1]]},"全院關燈，等人搶修"],["煮火鍋",4,{r:"food",x:4,w:62,pot:24,m:[["diet",12,"happy"],["cup",50,"happy",-1]]},"把大家叫到餐廳，補飽足和社交"]];
+var GODS=[["送一杯珍奶",2,{r:"diet",x:20,w:62,m:[["diet",30,"happy"]]},"補理智。熱心的人可能轉送給更累的人"],["牽線",2,{r:"tea",x:20,w:62,m:[["aunt",18,"talk",1,1],["it",44,"stand",-1]]},"讓他忽然想去找某個人"],["丟一件鳥事",1,{r:"ice",x:20,w:62,f:[["natto",42]],m:[["ice",16,"work",1,1]]},"看看誰會來幫忙"],["說「今天好閒」",2,{r:"pink",x:10,w:62,f:[["chili",12],["shiitake",31],["stamp",50]]},"醫院禁語，鳥事一次來五件"],["停電",3,{r:"it",x:0,w:62,dark:1,m:[["yellow",20,"work",1,1],["it",44,"work",-1,1]]},"全院關燈，等人搶修"],["放煙火",3,{r:"garden",x:20,w:62,m:[["nurse",16,"happy",1],["yellow",44,"happy",-1]]},"大家上頂樓抬頭看，心情變好，情侶更親近"],["煮火鍋",4,{r:"food",x:4,w:62,pot:24,m:[["diet",12,"happy"],["cup",50,"happy",-1]]},"把大家叫到餐廳，補飽足和社交"]];
 var COMBO=[[{r:"rock",wet:1,m:[["aunt",30,"work",1,1]],f:[["ceo",84,0,1]]},"阿姨剛拖好的地板，長官看到會繞路。"],[{r:"diet",f:[["tiger",34,0,1],["stamp",84,.3,1]]},"營養師餓過頭又沒理智，會變成老虎，把鳥事嚇跑。"],[{r:"cup",pill:1,m:[["cup",28,"happy"]],f:[["folder",76,.5,1]]},"藥師打翻藥丸，同一層的鳥事會滑倒。"]];
 function showGuide(){
   modal('<div class="hd"><h2>玩法說明</h2><p>一句話：你是醫院的天花板，負責看，偶爾手滑。</p></div>'+GUIDE.map(function(s,i){return'<section class="gd"><canvas data-g="'+i+'" role="img" aria-label="'+s.h+'"></canvas><h3>'+s.h+"</h3><p>"+s.t+"</p>"+(s.l?"<dl>"+s.l.map(function(l){return"<div><dt>"+l[0]+"</dt><dd>"+l[1]+"</dd></div>";}).join("")+"</dl>":"")+"</section>";}).join("")+
@@ -1599,23 +1941,22 @@ function showAlbum(){var got=ALBUM.filter(function(s){return S.seen[s[0]];}).len
   modal(bookTabs("a")+'<div class="hd"><p>已收錄 '+got+" / "+ALBUM.length+"　"+'兩個人越熟，越容易發生。用「牽線」可以加快。</p></div><div class="al">'+ALBUM.map(function(s){s=sceneOf(s);var o=S.seen[s[0]],p=s[1].split("-");return'<button data-s="'+s[0]+'"'+(o?"":" disabled")+">"+(o?'<img alt="" src="'+ASSETS.H[p[0]]+'"><img alt="" src="'+ASSETS.H[p[1]]+'"><b>'+s[3]+"</b>":'<b class="q">？？？</b>')+"</button>";}).join("")+'</div><button class="big" id="cl">回到醫院</button>');
   bindTabs();$("cl").onclick=closeM;$("mo").querySelectorAll("[data-s]").forEach(function(b){b.onclick=function(){var s=sceneOf(ALBUM.filter(function(x){return x[0]===b.dataset.s;})[0]);
     modal('<div class="hd"><h2>'+esc(s[3])+"</h2><p>第 "+S.seen[s[0]]+' 天</p></div><div class="ch lg">'+s[4].split("|").map(function(l){var i=l.indexOf(":"),w=l.slice(0,i);return'<p><img alt="" src="'+ASSETS.H[w]+'"><span><b style="color:'+CAST[w].c+'">'+nm(w)+"</b>"+esc(l.slice(i+1))+"</span></p>";}).join("")+'</div><button class="big" id="bk">回收藏</button>');$("bk").onclick=showAlbum;};});}
-function showMenu(){modal('<div class="hd"><h2>院務設定</h2></div><div class="mn"><button id="m4" class="hi2"><canvas id="mc1"></canvas>玩法說明</button><button id="m5" class="hi2"><canvas id="mc2"></canvas>故事簿</button><button id="m1">'+(SND.on?"關閉聲音":"開啟聲音")+'</button><button id="m2">'+($("auto").classList.contains("on")?"關閉自動導播":"開啟自動導播")+'</button><button id="m8">'+(AUTO.on?"關閉自動換日":"開啟自動換日")+'</button><button id="m0">'+(SEA.on?"關閉海王模式":"開啟海王模式（可以有多位對象）")+'</button><button id="m6">'+(WX.on?"關閉實際天氣":"使用實際天氣")+'</button><button id="m9">下載完整故事（HTML）</button><button id="m7">進度檔：下載或讀取</button><button id="m3">重新開院（清除存檔）</button></div>'+'<p class="em">'+wxInfo()+"</p><p class='em'>"+CLOUD.msg+CLOUD.script+"</p>"+'<p class="ver">'+VER+'</p><button class="big" id="cl">回到醫院</button>');
+function showMenu(){modal('<div class="hd"><h2>院務設定</h2></div><div class="mn"><button id="m4" class="hi2"><canvas id="mc1"></canvas>玩法說明</button><button id="m5" class="hi2"><canvas id="mc2"></canvas>故事簿</button><button id="mP">遊戲參數：節慶、生理期、角色屬性</button><button id="mM">背景音樂：試聽與選曲</button><button id="m1">'+(SND.on?"關閉聲音":"開啟聲音")+'</button><button id="m2">'+($("auto").classList.contains("on")?"關閉自動導播":"開啟自動導播")+'</button><button id="m8">'+(AUTO.on?"關閉自動換日":"開啟自動換日")+'</button><button id="m0">'+(SEA.on?"關閉海王模式":"開啟海王模式（可以有多位對象）")+'</button><button id="m6">'+(WX.on?"關閉實際天氣":"使用實際天氣")+'</button><button id="m9">下載完整故事（HTML）</button><button id="m7">進度檔：下載或讀取</button><button id="m3">重新開院（清除存檔）</button></div>'+'<p class="em">'+wxInfo()+"</p><p class='em'>"+CLOUD.msg+CLOUD.script+"</p>"+'<p class="ver">'+VER+'</p><button class="big" id="cl">回到醫院</button>');
   fig($("mc1"),{r:"diet",x:30,w:52,m:[["diet",26,"happy"]]});fig($("mc2"),{r:"tea",x:22,w:52,m:[["aunt",15,"talk",1,1],["it",38,"stand",-1]]});$("m4").onclick=showGuide;$("m5").onclick=function(){bkWho=null;showStory();};
   $("cl").onclick=closeM;$("m1").onclick=function(){SND.set(!SND.on);showMenu();};$("m2").onclick=function(){$("auto").click();showMenu();};
-  $("m0").onclick=function(){seaSet(!SEA.on);showMenu();};$("m8").onclick=function(){autoSet(!AUTO.on);showMenu();};
+  $("mP").onclick=function(){showParams();};$("mM").onclick=showMusic;$("m0").onclick=function(){seaSet(!SEA.on);showMenu();};$("m8").onclick=function(){autoSet(!AUTO.on);showMenu();};
   $("m6").onclick=function(){wxSet(!WX.on);showMenu();};$("m7").onclick=showSave;$("m9").onclick=saveStory;
   $("m3").onclick=function(){if(this.dataset.y){if(PL.id)leavePlace();newGame();save();select(null);lines=[];closeM();toast("醫院重新開張，人力依然補充中。");}else{this.dataset.y=1;this.textContent="再按一次，全部重來";}};}
 function showSave(){modal('<div class="hd"><h2>進度檔</h2><p>這一局的好感、故事和收藏都在裡面。換裝置或想留住某個結局時用。</p></div><div class="mn"><button id="s1">下載進度檔</button><button id="s2">讀取進度檔</button><button id="s3">複製進度碼</button></div><input type="file" id="s4" accept=".json,application/json" hidden><label class="pst">貼上進度碼<textarea id="s5" rows="3"></textarea></label><button class="lk" id="s6">用這段進度碼讀取</button><p class="em">讀取後會取代目前的進度，建議先下載一份。</p><button class="big" id="cl">回到醫院</button>');
   $("cl").onclick=closeM;$("s1").onclick=saveFile;$("s2").onclick=function(){$("s4").click();};$("s4").onchange=function(){var f=this.files[0];if(f&&f.size<4e6)f.text().then(readSave);};$("s3").onclick=function(){try{navigator.clipboard.writeText(saveText()).then(function(){toast("進度碼已複製，貼到記事本保存。");},function(){toast("複製失敗，請改用下載。");});}catch(e){toast("複製失敗，請改用下載。");}};$("s6").onclick=function(){if($("s5").value.trim())readSave($("s5").value);};}
-function closeM(){$("mo").hidden=true;last=performance.now();if(S.over)showPaper();}
+function closeM(){BGM.pre=null;$("mo").hidden=true;last=performance.now();if(S.over)showPaper();}
 /* ---------- 聲音：音效＋簡單的 8-bit 背景音樂 ---------- */
 var SND={on:true,ac:null,set:function(o){this.on=o;try{localStorage.setItem("kaobeiGodSnd",o?"1":"0");}catch(e){}if(this.ac)this.m.gain.value=o?.5:0;},
  boot:function(){if(this.ac)return;try{var C=window.AudioContext||window.webkitAudioContext;this.ac=new C();this.m=this.ac.createGain();this.m.gain.value=this.on?.5:0;this.m.connect(this.ac.destination);this.nt=this.ac.currentTime+.2;this.i=0;}catch(e){this.ac=null;}},
  n:function(f,t,d,v,w){var a=this.ac,o=a.createOscillator(),g=a.createGain();o.type=w||"square";o.frequency.value=f;g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g);g.connect(this.m);o.start(t);o.stop(t+d+.02);},
- bgm:function(){if(!this.ac||!this.on||!playing||document.hidden){if(this.ac)this.nt=this.ac.currentTime+.1;return;}var tired=S.avg<48,late=S.min>1050,bt=late?.3:tired?.27:.22,CH4=late?[[220,262,330],[175,220,262],[196,247,294],[165,196,247]]:[[262,330,392],[220,262,330],[175,220,262],[196,247,294]];
-  while(this.nt<this.ac.currentTime+.35){var i=this.i++,c=CH4[(i>>4)%4],s=i%16;if(s%4===0)this.n(c[0]/2,this.nt,.3,.07,"triangle");if([0,3,6,8,11,14].indexOf(s)>=0)this.n(c[(i*5+(i>>4))%3]*(s>7?2:1),this.nt,.2,.022,late?"triangle":"square");if(!late&&s%8===4)this.n(1900,this.nt,.03,.008);this.nt+=bt;}}};
+ bgm:bgmTick};
 function sfx(k,i){var a=SND.ac;if(!a||!SND.on)return;var t=a.currentTime;function q(l,d,v,w){l.forEach(function(f,j){SND.n(f,t+j*d,d*1.7,v,w);});}
-  if(k==="pop")q([300+(i||0)*38],.05,.045,"triangle");if(k==="hit")q([170,120],.05,.05);if(k==="win")q([523,659,784],.06,.05);if(k==="up")q([392,523,659,784,1047],.07,.055);if(k==="album")q([659,784,988,1319],.1,.05,"triangle");if(k==="god")q([880,1175,1760],.06,.045,"triangle");if(k==="roar")q([140,110,90,70],.1,.09,"sawtooth");}
+  if(k==="pop")q([300+(i||0)*38],.05,.045,"triangle");if(k==="hit")q([170,120],.05,.05);if(k==="win")q([523,659,784],.06,.05);if(k==="up")q([392,523,659,784,1047],.07,.055);if(k==="album")q([659,784,988,1319],.1,.05,"triangle");if(k==="god")q([880,1175,1760],.06,.045,"triangle");if(k==="boom"&&a){var b0=a.createBufferSource(),bf=a.createBuffer(1,a.sampleRate*.5|0,a.sampleRate),bd=bf.getChannelData(0);for(var z=0;z<bd.length;z++)bd[z]=(Math.random()*2-1)*Math.pow(1-z/bd.length,3);var lp=a.createBiquadFilter(),bg=a.createGain();lp.type="lowpass";lp.frequency.value=700;bg.gain.value=.28;b0.buffer=bf;b0.connect(lp);lp.connect(bg);bg.connect(SND.m);b0.start();}if(k==="whiz")q([700,900,1150,1450],.05,.012,"sine");if(k==="roar")q([140,110,90,70],.1,.09,"sawtooth");}
 /* ---------- 手勢：拖曳、縮放、點人 ---------- */
 var P={},moved=0,pd=0;
 cv.addEventListener("pointerdown",function(e){cv.setPointerCapture(e.pointerId);P[e.pointerId]={x:e.clientX,y:e.clientY};moved=Object.keys(P).length>1?99:0;pd=0;});
@@ -1652,7 +1993,7 @@ function loop(t){requestAnimationFrame(loop);var rt=Math.min(.1,Math.max(0,(t-la
   if(run){var q=rt*speed;while(q>0&&!S.over){var d=Math.min(.05,q);step(d);q-=d;}if(!S.over)stepConvs(rt,speed);mono(rt);}
   camera(rt);draw(run?rt:0);SND.bgm();uiT-=rt;if(uiT<=0&&playing){uiT=.25;hud();}
   svT+=rt;if(svT>15&&playing&&!S.over){svT=0;save();if((loop.n=(loop.n||0)+1)%8===0)cloudSave();}}
-function start(){var nv=nameClean($("nick").value),same=nv===NAME&&nv;nameSet(nv);playing=true;autoLock();wxFetch();cloudLogin(same?"沿用上次":nv?"玩家輸入":"自動取名");SND.boot();$("title").hidden=true;document.body.classList.add("play");strip();resize();overview();hands=0;if(S.over)showPaper();else if(!sel&&!localHint())$("hint").hidden=false;}
+function start(){var nv=nameClean($("nick").value),same=nv===NAME&&nv;nameSet(nv);playing=true;autoLock();wxFetch();cloudLogin(same?"沿用上次":nv?"玩家輸入":"自動取名");SND.boot();$("title").hidden=true;document.body.classList.add("play");strip();resize();overview();hands=0;if(S.over)showPaper();else if(!sel&&!localHint()){$("hint").hidden=false;setTimeout(function(){$("hint").hidden=true;},14000);}}
 function localHint(){try{var h=localStorage.getItem("kaobeiGodHint");localStorage.setItem("kaobeiGodHint","1");return h;}catch(e){return 0;}}
 function boot(d){
   drawBuilding();NPCS.forEach(function(i){var m=man(i,"stand",0),c=mk(104,104),g=c.getContext("2d");g.imageSmoothingEnabled=false;g.drawImage(m,6,2,26,26,0,0,104,104);ASSETS.H[i]=c.toDataURL();c=mk(CW*6,CH*6);g=c.getContext("2d");g.imageSmoothingEnabled=false;g.drawImage(m,0,0,CW*6,CH*6);ASSETS.P[i]=c.toDataURL();});

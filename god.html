@@ -541,13 +541,14 @@ tool:function(r,b){for(var i=0;i<3;i++){r(8+i*9,2,2,34,"#c08a50");r(5+i*9,1,8,6,
 </script>
 <script>
 /* ===== 模擬核心：不串 AI，全部是「需求 × 個性 × 關係 × 記憶」算出來的 ===== */
-var VER="ver.20270101.D",KEY="kaobeiGod";
+var VER="ver.20270101.E",KEY="kaobeiGod";
 var DAY0=480,DAY1=1320,MPS=4.2; /* 08:00–22:00，每秒 4.2 遊戲分鐘 */
 var S=null,A={},rnd=Math.random;
 function pick(a){return a[rnd()*a.length|0];}
 function clamp(v,a,b){return v<a?a:v>b?b:v;}
 function pk(a,b){return a<b?a+"-"+b:b+"-"+a;}
-function nm(id){return CAST[id].n;}
+/* 旁白、聲音沒有對應的角色，不能讓查名字出錯 */
+function nm(id){return CAST[id]?CAST[id].n:id==="_"||id==="!"||!id?"旁白":String(id);}
 function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c];});}
 /* 好感是單向的：aff(a,b) 是 a 對 b。越高越難再加；雙方增減略有不同，排名才會有起伏 */
 function aff(a,b){var v=S.aff[a+">"+b];return v===undefined?20:v;}
@@ -1213,7 +1214,8 @@ function drawPlace(rt,now){
 }
 /* ---------- 操作面板 ---------- */
 function enterPlace(id){if(aim)return;PL.id=id;PL.item=null;PL.to=PINFO[id].staff[0];PL.h="";if(typeof tray==="function")tray(false);$("hint").hidden=true;document.body.classList.add("inplace");$("card").hidden=true;$("pl").hidden=false;callIn();placeUi(true);}
-function leavePlace(){if(ROOMS[PL.id]&&ROOMS[PL.id].town)LOC=PL.id;var a=sel&&A[sel];if(a&&a.act&&a.act.k==="shopgo")a.act=null;PL.id=null;document.body.classList.remove("inplace");$("pl").hidden=true;CK="";if(sel){card(true);cam.tz=followZ();}else overview();}
+function leavePlace(){/* 離開就是回到醫院：院外場所不再停在門口，扮演的人也走回崗位 */
+  var R=ROOMS[PL.id],far=!!R&&R.f===6,a=sel&&A[sel],who=sel;LOC=null;moSkip=S.mo;if(a&&a.act&&a.act.k==="shopgo")a.act=null;PL.id=null;document.body.classList.remove("inplace");$("pl").hidden=true;CK="";if(far){if(a&&!a.out&&!a.conv&&!a.act)goPost(who);ovY=fy(4);select(null);}else if(sel){card(true);cam.tz=followZ();}else overview();}
 /* 讓扮演的人走過來 */
 function callIn(){var a=sel&&A[sel];if(!a||a.out||a.tiger||a.conv||a.lift||a.act&&["shopgo","broken","deliver"].indexOf(a.act.k)>=0)return;a.path=[];a.act=null;begin(a,{k:"shopgo",room:PL.id,x:ROOMS[PL.id].x+22+rnd()*12,dur:1e6});}
 function meState(){if(!sel)return["先從下面選一個人扮演",0];var a=A[sel];if(a.out)return[nm(sel)+(a.inT>0?"還沒上班":"已經下班了")+"，換個人吧",0];if(roomIdOf(a)!==PL.id)return[a.tiger?"他現在是老虎，不方便":a.act&&a.act.k==="broken"?nm(sel)+"需要坐一下":a.act&&a.act.k==="deliver"?nm(sel)+"正在送東西":nm(sel)+"正在走過來…",0];if(a.path.length)return[nm(sel)+"走進來了",0];if(a.conv)return[nm(sel)+"正在說話",0];return["",1];}
@@ -1228,7 +1230,7 @@ function itemIcon(k){if(itemIcon[k])return itemIcon[k];var I=ITEMS[k],c=mk(16,16
   return itemIcon[k]=c.toDataURL();}
 function placeUi(force){
   if(!PL.id)return;if(sel&&!meState()[1])callIn();/* 剛剛在忙的人，忙完就會過來 */var I=PINFO[PL.id],m=meState(),h="",ok=m[1],here=(PL.who||[]).map(function(w){return w.id;}).filter(function(i){return i!==sel;});I.staff.forEach(function(i){if(!A[i].away&&here.indexOf(i)<0)here.unshift(i);});if(PL.to&&here.indexOf(PL.to)<0||!PL.to&&here.length)PL.to=here[0]||null;
-  h='<div class="ph"><div><h2>'+I.n+"</h2><p>"+I.d+'</p></div><button id="pX">'+(ROOMS[PL.id].town?"回到街上":"回到大樓")+'</button></div>';
+  h='<div class="ph"><div><h2>'+I.n+"</h2><p>"+I.d+'</p></div><button id="pX">'+"回到醫院"+'</button></div>';
   h+='<div class="me">'+(sel?'<img alt="" src="'+ASSETS.H[sel]+'"><span>你現在是<b>'+nm(sel)+"</b></span><em>$"+(A[sel].cash|0)+"</em>":"")+(m[0]?'<p class="wait">'+m[0]+"</p>":"")+"</div>";
   if(PL.item){var T=ITEMS[PL.item];h+='<div class="buy"><p><img class="it" alt="" src="'+itemIcon(PL.item)+'"><b>'+T.n+"</b>要給誰？</p>"+(T.d?'<div class="opt">'+(PL.item==="black"?"":SUGAR.map(function(t,n){return'<button data-sug="'+n+'" aria-pressed="'+(PL.op.s===n)+'">'+t+"</button>";}).join(""))+'</div><div class="opt">'+ICEL.map(function(t,n){return'<button data-icl="'+n+'" aria-pressed="'+(PL.op.i===n)+'">'+t+"</button>";}).join("")+"</div>":"")+"<div class='wf'>"+[sel].concat(here,ALL.filter(function(i){return i!==sel&&here.indexOf(i)<0;})).filter(function(i){return i&&!A[i].out;}).map(function(i){return'<button data-give="'+i+'"><img alt="" src="'+ASSETS.H[i]+'"><b>'+(i===sel?"自己":here.indexOf(i)>=0?"在這裡":"")+"</b></button>";}).join("")+'</div><button class="lk" id="pC">先不買</button></div>';}
   else{h+='<p class="hn">'+(here.length?"在場 "+here.length+" 人：點頭像選要跟誰說話":"現在沒有其他人在這裡")+'</p><div class="to">'+here.map(function(i){return'<button data-to="'+i+'" aria-pressed="'+(PL.to===i)+'"><img alt="" src="'+ASSETS.H[i]+'">'+nm(i)+"</button>";}).join("")+"</div>";
@@ -2449,7 +2451,7 @@ ctNo=function(){return(S.ctn||0)+1;};
 <script>
 /* ===== 散場：特殊場景待太久會自己離開，也可以由玩家解散 =====
    以前停留時間只在「沒說話」時倒數，包廂裡一直聊天就一直走不了；現在改看遊戲時鐘。 */
-var STAY={ktv:105,dkroom:75},SPOT={ktv:"ktv",dark:"dkroom"}; /* 最長停留（遊戲分鐘） */
+var STAY={ktv:105,dkroom:75,cafe:70,eat:80,snack:60},SPOT={ktv:"ktv",dark:"dkroom"}; /* 最長停留（遊戲分鐘） */
 /* 回到自己的工作崗位；下班時間後就讓他自己決定去哪 */
 function goPost(i){var q=A[i];q.path=[];q.act=null;if(!q.npc&&S.min<1060)begin(q,{k:"work",room:CAST[i].room,dur:8});}
 function inPlaceMe(i){return typeof PL!=="undefined"&&PL.id&&typeof sel!=="undefined"&&sel===i;}
@@ -2650,7 +2652,7 @@ function say(t,w){tq=[[t,w]];clearTimeout(toast.h);nextToast();}
 function nextToast(){var q=tq.shift(),e=$("toast");if(!q){toast.on=0;e.classList.remove("on");return;}toast.on=1;e.innerHTML=(q[1]?'<img alt="" src="'+ASSETS.H[q[1]]+'">':"")+"<span>"+esc(q[0])+"</span>";e.dataset.who=q[1]||"";e.classList.add("on");toast.h=setTimeout(nextToast,2900);}
 function hud(){if(hud.d!==S.d0+S.day){hud.d=S.d0+S.day;var di=dayInfo();$("dt").textContent=di.s;if(playing){clearTimeout(hud.t);hud.t=setTimeout(dateSay,900);}/* 等開場訊息過去，再報今天的日期和幹話 */}$("day").textContent="第 "+S.day+" 天";$("clk").textContent=clock(S.min);var w=wxNow();if(hud.k!==w.k){hud.k=w.k;$("wxi").src=WXI[w.k];}$("wxt").textContent=(S.wt.hot?"炎熱":S.wt.cold&&w.k!=="rain"?"寒冷":w.text)+" "+Math.round(w.temp)+"°";$("gp").textContent=S.god|0;$("gods").querySelectorAll("button").forEach(function(b){b.disabled=S.god<+b.dataset.c||((b.dataset.g==="gift"||b.dataset.g==="pair"||b.dataset.g==="foe")&&(!sel||A[sel].out));});rings();card();locUi();if(PL.id)placeUi();$("cfb").hidden=!S.cf&&!(S.duel&&!S.duel.wait);$("cfX").hidden=!S.cf;if(S.duel&&!S.duel.wait)$("cfb").firstElementChild.textContent=nm(S.duel.x)+"的修羅場：大家正在趕過去";if(S.cf)$("cfb").firstElementChild.textContent=cfText();}
 /* 天意 */
-function god(g,c){if(S.god<c||S.over)return;
+function god(g,c){if(S.god<c||S.over||(!sel||A[sel].out)&&["gift","pair","foe"].indexOf(g)>=0)return;
   if(g==="pair"){aim={from:sel,c:c};tray(false);$("aim").hidden=false;$("aim").firstElementChild.textContent="要讓"+nm(sel)+"遇見誰？點下面的頭像";return;}
   S.god-=c;S.stat.god++;sfx("god");
   if(g==="gift")godGift(sel);if(g==="foe"){var r=roomIdOf(A[sel])||CAST[sel].room;if(ROOMS[r].stair)r=CAST[sel].room;spawnFoe(null,r);log("天上掉下一件鳥事，正中"+ROOMS[r].n+"。",2,[sel]);if(A[sel].act&&!A[sel].conv&&!A[sel].lift&&A[sel].act.k!=="broken")A[sel].act=null;}
@@ -2734,7 +2736,7 @@ var GUIDE=[
  {h:"懂：人物卡會告訴你他在想什麼",f:{r:"st4",x:-75,w:105,m:[["doc",87,"sad"]]},t:"理智、飽足、精神、社交會影響他接下來做什麼。理智見底時，他會去樓梯間坐著，等人來陪。",
   l:[["現在","他在哪裡，剛剛聊了什麼"],["好感","他心裡的排名，第一名有愛心"],["腦內","上一次做決定時，哪個念頭贏了"],["成長","等級，還有個性的變化"],["日誌","他記得的事"]]},
  {h:"逛：黃色門牌的地點可以進去",f:{r:"cafe",m:[["it",26,"talk",1,1],["maid",52,"happy",-1]]},t:"咖啡廳、員工餐廳、福利社都能點進去。你會扮演目前跟隨的人，可以和店家閒聊、稱讚、打聽喜好，也能買東西送人。送對喜好、送對天氣，好感加得多；一直送同一樣會被嫌。"},
- {h:"街道：下方的地點列，點一下就到",f:{r:"ktv",m:[["cup",28,"happy",1],["pink",56,"happy",1],["yellow",84,"happy",-1]]},t:"主院旁邊多了一條街。畫面下方的地點列會顯示每個地方有幾個人，有事發生會亮紅點。也可以用手指左右拖曳。卡拉OK和小黑屋可以走進去；小黑屋的燈，你可以親手關掉。選了地點會列出現在有誰，按「解散」就能請大家回去上班。"},
+ {h:"街道：下方的地點列，點一下就到",f:{r:"ktv",m:[["cup",28,"happy",1],["pink",56,"happy",1],["yellow",84,"happy",-1]]},t:"主院旁邊多了一條街。畫面下方的地點列會顯示每個地方有幾個人，有事發生會亮紅點。也可以用手指左右拖曳。卡拉OK和小黑屋可以走進去；小黑屋的燈，你可以親手關掉。選了地點會列出現在有誰，按「解散」就能請大家回去上班。點畫面空白處或「主院」就回到醫院。"},
  {h:"極光：門外的人只聽得到聲音",f:{r:"motel",x:-8,w:134,motel:1},t:"點汽車旅館，可以幫兩個人訂房。同事去和情侶去，發生的事完全不一樣。鏡頭永遠停在門外，剩下的靠想像，而你的想像通常是錯的。"},
  {h:"歌唱大賽：每月一次，主管當評審",f:{r:"garden",m:[["cup",30,"happy",1],["pink",58,"happy",1],["it",84,"stand",-1]]},t:"每個月 15 日傍晚在頂樓。開場可以猜冠軍，猜對天意 +3。想幫誰，就多帶他去卡拉OK練唱、讓他心情好、人緣好。冠軍會戴皇冠一個月。"},
  {h:"節慶與感情考驗",f:{r:"garden",w:105,m:[["cup",30,"happy",1],["nurse",56,"happy",1],["it",80,"happy",-1]]},t:"遇到跨年、春節、情人節、中秋等節日，醫院會有裝飾和特別活動，跨年夜還有倒數和煙火。平常的晚上，也能用天意放煙火。交往中的人偶爾會遇到「感情考驗」，當天讓他們多聊幾句或送個禮就能過關，太冷淡就有分手的危險。每個角色的屬性、節慶和生理期，都能在設定的「遊戲參數」調整。"},
@@ -2785,16 +2787,16 @@ function tap(x,y){if(!playing)return;if(PL.id){placeTap(x,y);return;}
   if(!aim){var hitN=null;NPCS.forEach(function(i){if(A[i].away)return;var d=Math.hypot(sx(A[i].x)-x,(sy(fy(A[i].f)-20)-y)*.8);if(d<bd){bd=d;hitN=i;}});if(hitN){enterPlace(CAST[hitN].room);PL.to=hitN;return;}
     var MR=ROOMS.motel;if(!best&&x>sx(MR.x-4)&&x<sx(MR.x+122)&&y>sy(fy(6)-170)&&y<sy(fy(6)+4)){showMotel();return;}
     if(!best)for(var rk in PINFO){var r=ROOMS[rk];if(x>sx(r.x)&&x<sx(r.x+r.w)&&y>sy(fy(r.f)-FH-(r.f===6?20:0))&&y<sy(fy(r.f)+4)){enterPlace(rk);return;}}}
-  if(best){if(aim)tapAvatar(best);else if(best!==sel){lines=[];select(best);}}else if(sel&&!aim)select(null);else if(!sel){hands=0;dirT=0;if(!LOC)overview();}}
+  if(best){if(aim)tapAvatar(best);else if(best!==sel){lines=[];select(best);}}else if(sel&&!aim)select(null);else if(!sel){if(locNow())locGo("main");else{hands=0;dirT=0;overview();}}}
 /* ===== 街道的畫面與操作：地點列、建築、極光旅館、小黑屋與卡拉OK內部 ===== */
 /* ---------- 地點列：點一下，鏡頭就過去 ---------- */
-var LOC=null,LOCS=[["psy","治療室"],["main","主院"],["cafe","咖啡廳"],["ktv","卡拉OK"],["dark","小黑屋"],["motel","極光"]];
+var moSkip=null,LOC=null,LOCS=[["psy","治療室"],["main","主院"],["cafe","咖啡廳"],["ktv","卡拉OK"],["dark","小黑屋"],["motel","極光"]];
 function locBuild(){$("loc").innerHTML=LOCS.map(function(l){return'<button data-l="'+l[0]+'"><span>'+l[1]+'</span><em></em></button>';}).join("");}
 /* 目前鏡頭該停在哪個地點：玩家選的優先；沒選時，旅館有動靜就帶過去看 */
-function locNow(){if(sel)return A[sel].hide?"motel":null;return LOC||(S.mo&&S.mo.st>0&&$("auto").classList.contains("on")?"motel":null);}
+function locNow(){if(sel)return A[sel].hide?"motel":null;return LOC||(S.mo&&S.mo!==moSkip&&S.mo.st>0&&$("auto").classList.contains("on")?"motel":null);}
 function moWatch(){return!PL.id&&S.mo&&S.mo.st>0&&Math.abs(cam.x-ROOMS.motel.x-59)<90;}
 function locCam(id){var R=ROOMS[id],v=view(),m=id==="motel";cam.tz=clamp(Math.min(v.w/(m?164:132),v.h/(m?205:100)),1.4,5);cam.tx=R.x+R.w/2;cam.ty=fy(6)+(m?20:26)-v.h/2/cam.tz;}
-function locGo(id){if(PL.id)leavePlace();if(sel)select(null);LOC=id==="main"?null:id;hands=0;dirT=0;if(!LOC){ovY=fy(4);overview();}locUi();}
+function locGo(id){if(PL.id)leavePlace();if(sel)select(null);LOC=id==="main"?null:id;if(!LOC)moSkip=S.mo;/* 玩家選了主院，就不再把鏡頭拉回旅館 */hands=0;dirT=0;if(!LOC){ovY=fy(4);overview();}locUi();}
 function locUi(){var e=$("loc"),hide=!!sel||!!PL.id||!playing;if(e.hidden!==hide)e.hidden=hide;rosUi(hide);if(hide)return;var cur=locNow()||"main";
   e.querySelectorAll("button").forEach(function(b){var k=b.dataset.l,n=k==="main"?IDS.filter(function(i){var a=A[i];return!a.out&&(a.x<290&&a.x>-8||a.f!==6);}).length:whoN(k),hot=k==="motel"?S.mo&&S.mo.st>0:k==="ktv"?n>2:k==="dark"?S.dk>0:false;
     b.lastChild.textContent=n||"";b.setAttribute("aria-pressed",k===cur);b.classList.toggle("hot",!!hot&&k!==cur);});}

@@ -49,7 +49,8 @@ h2,h3,h4,p{margin:0}
 #gods{position:fixed;z-index:6;right:8px;bottom:calc(82px + env(safe-area-inset-bottom));width:min(330px,calc(100vw - 16px));background:var(--navy);padding:8px;display:grid;gap:4px}
 #gods button{display:grid;grid-template-columns:1fr auto;text-align:left;color:#fff;padding:7px 10px;background:#323c66;line-height:1.3;gap:0 8px}#gods button:disabled{opacity:.42}
 #gods small{font-weight:500;font-size:13px;color:#cbd4f0;grid-column:1}#gods em{font-style:normal;color:var(--sun);grid-row:1/3;grid-column:2;align-self:center;font-weight:900;font-size:18px}
-#aim,#hint{position:fixed;z-index:7;left:50%;transform:translateX(-50%);bottom:calc(88px + env(safe-area-inset-bottom));background:var(--sun);padding:8px 14px;font-weight:900;display:flex;gap:10px;align-items:center;width:max-content;max-width:94vw}
+#loc{position:fixed;z-index:3;left:0;right:0;bottom:calc(74px + env(safe-area-inset-bottom));display:flex;background:var(--navy);padding:4px 6px 0;gap:4px}#loc button{flex:1;display:flex;align-items:center;justify-content:center;gap:5px;color:#fff;background:#323c66;font-size:14px;white-space:nowrap;min-height:44px;position:relative}#loc em{font-style:normal;font-size:13px;color:var(--sun)}#loc [aria-pressed=true]{background:var(--teal)}#loc .hot::after{content:"";position:absolute;top:4px;right:4px;width:10px;height:10px;background:#ff4a5e}@media(min-width:900px){#loc{left:50%;right:auto;transform:translateX(-50%);width:560px}}
+#aim,#hint{position:fixed;z-index:7;left:50%;transform:translateX(-50%);bottom:calc(136px + env(safe-area-inset-bottom));background:var(--sun);padding:8px 14px;font-weight:900;display:flex;gap:10px;align-items:center;width:max-content;max-width:94vw}
 #hint{pointer-events:none;animation:bob 1s steps(2) infinite}@keyframes bob{50%{margin-bottom:6px}}
 #aim button{min-width:44px}
 </style>
@@ -98,7 +99,7 @@ h2,h3,h4,p{margin:0}
 .au{display:flex;align-items:center;gap:10px;min-height:44px;margin-top:10px;font-weight:700}.au input{width:24px;height:24px;accent-color:var(--teal)}
 .lv.no{background:#e3e7f5}.lv.no b{color:#5a5f7d}#cfb{position:fixed;z-index:5;top:calc(106px + env(safe-area-inset-top));left:50%;transform:translateX(-50%);width:max-content;max-width:94vw;background:#ff7d9c;color:#3b0a1a;font-weight:900;font-size:15px;display:flex;align-items:center;gap:12px;padding:0 6px 0 14px}#cfb button{padding:0 10px;text-decoration:underline;text-underline-offset:3px;white-space:nowrap}
 .sea{display:inline-block;background:var(--ink);color:var(--sun);font-weight:900;padding:4px 12px;margin-bottom:8px}.sus{display:grid;grid-template-columns:1fr auto;gap:4px 10px;align-items:center;background:#ffe0c2;padding:8px 10px;margin-bottom:8px;font-weight:700;font-size:15px}.sus i{grid-column:1;height:10px;background:#fff;display:block}.sus i b{display:block;height:100%;background:#e2552b}.sus button{grid-column:2;grid-row:1/3;background:var(--navy);color:#fff;padding:0 10px;font-size:14px}.sus button:disabled{opacity:.5}
-.sc.w{background:#ffe0c2}.pks{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:8px}.pks button{background:#ffe3ea;padding:10px 6px}.ach{padding:10px 12px;margin:6px 0 12px;background:#eef1f5;color:#5a6478}.ach.on{background:#ffe3ec;color:#8a2347}.ach b{display:block;font-size:16px}.ach span{font-size:13px}.pks .mp{image-rendering:pixelated}.pks img{display:block;height:130px;max-width:100%;object-fit:contain;margin:0 auto 6px}
+.sc.w{background:#ffe0c2}.pks{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:8px}.pks button{background:#ffe3ea;padding:10px 6px}.ach{padding:10px 12px;margin:6px 0 12px;background:#eef1f5;color:#5a6478}.ach.on{background:#ffe3ec;color:#8a2347}.ach b{display:block;font-size:16px}.ach span{font-size:13px}.nr2{color:#5a5f7d;font-weight:700}.lg .nr2{display:block;padding:6px 10px;background:#eef1f8}.sc.m{background:#e9e2ff}.bk2{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:8px 0}.bk2 button{padding:6px 2px;background:var(--mint);font-size:13px;line-height:1.25}.bk2 button:disabled{opacity:.35}.bk2 [aria-pressed=true]{background:#ff9dbb}.bk2 img{display:block;width:42px;height:42px;border-radius:50%;background:#fff;margin:0 auto 4px}.lk:disabled{opacity:.5}.pks .mp{image-rendering:pixelated}.pks img{display:block;height:130px;max-width:100%;object-fit:contain;margin:0 auto 6px}
 .tn{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:6px}.tn button{display:grid;grid-template-columns:44px 1fr;gap:10px;align-items:center;text-align:left;background:var(--mint);padding:8px;line-height:1.35}.tn i{font-style:normal;background:var(--teal);color:#fff;width:44px;height:44px;display:grid;place-items:center}.tn span{font-size:14px;font-weight:500}.tn b{display:block;font-size:17px;font-weight:900}.tn [aria-pressed=true]{background:var(--sun)}
 .vl,.sts label{display:flex;align-items:center;justify-content:space-between;gap:12px;font-weight:700;min-height:48px}.vl{margin-top:10px}.vl input{flex:1;max-width:260px;height:44px;accent-color:var(--teal)}.sth{font-size:19px;font-weight:900;margin-top:10px}.sts label{border-top:1px solid #dfe3f0}.sts select{font:700 16px/1.3 inherit;font-family:inherit;min-height:44px;padding:0 8px;border:2px solid #cfd6e6;background:#fff;color:var(--ink);max-width:56%}
 .pr{display:block;padding:8px 0;border-top:1px solid #dfe3f0;font-weight:700}.pr span{display:flex;justify-content:space-between}.pr em{font-style:normal;color:var(--teal)}.pr input{width:100%;height:36px;accent-color:var(--teal);display:block}.sts1 select{width:100%;font:700 16px/1.3 inherit;font-family:inherit;min-height:48px;padding:0 8px;border:2px solid #cfd6e6;background:#fff;color:var(--ink)}#mo h3.sth{margin-top:18px}
@@ -107,6 +108,7 @@ h2,h3,h4,p{margin:0}
 </style>
 <div id="cfb" class="px" hidden><span></span><button id="cfX">算了</button></div>
 <section id="pl" hidden aria-label="地點"></section>
+<div id="loc" hidden></div>
 <div id="dock"><div id="strip"></div><button id="god" class="px" aria-expanded="false"><span id="gp">6</span>天意</button></div>
 <style>
 #mo{position:fixed;z-index:10;inset:0;background:rgba(26,28,62,.72);display:grid;place-items:center;padding:12px}
@@ -445,7 +447,7 @@ var MANC={};
 function man(id,pose,f){var k=id+pose+f;return MANC[k]||(MANC[k]=drawMan(id,pose,f));}
 
 /* ===== 醫院剖面圖（1 單位 = 1 像素點） ===== */
-var WB=290,W=406,FH=66,TOP=84,GAP=26,LIFT=8,LW=26,RA=38,RB=145,RW=105,STX=254,STW=30;
+var XW=900,WB=290,W=406,FH=66,TOP=84,GAP=26,LIFT=8,LW=26,RA=38,RB=145,RW=105,STX=254,STW=30;
 var FLN=["頂樓","6F","5F","4F","3F","2F","1F","B1","B19"];
 function fy(i){return TOP+(i+1)*FH-4+(i===8?GAP:0);}
 var WH=fy(8)+22;
@@ -465,7 +467,7 @@ for(var _k in ROOMS){var _r=ROOMS[_k];_r.id=_k;_r.w=RW;_r.x=_r.s===2?294:_r.s?RB
 for(var _i=0;_i<9;_i++)ROOMS["st"+_i]={id:"st"+_i,f:_i,x:STX,w:STW,n:"樓梯間",stair:1};
 var BUILD=null;
 function drawBuilding(){
-  var c=mk(W,WH),g=c.getContext("2d"),i,k;
+  var c=mk(XW,WH),g=c.getContext("2d"),i,k;
   function q(x,y,w,h,col){g.fillStyle=col;g.fillRect(x|0,y|0,w,h);}
   function box(x,y,w,h,col){q(x-1,y-1,w+2,h+2,INK);q(x,y,w,h,col);}
   /* 地下泥土 */
@@ -495,12 +497,13 @@ function drawBuilding(){
     q(STX,F-FH+(i?4:16),STW,FH-(i?4:16),i>6?"#8d8399":"#cfd6dc");for(var s=0;s<9;s++){q(STX+STW-3-s*3,F-3-s*6,3+0,6,"#98a4b0");q(STX+STW-3-s*3,F-3-s*6,3,1,"#e6ebef");}
     q(STX+2,F-50,8,9,"#2fae7a");q(STX+4,F-48,2,5,"#fff");q(STX-2,F,STW+4,4,"#8a93a0");}
   /* 房間 */
-  for(k in ROOMS){var R=ROOMS[k];if(R.stair)continue;var x=R.x,Fy=fy(R.f);
+  for(k in ROOMS){var R=ROOMS[k];if(R.stair||R.town)continue;var x=R.x,Fy=fy(R.f);
     var r=function(a,up,w,h,col){q(x+a,Fy-up-h,w,h,col);},b=function(a,up,w,h,col){r(a-1,up-1,w+2,h+2,INK);r(a,up,w,h,col);};
     if(k!=="garden"){r(0,0,RW,FH-6,R.wall);r(0,0,RW,16,R.lo);r(0,16,RW,1,"rgba(255,255,255,.55)");r(0,FH-8,RW,2,"rgba(42,36,64,.18)");r(38,FH-9,28,2,"#fffbe0");}
     r(-2,-4,RW+4,4,R.fl||"#9fb58c");r(-2,-1,RW+4,1,"rgba(255,255,255,.35)");
     if(PROPS[k])PROPS[k](r,b);
   }
+  townBuild(g);
   BUILD=c;
 }
 /* 每個房間的擺設：r 色塊、b 有外框的色塊；(x, 離地高度, 寬, 高, 色) */
@@ -528,7 +531,7 @@ tool:function(r,b){for(var i=0;i<3;i++){r(8+i*9,2,2,34,"#c08a50");r(5+i*9,1,8,6,
 </script>
 <script>
 /* ===== 模擬核心：不串 AI，全部是「需求 × 個性 × 關係 × 記憶」算出來的 ===== */
-var VER="ver.20261231.J",KEY="kaobeiGod";
+var VER="ver.20270101.A",KEY="kaobeiGod";
 var DAY0=480,DAY1=1320,MPS=4.2; /* 08:00–22:00，每秒 4.2 遊戲分鐘 */
 var S=null,A={},rnd=Math.random;
 function pick(a){return a[rnd()*a.length|0];}
@@ -544,7 +547,7 @@ function addAff(a,b,v){like(a,b,v*(.7+rnd()*.6));like(b,a,v*(.7+rnd()*.6));}
 function clock(m){m=m|0;return("0"+(m/60|0)%24).slice(-2)+":"+("0"+(m%60)).slice(-2);}
 
 function newGame(){
-  S={v:2,cyc:{},test:{},fesDone:"",heard:{},ach:{},anger:0,solved:0,sec:{},sus:{},ttl:{},low:{},scn:{},duel:null,love:{},since:{},knows:{},rej:{},loveT:0,seed:rnd()*1e6|0,day:1,min:DAY0,aff:{},grud:{},owe:{},seen:{},said:{},log:[],stat:null,snack:3,quiet:0,nextQuiet:7,book:[]};
+  S={v:2,cyc:{},test:{},fesDone:"",trip:0,sign:0,mark:0,moY:null,heard:{},ach:{},anger:0,solved:0,sec:{},sus:{},ttl:{},low:{},scn:{},duel:null,love:{},since:{},knows:{},rej:{},loveT:0,seed:rnd()*1e6|0,day:1,min:DAY0,aff:{},grud:{},owe:{},seen:{},said:{},log:[],stat:null,snack:3,quiet:0,nextQuiet:7,book:[]};
   ALL.forEach(function(a){ALL.forEach(function(b){if(a!==b)S.aff[a+">"+b]=clamp((AFF1[a+">"+b]||AFF0[pk(a,b)]||17)+(rnd()*13-6),6,80);});});
   A={};IDS.forEach(function(id){A[id]={id:id,food:72,energy:88,social:62,sanity:86,pride:50,lv:1,xp:0,tr:Object.assign({},CAST[id].tr),mem:[],cash:120};});makeNpc();
   startDay();
@@ -563,7 +566,7 @@ function startDay(){
     a.food=clamp(a.food,60,82);a.energy=clamp(a.energy+50,72,100);a.sanity=clamp(a.sanity+32,68,100);a.social=clamp(a.social,45,75);a.pride=clamp(a.pride*.7+18,30,75);
     a.today={help:0,helped:0,argue:0,broke:0,gossip:0,foe:0,talk:0};a.think="今天也要活著下班";a.cand=[];});
   log("第 "+S.day+" 天開門，人力依然補充中。",1,[]);
-  fesDay();testDay();
+  townDay();fesDay();testDay();
   if(S.day%5===0)log("今天是禮拜五，資訊大學長宣布：不更新。",3,["it"]);
 }
 /* 事件紀錄：w 權重決定能不能上院內日報 */
@@ -590,7 +593,7 @@ function decide(a){
   if(S.rage){var rf=S.foes.filter(function(f){return!f.dead;}).sort(function(p,q){return Math.abs(ROOMS[p.room].f-a.f)-Math.abs(ROOMS[q.room].f-a.f);})[0];if(rf)return begin(a,{k:"foe",room:rf.room,foe:rf,dur:20});}
   /* 交往後，大學長會找理由去營養室 */
   if(a.id==="it"&&!S.met.win&&!S.quiet&&S.min>600&&isPair("diet","it")&&!A.diet.out&&roomIdOf(A.diet)==="diet"&&rnd()<.3)return begin(a,{k:"visit",room:"diet",b:"diet",dur:5});
-  if(a.id==="it"&&!S.seen.y2&&!A.diet.out&&roomIdOf(A.diet)==="food"&&aff2("diet","it")>=70&&rnd()<.5)return begin(a,{k:"visit",room:"food",b:"diet",dur:5});
+  if(a.id==="it"&&!S.seen.dish2&&!A.diet.out&&roomIdOf(A.diet)==="food"&&aff2("diet","it")>=70&&rnd()<.5)return begin(a,{k:"visit",room:"food",b:"diet",dur:5});
   if(S.party>0&&(a.id==="diet"||rnd()<.9))return begin(a,{k:"hotpot",room:"food",dur:7});
   var ph=perHit(a.id);if(ph){add("snack",20+ph*20,"shop",{dur:4});add("cafe",14+ph*18,"cafe",{dur:8});}
   add("work",25-ph*10+(100-a.pride)*.22+(h>17.5?-24:8),home,{dur:7+rnd()*4});
@@ -612,7 +615,7 @@ function decide(a){
     if(B.act&&B.act.k==="broken"&&!B.lift&&!IDS.some(function(i){return A[i].act&&A[i].act.k==="comfort"&&A[i].act.b===b;}))add("comfort",a.tr.kind*.55+aff(a.id,b)*.6,"st"+B.f,{b:b,x:STX+4,dur:12});
     if(quiet(a.id,b))return;
     var s=Math.pow((100-a.social)/100,1.3)*66*(a.tr.out/65)+(S.pend[pk(a.id,b)]?13:0)+(S.wt.rain?4:0)+(isPair(a.id,b)?14:0)+aff(a.id,b)*.27-Math.abs(B.f-a.f)*1.6-(S.grud[pk(a.id,b)]?16:0)-(S.cool[pk(a.id,b)]>0?26:0);
-    if(B.lift||B.act&&B.act.k==="broken")return;var rm=roomIdOf(B);if(rm)add("visit",s,rm,{b:b,dur:4});});
+    if(B.lift||B.act&&B.act.k==="broken")return;var rm=roomIdOf(B);if(rm&&!ROOMS[rm].town)add("visit",s,rm,{b:b,dur:4});});
   var rr=pick(Object.keys(ROOMS).filter(function(k){return ROOMS[k].o&&k!==home;}));
   add("round",(a.id==="purple"||a.id==="aunt"||a.id==="sw"?44:27)+(h>17.5?-22:0),rr,{dur:a.id==="aunt"?5:3.5});
   if(h>=17.4)add("home",(S.end>1320?-300:0)+26+(mates(a.id).length===1&&A[mate(a.id)].act&&A[mate(a.id)].act.k==="home"?40:0)+(h-17.4)*24-foesIn(home).length*14+(a.id==="diet"?12:0)+(a.sanity<40?12:0),"gate",{x:ROOMS.gate.x+72,dur:.3});
@@ -640,7 +643,7 @@ function step(dt){
   S.roamT-=dt;if(S.roamT<=0){S.roamT=36+rnd()*26;if(h<19&&avg>42&&!S.foes.some(function(f){return FOES[f.k].boss;}))spawnFoe(rnd()<.62?pick(ROAM):pick(["printer","crash","exam","squid"]));}
   S.foes.forEach(function(f){stepFoe(f,dt);});S.foes=S.foes.filter(function(f){return !f.gone;});
   IDS.forEach(function(id){stepMan(A[id],dt);});
-  comboStep(dt);
+  comboStep(dt);townStep(dt);
   if(S.dark&&S.fixp>=12&&!S.myst){S.dark=0;S.fixp=0;log("電力恢復，全院為"+(S.fixer?nm(S.fixer):"某人")+"歡呼三秒。",4,S.fixer?[S.fixer]:[]);IDS.forEach(function(i){A[i].sanity=clamp(A[i].sanity+5,0,100);});}
   cfStep(dt);seaStep(dt);landlord(dt);wxStep(dt);npcStep(dt);tryTalks();
   if(S.min>=S.end&&!S.ev||(h>18&&!S.ev&&IDS.every(function(i){return A[i].out;})))endDay();
@@ -659,7 +662,7 @@ function stepFoe(f,dt){
   if(D.roam&&S.wet[f.room]>0){f.gone=1;fx(f.x,fy(R.f)-40,"地板還沒乾……","#9fe0ff",1);log(D.n+"看到剛拖好的地板，轉頭就走。",4,["aunt"]);A.aunt.pride=clamp(A.aunt.pride+20,0,100);gainXp(A.aunt,14);return;}
   if(f.stun<=0)inRoom(f.room).forEach(function(i){var a=A[i];a.sanity=clamp(a.sanity-dt*(D.boss?3.4:2.1)*(1.35-a.tr.grit/130),0,100);});
   if(R.o&&f.stun<=0)A[R.o].sanity=clamp(A[R.o].sanity-dt*.75,0,100);
-  if(D.roam){f.mv-=dt;if(f.mv<=0&&f.hit<=0){f.mv=14+rnd()*6;f.room=pick(Object.keys(ROOMS).filter(function(r){return !ROOMS[r].stair&&r!==f.room;}));f.x=ROOMS[f.room].x+20+rnd()*60;f.say=2.6;fx(f.x,fy(ROOMS[f.room].f)-40,"咻","#fff");IDS.forEach(function(i){if(A[i].act&&A[i].act.foe===f)A[i].act=null;});}
+  if(D.roam){f.mv-=dt;if(f.mv<=0&&f.hit<=0){f.mv=14+rnd()*6;f.room=pick(Object.keys(ROOMS).filter(function(r){return !ROOMS[r].stair&&!ROOMS[r].town&&r!==f.room;}));f.x=ROOMS[f.room].x+20+rnd()*60;f.say=2.6;fx(f.x,fy(ROOMS[f.room].f)-40,"咻","#fff");IDS.forEach(function(i){if(A[i].act&&A[i].act.foe===f)A[i].act=null;});}
     if(f.life>75){f.gone=1;log(D.n+"巡完了，留下三項待改進。",2,[]);}}
   if(f.life>95&&!D.boss){f.gone=1;log((R.o?nm(R.o)+"那邊的":"")+FOES[f.k].n+"等太久，自己過期了。",1,[]);}
 }
@@ -688,7 +691,7 @@ function stepMan(a,dt){
   if(id==="diet"&&a.food<16&&a.sanity<48&&!a.conv&&!a.lift){a.tiger=9;a.path=[];a.act=null;log("營養師餓過頭，變成老虎了。Roar～",6,["diet"]);focusOn("diet",6);sfx("roar");return;}
   a.sanity=clamp(a.sanity+dt*wxDrift(a),0,100);if(S.wt.hot&&roomIdOf(a)!=="it")a.energy=clamp(a.energy-dt*.16,0,100);
   if(a.conv){a.pose="talk";a.social=clamp(a.social+dt*3,0,100);a.sanity=clamp(a.sanity+dt*.45,0,100);return;}
-  if(a.path.length){var p=a.path[0],v=(a.act&&(a.act.k==="help"||a.act.k==="fix"||a.act.k==="comfort"||a.act.k==="home")?46:a.act&&a.act.k==="confess"?72:34)*(a.energy<15?.7:1)*(id==="purple"?1.15:1)*mul(id,"walk")*(a.act&&a.act.k==="fes"?1.7:1);
+  if(a.path.length){var p=a.path[0],v=(a.act&&(a.act.k==="help"||a.act.k==="fix"||a.act.k==="comfort"||a.act.k==="home")?46:a.act&&a.act.k==="confess"?72:34)*(a.energy<15?.7:1)*(id==="purple"?1.15:1)*mul(id,"walk")*(a.act&&a.act.k==="fes"?1.7:1)*(a.f===6&&a.x>404?2.8:1);/* 街上走快一點 */
     a.pose="walk";
     if(p.x!==undefined){var d=p.x-a.x;if(Math.abs(d)<=v*dt){a.x=p.x;a.path.shift();}else{a.dir=d<0?-1:1;a.x+=a.dir*v*dt;}}
     else{a.pose="stand";if(!a.lift)a.lift={y:fy(a.f),f:p.f};var ty=fy(p.f),dy=ty-a.lift.y,lv=S.dark?28:95;if(Math.abs(dy)<=lv*dt){a.f=p.f;a.lift=null;a.path.shift();}else a.lift.y+=(dy<0?-1:1)*lv*dt;}
@@ -712,6 +715,9 @@ function stepMan(a,dt){
     case"shopgo":a.pose="stand";a.dir=1;break;
     case"confess":confessStep(a,c);return;
     case"wait":return;
+    case"motel":a.pose="stand";if(!S.mo)a.act=null;return;
+    case"ktv":a.pose=S.sing?S.sing.id===id?"happy":a.t%2<1?"happy":"stand":a.t%4<1?"happy":"stand";a.sanity=clamp(a.sanity+dt*3,0,100);a.social=clamp(a.social+dt*5,0,100);break;
+    case"dkroom":a.pose="sit";a.sanity=clamp(a.sanity+dt*3.4,0,100);a.energy=clamp(a.energy+dt*2,0,100);break;
     case"window":if(!S.win)a.act=null;return;
     case"dark":a.pose="stand";if(!S.myst)a.act=null;return;
     case"fes":a.pose=a.happy>0?"happy":"stand";a.sanity=clamp(a.sanity+dt*1.2,0,100);if(!S.ev)a.act=null;else if(roomIdOf(a)!==fesC().room)a.act=null;return;
@@ -733,7 +739,7 @@ function stepMan(a,dt){
 /* 抵達目的地 */
 function arrive(a,c){
   if((c.k==="visit"||c.k==="follow")&&c.b){var B=A[c.b],rm=roomIdOf(B);
-    if(rm!==roomIdOf(a)){if((c.hop=(c.hop||0)+1)<3&&rm&&!B.out){go(a,rm);c.on=false;c.room=rm;return;}a.think="撲空了。才不是特地來的。";a.sanity-=2;c.k="bored";c.t=0;return;}
+    if(rm!==roomIdOf(a)){if((c.hop=(c.hop||0)+1)<3&&rm&&!ROOMS[rm].town&&!B.out){go(a,rm);c.on=false;c.room=rm;return;}a.think="撲空了。才不是特地來的。";a.sanity-=2;c.k="bored";c.t=0;return;}
     if(!B.conv&&!(S.cf&&S.cf.b===c.b)&&!B.lift&&!(B.act&&B.act.k==="broken")&&!B.tiger)talk(a.id,c.b);return;}
   if(c.k==="comfort"){var P=A[c.b];if(P.act&&P.act.k==="broken"&&P.f===a.f&&!P.conv){P.act.res=1;startConv(a.id,c.b,flip(pickTalk(TALK.comfort)),{cozy:1,end:function(){P.sanity=clamp(P.sanity+52,0,100);P.act=null;a.act=null;addAff(a.id,c.b,9);S.owe[c.b+">"+a.id]="comfort";a.today.help++;P.today.helped++;P.tr.grit=clamp(P.tr.grit+3,0,100);
       log(nm(a.id)+"在樓梯間陪"+nm(c.b)+"坐了一會兒。",6,[a.id,c.b]);}});focusOn(c.b,6);}else a.act=null;return;}
@@ -758,11 +764,12 @@ function tryTalks(){
     for(var j=i+1;j<IDS.length;j++){var b=A[IDS[j]];if(!free(b)||b.f!==a.f||roomIdOf(b)!==r)continue;var k=pk(a.id,b.id);if(S.cool[k]>0||quiet(a.id,b.id))continue;
       if(rnd()<.008+(200-a.social-b.social)*.00012+aff(a.id,b.id)*.0001){talk(rnd()<.5?a.id:b.id,null,k);return;}}}
 }
-function free(a){return !(S.cf&&(S.cf.a===a.id||S.cf.b===a.id))&&!a.out&&!a.conv&&!a.lift&&!a.path.length&&!a.tiger&&a.act&&a.act.on&&["foe","help","broken","comfort","fix","home","shopgo","deliver","confess","duel","fes","watch","dark","window"].indexOf(a.act.k)<0;}
+function free(a){return !(S.cf&&(S.cf.a===a.id||S.cf.b===a.id))&&!a.out&&!a.conv&&!a.lift&&!a.path.length&&!a.tiger&&a.act&&a.act.on&&["foe","help","broken","comfort","fix","home","shopgo","deliver","confess","duel","fes","watch","dark","window","motel"].indexOf(a.act.k)<0;}
 function talk(x,y,key){
   if(!y){var q=key.split("-");y=q[0]===x?q[1]:q[0];}
   if(quiet(x,y)){return;}
   if(S.win&&[x,y].some(function(i){return i==="diet"||i==="it";}))return;
+  if(inMo(x)||inMo(y)||townTalk(x,y))return;
   if(pk(x,y)==="diet-it"&&!S.win&&!S.met.win){winStep(0);if(S.win||S.convs.some(function(c){return c.ps.indexOf(x)>=0;}))return;}
   var k=pk(x,y),af=aff2(x,y),a=A[x],b=A[y],T,d=new Date(),sp=DAYS[(d.getMonth()+1)+"-"+d.getDate()],h=S.min/60;
   S.cool[k]=26+rnd()*14;S.stat.talk++;a.today.talk++;b.today.talk++;S.talked[k]=(S.talked[k]||0)+1;
@@ -788,6 +795,7 @@ function play(s){var p=s[1].split("-");focusOn(p[0],8);
     if(s[5]==="laugh"){foesIn(roomIdOf(A[p[0]])).forEach(function(f){f.stun=9;f.hp-=20;f.who.cup=2;fx(f.x,fy(A[p[0]].f)-34,"笑到不行","#ffe27a",1);if(f.hp<=0)killFoe(f);});}}});}
 function startConv(x,y,txt,o){
   /* 擦窗戶進行中，不讓別人插話 */
+  if(inMo(x)||inMo(y))return;
   if(S.win&&S.win.st>0&&!(o&&o.stay)&&[x,y].some(function(i){return i==="diet"||i==="it";}))return;
   var a=A[x],b=A[y],R=roomAt(a),mid;if(!R)return;
   /* 站位：資訊大學長永遠在營養師的左邊（畫面右側） */
@@ -805,7 +813,7 @@ function tell(c){S.tale.push({m:c.m,r:c.r,k:c.o.war?"w":c.o.love?"l":c.o.sad?"s"
 /* 對話用真實時間推進，快轉時只稍微加速，才看得完 */
 function stepConvs(rt,spd){var q=spd>=4?2:spd>=2?1.35:1;
   S.convs.forEach(function(c){c.t-=rt*q;if(c.t<=0){nextLine(c);if(c.i>=c.lines.length){c.done=1;tell(c);c.ps.concat(c.o.third||[]).forEach(function(i){var a=A[i];a.conv=null;a.social=clamp(a.social+16,0,100);if(a.act&&["visit","follow"].indexOf(a.act.k)>=0)a.act=null;});if(c.o.end)c.o.end();}}});
-  S.convs=S.convs.filter(function(c){return !c.done;});if(S.myst)mystStep(rt);winStep(rt);}
+  S.convs=S.convs.filter(function(c){return !c.done;});if(S.myst)mystStep(rt);winStep(rt);moStep(rt);}
 
 /* ---------- 天意：玩家能做的小手腳 ---------- */
 /* ---------- 天氣對心情與事件的影響 ---------- */
@@ -862,7 +870,7 @@ function giveGift(x,y,it){
 function deliver(a,c){var b=A[c.b];
   if(b.out){log(nm(a.id)+"把"+ITEMS[c.item].n+"放在"+nm(c.b)+"桌上，沒有留名字。",3,[a.id,c.b]);like(c.b,a.id,2);a.act=null;return;}
   if(c.t>40){a.think="找不到人，自己吃掉好了。";useItem(a,c.item);a.act=null;return;}
-  var rm=roomIdOf(b);if(!rm||b.conv||b.lift||b.tiger||b.act&&b.act.k==="broken"&&b.act.res)return;
+  var rm=roomIdOf(b);if(!rm||b.hide||b.conv||b.lift||b.tiger||b.act&&b.act.k==="broken"&&b.act.res)return;
   if(rm!==roomIdOf(a)){go(a,rm);c.on=false;return;}
   a.act=null;giveGift(a.id,c.b,c.item);}
 function useItem(a,it){var I=ITEMS[it];a.food=clamp(a.food+I.f,0,100);a.sanity=clamp(a.sanity+I.s,0,100);a.energy=clamp(a.energy+I.e,0,100);a.happy=2;}
@@ -878,7 +886,7 @@ function godPot(){S.party=26;log("員工餐廳飄出昆布火鍋的味道。",5,
 
 /* ---------- 一天結束：個性會因為今天的經歷改變 ---------- */
 function endDay(){
-  if(S.over)return;if(S.myst)mystEnd(null);S.over=1;S.cf=null;var grow=[];
+  if(S.over)return;if(S.myst)mystEnd(null);if(S.mo)moEnd(true);S.over=1;S.cf=null;var grow=[];
   S.convs.forEach(function(c){tell(c);if(c.o.end)c.o.end();});S.convs=[];
   IDS.forEach(function(id){var a=A[id],t=a.today,ch=[];a.conv=null;
     function up(k,v){var o=a.tr[k];a.tr[k]=clamp(o+v,5,99);if(a.tr[k]!==o)ch.push([k,a.tr[k]-o]);}
@@ -896,12 +904,14 @@ function endDay(){
 }
 function nextDay(){startDay();if(S.snack<=0){spawnFoe("crash","it");S.snack=3;log("機台上的綠色零食過期了，主機當場罷工。",5,["it"]);}save();}
 /* 存檔：只留需要的欄位 */
-function pack(){var o={app:"kaobei-god",v:2,ver:VER,seed:S.seed,day:S.day,over:S.over,min:S.min,god:S.god,aff:S.aff,grud:S.grud,owe:S.owe,seen:S.seen,heard:S.heard,ach:S.ach,anger:S.anger,solved:S.solved,cyc:S.cyc,fesDone:S.fesDone,sec:S.sec,sus:S.sus,ttl:S.ttl,low:S.low,scn:S.scn,duel:S.duel,love:S.love,since:S.since,knows:S.knows,rej:S.rej,loveT:S.loveT,snack:S.snack,quiet:S.quiet,nextQuiet:S.nextQuiet,wasQuiet:S.wasQuiet,book:S.book,tale:S.tale,ag:{}};
+function pack(){var o={app:"kaobei-god",v:2,ver:VER,seed:S.seed,day:S.day,over:S.over,min:S.min,god:S.god,aff:S.aff,grud:S.grud,owe:S.owe,seen:S.seen,trip:S.trip,sign:S.sign,mark:S.mark,moY:S.moY,heard:S.heard,ach:S.ach,anger:S.anger,solved:S.solved,cyc:S.cyc,fesDone:S.fesDone,sec:S.sec,sus:S.sus,ttl:S.ttl,low:S.low,scn:S.scn,duel:S.duel,love:S.love,since:S.since,knows:S.knows,rej:S.rej,loveT:S.loveT,snack:S.snack,quiet:S.quiet,nextQuiet:S.nextQuiet,wasQuiet:S.wasQuiet,book:S.book,tale:S.tale,ag:{}};
   IDS.forEach(function(i){var a=A[i];o.ag[i]={food:a.food,energy:a.energy,social:a.social,sanity:a.sanity,pride:a.pride,lv:a.lv,xp:a.xp,tr:a.tr,mem:a.mem,cash:a.cash};});return o;}
 /* 空間不夠時，從最舊的一天開始只留標題 */
 function save(){for(var n=0;n<100;n++){try{localStorage.setItem(KEY,JSON.stringify(pack()));return;}catch(e){var o=S.book.filter(function(b){return b.s;})[0];if(!o)return;delete o.s;}}}
 function loadSave(o){if(!o||!(o.v===1||o.v===2)||!o.ag||!o.aff)return false;newGame();
-  ["seed","day","god","grud","owe","seen","snack","quiet","nextQuiet","wasQuiet","book","love","since","knows","rej","loveT","heard","ach","anger","solved","cyc","fesDone","sec","sus","ttl","low","scn","duel"].forEach(function(k){if(o[k]!==undefined)S[k]=o[k];});
+  ["seed","day","god","grud","owe","seen","snack","quiet","nextQuiet","wasQuiet","book","love","since","knows","rej","loveT","trip","sign","mark","moY","heard","ach","anger","solved","cyc","fesDone","sec","sus","ttl","low","scn","duel"].forEach(function(k){if(o[k]!==undefined)S[k]=o[k];});
+  /* J 版的代號和特別日重複，改名 */
+  if(o.ver==="ver.20261231.J")[["y1","dish1"],["y2","dish2"]].forEach(function(q){if(S.seen[q[0]]&&!S.seen[q[1]]){S.seen[q[1]]=S.seen[q[0]];delete S.seen[q[0]];}});
   /* 舊存檔的對象是單一位，轉成清單 */
   for(var lv in S.love)if(typeof S.love[lv]==="string")S.love[lv]=[S.love[lv]];
   /* 舊存檔的好感是雙向共用，轉成各自一份 */
@@ -1019,7 +1029,7 @@ function goConfess(a,b){var w=loveBlock(a,b);if(w){say(w);return false;}
   if(A[a].out||A[b].out){say(nm(A[a].out?a:b)+"現在不在醫院，等他上班再說。");return false;}
   if(mate(b)&&!SEA.on&&knows(pk(b,mate(b)),a)){say(nm(b)+"已經有對象了，"+nm(a)+"也知道。");return false;}
   if(S.cf)cfEnd();S.cf={a:a,b:b,t:0};say(nm(a)+"深呼吸，準備去找"+nm(b)+"。",a);return true;}
-function cfBusy(q){return q.conv||q.lift||q.tiger||q.act&&q.act.k==="broken";}
+function cfBusy(q){return q.hide||q.act&&q.act.k==="motel"&&S.mo&&S.mo.st>0||q.conv||q.lift||q.tiger||q.act&&q.act.k==="broken";}
 function cfText(){var C=S.cf,a=A[C.a],b=A[C.b],r=roomIdOf(b);return nm(C.a)+" → "+nm(C.b)+"："+(cfBusy(a)?a.conv?a.conv.o.love||a.conv.o.sad?"說出口了":"等他先講完話":"等他先忙完":cfBusy(b)?nm(b)+"正在忙，等一下":r&&r===roomIdOf(a)&&!a.path.length?"正在鼓起勇氣":"正在走過去");}
 function cfEnd(){var C=S.cf;if(!C)return;S.cf=null;[C.a,C.b].forEach(function(i){var q=A[i];if(q.act&&(q.act.k==="confess"||q.act.k==="wait")){q.act=null;q.path=[];}});}
 function cfStep(dt){var C=S.cf;if(!C)return;C.t+=dt;var a=A[C.a],b=A[C.b];
@@ -1077,12 +1087,12 @@ var ST={cars:[],ped:[],bird:[],plane:null,ct:1,pt:0,bt:4,at:22,leaf:[]},CALM=win
 var CARC=["#e2485b","#4a78c4","#ffd23d","#fff","#5cb162","#8b5cc4"];
 function streetStep(rt){
   var bad=S.wt.rain||S.wt.storm,h=S.min/60;ST.ct-=rt;ST.pt-=rt;ST.bt-=rt;ST.at-=rt;
-  if(ST.ct<=0){ST.ct=2.5+Math.random()*4;var d=Math.random()<.5?1:-1;ST.cars.push({x:d>0?-330:W+330,d:d,v:46+Math.random()*30,t:Math.random()<.2?"bus":Math.random()<.35?"moto":"car",c:pick(CARC)});}
-  if(ST.pt<=0){ST.pt=(bad?5:2.2)+Math.random()*3;d=Math.random()<.5?1:-1;if(h<20.5||Math.random()<.3)ST.ped.push({x:d>0?-280:W+280,d:d,v:(bad?22:13)+Math.random()*6,p:Math.random()*8|0,o:Math.random()*4|0});}
+  if(ST.ct<=0){ST.ct=2+Math.random()*3;var d=Math.random()<.5?1:-1;ST.cars.push({x:d>0?-330:XW+230,d:d,v:46+Math.random()*30,t:Math.random()<.2?"bus":Math.random()<.35?"moto":"car",c:pick(CARC)});}
+  if(ST.pt<=0){ST.pt=(bad?4:1.6)+Math.random()*3;d=Math.random()<.5?1:-1;if(h<20.5||Math.random()<.3)ST.ped.push({x:d>0?-280:XW+180,d:d,v:(bad?22:13)+Math.random()*6,p:Math.random()*8|0,o:Math.random()*4|0});}
   if(ST.bt<=0){ST.bt=11+Math.random()*16;if(!S.wt.storm&&h<18.6){d=Math.random()<.5?1:-1;ST.bird.push({x:d>0?-260:W+260,y:.12+Math.random()*.4,d:d,n:2+Math.random()*4|0,v:30+Math.random()*16});}}
-  if(ST.at<=0&&!ST.plane&&!S.ev&&!S.show){ST.at=75+Math.random()*70;d=Math.random()<.5?1:-1;ST.plane={x:d>0?-280:W+280,y:.1+Math.random()*.12,d:d};planeStory();}
-  ST.cars.forEach(function(c){c.x+=c.d*c.v*rt;});ST.cars=ST.cars.filter(function(c){return c.x>-360&&c.x<W+360;});
-  ST.ped.forEach(function(p){p.x+=p.d*p.v*rt;});ST.ped=ST.ped.filter(function(p){return p.x>-300&&p.x<W+300;});
+  if(ST.at<=0&&!ST.plane&&!S.ev&&!S.show){ST.at=75+Math.random()*70;d=Math.random()<.5?1:-1;ST.plane={x:d>0?-280:XW+180,y:.1+Math.random()*.12,d:d};planeStory();}
+  ST.cars.forEach(function(c){c.x+=c.d*c.v*rt;});ST.cars=ST.cars.filter(function(c){return c.x>-360&&c.x<XW+260;});
+  ST.ped.forEach(function(p){p.x+=p.d*p.v*rt;});ST.ped=ST.ped.filter(function(p){return p.x>-300&&p.x<XW+200;});
   ST.bird.forEach(function(b){b.x+=b.d*b.v*rt;});ST.bird=ST.bird.filter(function(b){return b.x>-300&&b.x<W+300;});
   if(ST.plane){ST.plane.x+=ST.plane.d*34*rt;if(ST.plane.x<-320||ST.plane.x>W+320)ST.plane=null;}
 }
@@ -1091,7 +1101,7 @@ function planeStory(){var c=IDS.filter(function(i){return!A[i].out;});if(!c.leng
 /* p(x,y,w,h,c) 畫世界座標色塊；top 是目前可視範圍的上緣（世界座標） */
 function drawSky(p,now,top,hgt,night){
   var bad=S.wt.rain||S.wt.storm,n=S.wt.clear?3:S.wt.cloud?8:bad?10:6,col=S.wt.storm?"#59627e":bad?"#8d9ab2":S.wt.cloud?"#dfe7ee":"#fff",sp=S.wt.wind?9:2;
-  if(S.wt.clear&&night<.4){var sz=S.wt.hot?26:18,X=W-46,Y=top+hgt*.1+10;p(X-sz/2,Y-sz/2,sz,sz,"#ffe27a");p(X-sz/2-3,Y-sz/2+4,sz+6,sz-8,"#ffe27a");p(X-sz/2+4,Y-sz/2-3,sz-8,sz+6,"#ffe27a");if(S.wt.hot){for(var j=0;j<8;j++){var an=j*.785+now*.2;p(X+Math.cos(an)*24-2,Y+Math.sin(an)*24-2,4,4,"#ffb13d");}}}
+  if(S.wt.clear&&night<.4){var sz=S.wt.hot?26:18,X=Math.max(W-46,cam.x+view().w/2/cam.z-46),Y=top+hgt*.1+10;p(X-sz/2,Y-sz/2,sz,sz,"#ffe27a");p(X-sz/2-3,Y-sz/2+4,sz+6,sz-8,"#ffe27a");p(X-sz/2+4,Y-sz/2-3,sz-8,sz+6,"#ffe27a");if(S.wt.hot){for(var j=0;j<8;j++){var an=j*.785+now*.2;p(X+Math.cos(an)*24-2,Y+Math.sin(an)*24-2,4,4,"#ffb13d");}}}
   for(var i=0;i<n;i++){var w=34+(i*29)%34,x=((i*173+now*sp*(1+i%3*.3)+300)%1000)-300,y=top+hgt*(.04+((i*37)%50)/100);cx.globalAlpha=(bad?.95:.85)-night*.5;p(x,y,w,8,col);p(x+w*.18,y-6,w*.5,8,col);p(x+w*.55,y-3,w*.32,6,col);}cx.globalAlpha=1;
   ST.bird.forEach(function(b){for(var i=0;i<b.n;i++){var x=b.x-b.d*i*9,y=top+hgt*b.y+(i%2?6:0)*i/2+Math.sin(now*2+i)*2,u=Math.sin(now*9+i)>0,c=night>.3?"#cdd5ee":"#39405a";p(x-3,y-(u?2:0),3,1,c);p(x+1,y-(u?2:0),3,1,c);p(x-1,y,3,1,c);}});
   if(ST.plane){var P=ST.plane,x0=P.x,y0=top+hgt*P.y,d=P.d;cx.globalAlpha=.5;p(d>0?x0-90:x0+22,y0+3,68,1,"#fff");p(d>0?x0-70:x0+22,y0+5,48,1,"#fff");cx.globalAlpha=1;
@@ -1118,6 +1128,9 @@ function drawStreet(p,now,gy,night,x0,x1){
   ST.ped.forEach(function(q){if(q.x<x0-20||q.x>x1+20)return;blit(man(pedMan(q),"walk",(now*7+q.p|0)%4),q.x,gy+3,q.d,.9);});
   ST.cars.forEach(function(c){if(c.x>x0-60&&c.x<x1+60)drawCar(p,c,gy+11,night);});
 }
+/* 新街區：路人和車子走在店面前方 */
+function streetFront(p,now,gy,night){cx.save();cx.beginPath();cx.rect(sx(W+3),0,VW*3,VH);cx.clip();
+  ST.ped.forEach(function(q){if(q.x>W-20&&q.x<XW+200)blit(man(pedMan(q),"walk",(now*7+q.p|0)%4),q.x,gy+4,q.d,.9);});ST.cars.forEach(function(c){if(c.x<=W-60)return;/* 旅館門口有人在說話時，經過的車先不畫 */var m=S.mo&&S.mo.st>0&&!A[S.mo.a].hide&&Math.abs(c.x-ROOMS.motel.x-45)<62;if(m)return;drawCar(p,c,gy+12,night);});cx.restore();}
 /* 雨、雪、落葉、霧：畫在大樓後面，所以只出現在室外 */
 function drawWeather(p,now,X0,Y0,WW,HH,gy){
   var i,x,y,sl=S.wt.wind?.9:.22,T=CALM?0:now;
@@ -1177,7 +1190,8 @@ function drawPlace(rt,now){
   who.forEach(function(w){var a=A[w.id],ps=a.happy>0&&!a.conv?"happy":a.pose,fr=ps==="walk"?(now*8|0)%4:ps==="work"?(now*5|0)%2:0;if(ps==="talk"){var L=a.conv&&a.conv.lines[a.conv.i];if(L&&L.w===w.id)fr=(now*7|0)%2;}else if(ps==="stand"&&(now+w.id.length)%3.2<.15)fr=3;
     if(PL.to===w.id){p(w.x-11,PF+3,22,2,"#ffe27a");}if(sel===w.id){p(w.x-3,PF-54+Math.sin(now*5),7,2,"#ffe27a");p(w.x-1,PF-52+Math.sin(now*5),3,2,"#ffe27a");}
     blit(man(w.id,ps,fr),w.x,PF+4,w.d,1);w.sx=ox+w.x*z;w.sy=oy+(PF-46)*z;});
-  if(S.dark)p(0,0,PW,PH,"rgba(20,22,58,.6)");else if(night>0){cx.globalAlpha=night*.16;p(0,0,PW,PH,"#ff9d3b");cx.globalAlpha=1;}
+  if(S.dark&&!ROOMS[PL.id].town)p(0,0,PW,PH,"rgba(20,22,58,.6)");else if(night>0){cx.globalAlpha=night*.16;p(0,0,PW,PH,"#ff9d3b");cx.globalAlpha=1;}
+  placeFx(p,now,z,ox,oy,who);
   cx.restore();PL.who=who;
   S.fx.forEach(function(f){f.a+=rt;if(f.x<R.x-4||f.x>R.x+R.w+4||Math.abs(f.y-fy(R.f))>FH)return;var X=ox+(10+(f.x-R.x)/RW*142)*z,Y=oy+(PF-56)*z-f.a*18;cx.globalAlpha=clamp((2.1-f.a)*2,0,1);cx.font="900 17px 'Noto Sans TC',sans-serif";cx.textAlign="center";cx.lineWidth=4;cx.lineJoin="round";cx.strokeStyle=INK;cx.strokeText(f.t,X,Y);cx.fillStyle=f.c;cx.fillText(f.t,X,Y);cx.globalAlpha=1;});S.fx=S.fx.filter(function(f){return f.a<2.1;});
   var used=[];S.convs.forEach(function(c){var L=c.lines[c.i],w=who.filter(function(q){return q.id===L.w;})[0];if(w)bubble(L.t,CAST[L.w].c,w.sx,w.sy,v,used);});
@@ -1185,7 +1199,7 @@ function drawPlace(rt,now){
 }
 /* ---------- 操作面板 ---------- */
 function enterPlace(id){if(aim)return;PL.id=id;PL.item=null;PL.to=PINFO[id].staff[0];PL.h="";if(typeof tray==="function")tray(false);$("hint").hidden=true;document.body.classList.add("inplace");$("card").hidden=true;$("pl").hidden=false;callIn();placeUi(true);}
-function leavePlace(){var a=sel&&A[sel];if(a&&a.act&&a.act.k==="shopgo")a.act=null;PL.id=null;document.body.classList.remove("inplace");$("pl").hidden=true;CK="";if(sel){card(true);cam.tz=followZ();}else overview();}
+function leavePlace(){if(ROOMS[PL.id]&&ROOMS[PL.id].town)LOC=PL.id;var a=sel&&A[sel];if(a&&a.act&&a.act.k==="shopgo")a.act=null;PL.id=null;document.body.classList.remove("inplace");$("pl").hidden=true;CK="";if(sel){card(true);cam.tz=followZ();}else overview();}
 /* 讓扮演的人走過來 */
 function callIn(){var a=sel&&A[sel];if(!a||a.out||a.tiger||a.conv||a.lift||a.act&&["shopgo","broken","deliver"].indexOf(a.act.k)>=0)return;a.path=[];a.act=null;begin(a,{k:"shopgo",room:PL.id,x:ROOMS[PL.id].x+22+rnd()*12,dur:1e6});}
 function meState(){if(!sel)return["先從下面選一個人扮演",0];var a=A[sel];if(a.out)return[nm(sel)+(a.inT>0?"還沒上班":"已經下班了")+"，換個人吧",0];if(roomIdOf(a)!==PL.id)return[a.tiger?"他現在是老虎，不方便":a.act&&a.act.k==="broken"?nm(sel)+"需要坐一下":a.act&&a.act.k==="deliver"?nm(sel)+"正在送東西":nm(sel)+"正在走過來…",0];if(a.path.length)return[nm(sel)+"走進來了",0];if(a.conv)return[nm(sel)+"正在說話",0];return["",1];}
@@ -1199,12 +1213,12 @@ function itemIcon(k){if(itemIcon[k])return itemIcon[k];var I=ITEMS[k],c=mk(16,16
   if(I.i==="box"){q(1,5,14,9,INK);q(2,6,12,7,"#fff");q(3,7,6,5,I.c);q(10,7,3,2,"#5cb162");q(10,10,3,2,"#ffd95e");}
   return itemIcon[k]=c.toDataURL();}
 function placeUi(force){
-  if(!PL.id)return;var I=PINFO[PL.id],m=meState(),h="",ok=m[1],here=(PL.who||[]).map(function(w){return w.id;}).filter(function(i){return i!==sel;});I.staff.forEach(function(i){if(here.indexOf(i)<0)here.unshift(i);});if(PL.to&&here.indexOf(PL.to)<0)PL.to=I.staff[0];
-  h='<div class="ph"><div><h2>'+I.n+"</h2><p>"+I.d+'</p></div><button id="pX">回到大樓</button></div>';
+  if(!PL.id)return;if(sel&&!meState()[1])callIn();/* 剛剛在忙的人，忙完就會過來 */var I=PINFO[PL.id],m=meState(),h="",ok=m[1],here=(PL.who||[]).map(function(w){return w.id;}).filter(function(i){return i!==sel;});I.staff.forEach(function(i){if(here.indexOf(i)<0)here.unshift(i);});if(PL.to&&here.indexOf(PL.to)<0||!PL.to&&here.length)PL.to=I.staff[0]||here[0];
+  h='<div class="ph"><div><h2>'+I.n+"</h2><p>"+I.d+'</p></div><button id="pX">'+(ROOMS[PL.id].town?"回到街上":"回到大樓")+'</button></div>';
   h+='<div class="me">'+(sel?'<img alt="" src="'+ASSETS.H[sel]+'"><span>你現在是<b>'+nm(sel)+"</b></span><em>$"+(A[sel].cash|0)+"</em>":"")+(m[0]?'<p class="wait">'+m[0]+"</p>":"")+"</div>";
   if(PL.item){var T=ITEMS[PL.item];h+='<div class="buy"><p><img class="it" alt="" src="'+itemIcon(PL.item)+'"><b>'+T.n+"</b>要給誰？</p><div class='wf'>"+[sel].concat(here,ALL.filter(function(i){return i!==sel&&here.indexOf(i)<0;})).filter(function(i){return i&&!A[i].out;}).map(function(i){return'<button data-give="'+i+'"><img alt="" src="'+ASSETS.H[i]+'"><b>'+(i===sel?"自己":here.indexOf(i)>=0?"在這裡":"")+"</b></button>";}).join("")+'</div><button class="lk" id="pC">先不買</button></div>';}
   else{h+='<div class="to">'+here.map(function(i){return'<button data-to="'+i+'" aria-pressed="'+(PL.to===i)+'"><img alt="" src="'+ASSETS.H[i]+'">'+nm(i)+"</button>";}).join("")+"</div>";
-    h+='<div class="tk">'+[["chat","閒聊"],["praise","稱讚"],["ask","打聽"]].concat(sel&&PL.to&&!loveBlock(sel,PL.to)?[["love","告白"]]:[]).map(function(t){return'<button data-tk="'+t[0]+'"'+(ok&&PL.to&&!A[PL.to].conv?"":" disabled")+">"+t[1]+"</button>";}).join("")+"</div>";
+    h+='<div class="tk">'+[["chat","閒聊"],["praise","稱讚"],["ask","打聽"]].concat(sel&&PL.to&&!loveBlock(sel,PL.to)?[["love","告白"]]:[]).map(function(t){return'<button data-tk="'+t[0]+'"'+(ok&&PL.to&&!A[PL.to].conv?"":" disabled")+">"+t[1]+"</button>";}).join("")+"</div>"+placeActs(I,ok);
     h+='<div class="its">'+Object.keys(ITEMS).filter(function(k){return ITEMS[k].at===PL.id;}).map(function(k){return'<button data-it="'+k+'"'+(ok&&A[sel].cash>=ITEMS[k].p?"":" disabled")+'><img class="it" alt="" src="'+itemIcon(k)+'"><span>'+ITEMS[k].n+"</span><em>$"+ITEMS[k].p+"</em></button>";}).join("")+"</div>";}
   if(force||PL.h!==h){PL.h=h;var e=$("pl"),wf=e.querySelector(".wf"),sl=wf?wf.scrollLeft:0,st=e.scrollTop;e.innerHTML=h;wf=e.querySelector(".wf");if(wf)wf.scrollLeft=sl;e.scrollTop=st;}
 }
@@ -1217,7 +1231,7 @@ function placeTalk(k){if(!meState()[1]||!PL.to||A[PL.to].conv)return;
   setTimeout(function(){placeUi(true);},60);}
 document.getElementById("pl").addEventListener("click",function(e){var b=e.target.closest("button");if(!b||b.disabled)return;var d=b.dataset;
   if(b.id==="pX")return leavePlace();if(b.id==="pC"){PL.item=null;return placeUi(true);}
-  if(d.to){PL.to=d.to;return placeUi(true);}if(d.tk)return placeTalk(d.tk);if(d.it){PL.item=d.it;return placeUi(true);}
+  if(d.to){PL.to=d.to;return placeUi(true);}if(d.tk)return placeTalk(d.tk);if(d.tw)return placeAct(d.tw);if(d.it){PL.item=d.it;return placeUi(true);}
   if(d.give){var a=A[sel],it=PL.item,I=ITEMS[it],y=d.give;if(!meState()[1]||a.cash<I.p||A[y].out)return;
     if(y!==sel&&quiet(sel,y)){toast("今天怎麼樣都遇不到他。先留著吧。");return;}
     PL.item=null;a.cash-=I.p;sfx("god");
@@ -1288,12 +1302,12 @@ function readSave(t){try{var o=JSON.parse(String(t).replace(/[<>]/g,""));if(o.ap
 </script>
 <script>
 /* ===== 完整故事下載：把每一天、名場面、結局整理成一個可單獨開啟的 HTML ===== */
-var LEAD={b:"空氣忽然安靜了一秒。",c:"感應燈亮了，有人走了過來。",s:"有些話，說出口就已經很勇敢了。"};
+var LEAD={m:"門關上了。裡面的事，只有聲音跑出來。",b:"空氣忽然安靜了一秒。",c:"感應燈亮了，有人走了過來。",s:"有些話，說出口就已經很勇敢了。"};
 function partOf(m){return m<690?"早上，撐住":m<810?"中午，誰有空吃飯":m<1050?"下午，鳥事加班":m<1140?"傍晚，下班的誘惑":"晚上，還沒走的人";}
 /* 故事段落 → HTML；face(id) 產生頭像，遊戲內和下載檔共用 */
 function taleHtml(items,face){var part="",h="";
   items.slice().sort(function(a,b){return a.m-b.m;}).forEach(function(x){var p=partOf(x.m);if(p!==part){part=p;h+="<h3>"+p+"</h3>";}
-    if(x.l)h+='<div class="sc'+(/^[a-z]$/.test(x.k||"")?" "+x.k:"")+'"><p class="pl">'+clock(x.m)+"　"+esc(x.r||"")+(x.ti?"<b>"+esc(x.ti)+"</b>":"")+"</p>"+(LEAD[x.k]?"<p>"+LEAD[x.k]+"</p>":"")+x.l.filter(function(l){return CAST[l[0]];}).map(function(l){return'<p class="ln">'+face(l[0])+'<span><b style="color:'+CAST[l[0]].c+'">'+nm(l[0])+"</b>"+esc(l[1])+"</span></p>";}).join("")+"</div>";
+    if(x.l)h+='<div class="sc'+(/^[a-z]$/.test(x.k||"")?" "+x.k:"")+'"><p class="pl">'+clock(x.m)+"　"+esc(x.r||"")+(x.ti?"<b>"+esc(x.ti)+"</b>":"")+"</p>"+(LEAD[x.k]?"<p>"+LEAD[x.k]+"</p>":"")+x.l.map(function(l){if(!CAST[l[0]])return'<p class="nr2">'+(/^[_!]$/.test(l[0])?"":esc(l[0])+"：")+esc(l[1])+"</p>";return'<p class="ln">'+face(l[0])+'<span><b style="color:'+CAST[l[0]].c+'">'+nm(l[0])+"</b>"+esc(l[1])+"</span></p>";}).join("")+"</div>";
     else h+='<p class="nar"><small>'+clock(x.m)+"</small>"+esc(x.t)+"</p>";});return h;}
 /* 每個人的結語：依等級、情侶、好感排名與經歷寫一句 */
 function ending(i){var a=A[i],m=mate(i),top=ALL.filter(function(j){return j!==i;}).sort(function(p,q){return aff(i,q)-aff(i,p);})[0],d=Object.keys(TRN).map(function(k){return[k,a.tr[k]-CAST[i].tr[k]];}).sort(function(p,q){return Math.abs(q[1])-Math.abs(p[1]);})[0],t="";
@@ -1496,6 +1510,7 @@ hallo:{n:"萬聖節",at:1000,room:"pink",look:"orange",open:"萬聖節。今天�
  lines:"a:哇，你的殭屍妝好像真的！|b:我沒有化妝。|a:……|c:他剛下大夜。|a:冠軍！給他冠軍！",talk:["a:不給糖就搗蛋！|b:給你，補件單。|a:……這比搗蛋還可怕。"]},
 xmas:{n:"聖誕節",at:1040,room:"food",look:"xmas",swap:1,open:"聖誕節。大廳的聖誕樹又站起來了，去年它也是這樣撐過來的。",call:"交換禮物時間！員工餐廳集合。",done:"禮物交換完畢。有人拿到了自己帶來的那一份。",title:"交換禮物",
  lines:"a:我抽到這個，好重！|b:打開看看。|a:……一包影印紙。|c:那是我最珍貴的東西耶！",talk:["a:你有跟聖誕老人許願嗎？|b:有，我要人力。|a:他怎麼說？|b:他說他也只有一個人。"]},
+aurora:{n:"真的極光",hid:1,at:1150,room:"garden",look:"",end:1440,sky:1,open:"資訊大學長今天一直看天空，口袋裡放著一本存摺。",call:"天空怪怪的。大家都往頂樓跑，手上的急件掉了一地。",done:"極光亮了三分零二秒，然後慢慢散開。沒有人拍到照片，每個人都記得。",title:"真的極光",lines:"it:學姐，旅費存夠了。|diet:什麼時候出發？|it:（抬頭）……它好像自己來了。|diet:（看著天空，很久沒有說話）|it:機票錢，可以吃好多宵夜。|diet:笨蛋。……下次還是要去真的。",cast:["it","diet"],talk:["a:今天的天空顏色好奇怪。|b:哪裡怪？|a:它看起來準時下班了。"]},
 week:{n:"假日",at:0,look:"",open:"今天是假日。門診休息，急件沒有休息。",talk:["a:今天假日耶，好安靜。|b:不要說那個字！|a:我說假日。|b:後面那個字！","a:假日加班有什麼感覺？|b:停車位很好找。"]}
 };
 var FSUB=[];Object.keys(FES).forEach(function(k){FES[k].k=k;if(FES[k].then)FSUB.push(FES[k].then);TALK["f_"+k]=FES[k].talk;});
@@ -1506,10 +1521,12 @@ function fesByDate(d){var m=d.getMonth()+1,x=d.getDate(),w=d.getDay(),k=m+"/"+x,
   if(lunar(t)==="1/1")return"cny0";if(["1/1","1/2","1/3"].indexOf(l)>=0)return"cny";
   return fix[k]||{"1/15":"lantern","5/5":"dragon","7/7":"qixi","8/15":"moon"}[l]||(w===0||w===6?"week":"");}
 function fesMode(){return PAR.fes||CONFIG.festival;}
-function fesKey(){var m=fesMode();return m==="off"?"":m==="auto"?fesByDate(new Date()):FES[m]?m:"";}
+function fesKey(){var m=fesMode(),k=m==="off"?"":m==="auto"?fesByDate(new Date()):FES[m]?m:"";
+  /* 旅費存滿，而且今天沒有別的大活動 */
+  if((!k||k==="week"||S.fesDone===k+new Date().toDateString())&&(S.trip||0)>=TRIPGOAL&&!S.seen.f_aurora&&isPair("diet","it"))return"aurora";return k;}
 /* 每天早上決定節慶；同一個真實日期，主活動只演一次，之後的日子只留裝飾和對話 */
 function fesDay(){var k=fesKey(),F=FES[k];S.fes=k;S.fsub=0;S.ev=null;S.end=1320;FW.p=[];FW.r=[];if(!F)return;
-  var tag=k+new Date().toDateString();S.fesMain=!!F.at&&(fesMode()!=="auto"||S.fesDone!==tag);S.fesTag=tag;
+  var tag=k+new Date().toDateString();S.fesMain=!!F.at&&(k==="aurora"||fesMode()!=="auto"||S.fesDone!==tag);S.fesTag=tag;
   if(S.fesMain&&F.end)S.end=F.end;log(S.fesMain||!F.at?F.open:F.n+"的裝飾還掛著，大家都捨不得拆。",S.fesMain||!F.at?5:2,[]);if(typeof toast==="function"&&playing)say("今天是"+F.n+"。"+(S.fesMain?"有特別活動！":""));
   if(F.duo&&!(S.fesDone===tag))S.pend[pk(F.duo[0],F.duo[1])]=1;}
 function fesF(){return FES[S.fes]||null;}
@@ -1552,6 +1569,7 @@ function fesParty(F){
   if(F.swap&&P.length>3){var its=Object.keys(ITEMS);P.forEach(function(i,n){var g=P[(n+1)%P.length],it=pick(its),s=giftScore(g,i,it);like(i,g,s.v);if(n<3)log(nm(i)+"交換到"+nm(g)+"準備的"+ITEMS[it].n+(s.v>8?"，開心到轉圈。":s.v<0?"，努力保持微笑。":"。"),3,[i,g]);});}
   if(F.love)couples().forEach(function(c){if(P.indexOf(c[0])>=0&&P.indexOf(c[1])>=0){like(c[0],c[1],5);like(c[1],c[0],5);log(nm(c[0])+"和"+nm(c[1])+"在頂樓牽了三秒的手，以為沒人看到。",5,c);S.log[S.log.length-1].sec=1;}});
   if(F.fire)couples().forEach(function(c){if(P.indexOf(c[0])>=0&&P.indexOf(c[1])>=0){log("煙火最亮的時候，"+nm(c[0])+"沒有看天空，在看"+nm(c[1])+"。",6,c);S.log[S.log.length-1].sec=1;}});
+  if(F.cast){F.cast.forEach(function(i){if(P.indexOf(i)<0&&!A[i].out&&!cfBusy(A[i]))P.push(i);});if(!F.cast.every(function(i){return P.indexOf(i)>=0;})){S.seen["f_"+F.k]=S.day;return;}P=F.cast.slice();}
   if(F.title&&P.length>1){if(F.k==="val"||F.k==="qixi"){var c=couples().filter(function(q){return P.indexOf(q[0])>=0&&P.indexOf(q[1])>=0;})[0];if(c)P=[c[0],c[1]];else P=P.slice(0,2);}fesScene(F,P.slice(0,3));}
 }
 /* 天意：任何一天晚上都能放煙火 */
@@ -1607,7 +1625,7 @@ function testEnd(){Object.keys(S.test||{}).forEach(function(k){var p=k.split("-"
 function showParams(w){w=w||"all";
   function row(k,q,v,g){return'<label class="pr"><span>'+q[0]+"<em>"+v+(q[4]||(q[3]===100?"%":""))+'</em></span><input type="range" data-'+(g?"g":"p")+'="'+k+'" min="'+q[1]+'" max="'+q[2]+'" value="'+v+'"></label>';}
   var h='<div class="hd"><h2>遊戲參數</h2><p>全部都有出廠值，改壞了隨時可以還原。</p></div><div class="wf"><button data-pw="all" aria-pressed="'+(w==="all")+'">全體</button>'+ALL.map(function(i){return'<button data-pw="'+i+'" aria-label="'+nm(i)+'" aria-pressed="'+(w===i)+'"><img alt="" src="'+ASSETS.H[i]+'"></button>';}).join("")+"</div>";
-  if(w==="all"){h+='<h3 class="sth">節慶活動</h3><label class="sts1"><select id="pfes"><option value="auto">自動（依今天的日期）</option><option value="off">關閉</option>'+Object.keys(FES).map(function(k){return'<option value="'+k+'">指定：'+FES[k].n+"</option>";}).join("")+'</select></label><p class="em">改了之後，下一個遊戲日生效。指定某個節慶，就能隨時看到它的活動。</p><button class="lk" id="pnow">今天馬上套用（重新開始這一天）</button><h3 class="sth">生理期</h3><label class="au"><input type="checkbox" id="pper"'+(perOn()?" checked":"")+'>開啟生理期系統</label><p class="em">會影響女性角色的體力、情緒、決策與感情。個別週期在各人的頁面調整。</p><h3 class="sth">整體節奏</h3>'+Object.keys(GPAR).map(function(k){return row(k,GPAR[k],gp(k),1);}).join("");}
+  if(w==="all"){h+='<h3 class="sth">節慶活動</h3><label class="sts1"><select id="pfes"><option value="auto">自動（依今天的日期）</option><option value="off">關閉</option>'+Object.keys(FES).filter(function(k){return!FES[k].hid;}).map(function(k){return'<option value="'+k+'">指定：'+FES[k].n+"</option>";}).join("")+'</select></label><p class="em">改了之後，下一個遊戲日生效。指定某個節慶，就能隨時看到它的活動。</p><button class="lk" id="pnow">今天馬上套用（重新開始這一天）</button><h3 class="sth">生理期</h3><label class="au"><input type="checkbox" id="pper"'+(perOn()?" checked":"")+'>開啟生理期系統</label><p class="em">會影響女性角色的體力、情緒、決策與感情。個別週期在各人的頁面調整。</p><h3 class="sth">整體節奏</h3>'+Object.keys(GPAR).map(function(k){return row(k,GPAR[k],gp(k),1);}).join("");}
   else{h+='<h3 class="sth">'+nm(w)+"</h3>"+Object.keys(CPAR).filter(function(k){return!CAST[w].npc||TR0[w][k]!==undefined;}).map(function(k){return row(k,CPAR[k],cp(w,k));}).join("");
     if(CYCLERS.indexOf(w)>=0){var c=cyc(w);h+='<h3 class="sth">生理期</h3><label class="au"><input type="checkbox" id="phas"'+(hasPeriod(w)?" checked":"")+">這個角色有生理期</label>"+Object.keys(YPAR).map(function(k){return row(k,YPAR[k],{plen:c.len,pdur:c.dur,pain:c.pain}[k]);}).join("")+(perOn()?'<p class="em">今天：'+(perText(w)||"不在生理期")+"</p>":'<p class="em">目前生理期系統是關閉的，要到「全體」開啟才會生效。</p>');}
     else if(w==="aunt")h+='<p class="em">保潔阿姨已過更年期，沒有生理期。</p>';}
@@ -1652,12 +1670,12 @@ waltz:{g:1.25,n:"雨天圓舞曲",d:"三拍子，像雨滴在窗上跳舞",bpm:1
  B:["G D Em Bm G D E7 A","B4 - D5 - G5 - F#5 - - D5 A4 - G4 - B4 - E5 - D5 - - B4 F#4 - B4 - D5 - B5 - A5 - F#5 - D5 - E5 - G#4 - B4 - C#5 - - E5 - ."]}
 };
 /* 場景 → 預設曲目 */
-var SCENES={day:["大樓・白天","morning"],eve:["大樓・傍晚以後","offwork"],rain:["大樓・下雨","waltz"],cafe:["咖啡廳","latte"],food:["員工餐廳","drumstick"],shop:["福利社","soup"],war:["告白與修羅場","sneaky"],fes:["節慶活動與煙火","count"]};
+var SCENES={day:["大樓・白天","morning"],eve:["大樓・傍晚以後","offwork"],rain:["大樓・下雨","waltz"],cafe:["咖啡廳","latte"],food:["員工餐廳","drumstick"],shop:["福利社","soup"],war:["告白與修羅場","sneaky"],fes:["節慶活動與煙火","count"],ktv:["卡拉OK","count"],dark:["小黑屋","sneaky"],motel:["極光汽車旅館","waltz"]};
 var BGM={cfg:{},vol:.7,cur:null,pre:null,i:0,nt:0,bus:null,nz:null};
 try{var _m=JSON.parse(localStorage.getItem("kaobeiGodBgm")||"{}");BGM.cfg=_m.cfg||{};if(typeof _m.vol==="number")BGM.vol=clamp(_m.vol,0,1);}catch(e){}
 function bgmSave(){try{localStorage.setItem("kaobeiGodBgm",JSON.stringify({cfg:BGM.cfg,vol:BGM.vol}));}catch(e){}}
 function bgmOf(sc){var v=BGM.cfg[sc];return v==="off"?null:TUNES[v]?v:SCENES[sc][1];}
-function sceneNow(){if(S.ev||S.show)return"fes";if(S.duel&&!S.duel.wait||S.cf||S.rage||S.convs.some(function(c){return c.o.war;}))return"war";if(PL.id)return PL.id;return S.min>=1050?"eve":S.wt.rain||S.wt.storm?"rain":"day";}
+function sceneNow(){if(S.ev||S.show)return"fes";if(S.duel&&!S.duel.wait||S.cf||S.rage||S.convs.some(function(c){return c.o.war;}))return"war";if(PL.id)return PL.id;if(typeof moWatch==="function"&&S.mo&&S.mo.st>0&&moWatch())return"motel";return S.min>=1050?"eve":S.wt.rain||S.wt.storm?"rain":"day";}
 var NOTE={C:0,"C#":1,Db:1,D:2,"D#":3,Eb:3,E:4,F:5,"F#":6,Gb:6,G:7,"G#":8,Ab:8,A:9,"A#":10,Bb:10,B:11};
 function hz(m){return 440*Math.pow(2,(m-69)/12);}
 function midi(s){var r=/^([A-G][#b]?)(\d)$/.exec(s);return r?NOTE[r[1]]+12*(+r[2]+1):null;}
@@ -1926,8 +1944,8 @@ mop:{n:"最溫柔的拖把",cry:"「啊——！有東西！」",act:"有個毛�
 var MYSC=Object.keys(MYST).map(function(k){return["q_"+k,"diet-it",0,"停電懸案・"+MYST[k].n,MYST[k].yes||""];}).concat([["q_di","diet-it",0,"停電懸案・別怕，我在這兒","diet:剛剛是你吧。|it:什麼是我？|diet:有綠色零食的味道。|it:……學姐，別怕。|diet:我才沒有怕。（沒有放開袖子）"]]);
 buildAlbum();
 function near(a,b,m){return isPair(a,b)||aff(a,b)>=m&&aff(b,a)>=m;}
-function mystStart(){
-  if(S.myst||S.ev||S.duel||S.cf||S.over)return false;var L=IDS.filter(function(i){return!A[i].out&&!cfBusy(A[i]);});if(L.length<4)return false;
+function mystStart(at){
+  if(S.myst||S.ev||S.duel||S.cf||S.over)return false;var L=IDS.filter(function(i){return!A[i].out&&!cfBusy(A[i])&&!(A[i].act&&A[i].act.k==="motel")&&(at?roomIdOf(A[i])===at:!ROOMS[roomIdOf(A[i])||"gate"].town);});if(L.length<(at?3:4))return false;
   /* 先從人最多的房間找；不夠就讓附近的人摸黑走過來 */
   var a,b,k,di=L.indexOf("diet")>=0&&L.indexOf("it")>=0&&near("diet","it",40)&&!quiet("diet","it")&&!(mate("diet")&&!isPair("diet","it"))&&!(mate("it")&&!isPair("diet","it"));
   if(di&&rnd()<(S.seen.q_di?.18:.7)){a="diet";b="it";k="hug";}
@@ -1935,7 +1953,7 @@ function mystStart(){
     var x=pick(L),y=pick(L);if(x===y||quiet(x,y))continue;if(q==="mop"){a=x;b="mop";k=q;break;}
     if(MYST[q].min){if(!canPair(x,y)||!near(x,y,MYST[q].min))continue;if(q!=="hand"&&(mate(x)&&!isPair(x,y)||mate(y)&&!isPair(x,y)))continue;}a=x;b=y;k=q;}
   if(!k)return false;
-  var room=S.party>0?"food":roomIdOf(A[a]);if(!room||ROOMS[room].stair)room=CAST[a].room;
+  var room=at||(S.party>0?"food":roomIdOf(A[a]));if(!room||ROOMS[room].stair)room=CAST[a].room;
   var sus=L.filter(function(i){return i!==a&&i!==b;}).sort(function(p,q){return(roomIdOf(A[q])===room)-(roomIdOf(A[p])===room)||rnd()-.5;}).slice(0,2);
   [a].concat(b==="mop"?[]:[b],sus).forEach(function(i,n){var q=A[i];q.path=[];q.lift=null;q.f=ROOMS[room].f;q.x=ROOMS[room].x+18+n*20;q.dir=n?-1:1;q.act={k:"dark",dur:1e6,t:0,on:true};});
   S.mlast=k;S.myst={t:0,st:0,a:a,b:b,k:k,room:room,sus:sus,cap:"",beat:0};focusOn(a,20);return true;}
@@ -1946,7 +1964,7 @@ function mystStep(rt){var M=S.myst;if(!M||M.st>4)return;var K=MYST[M.k],nmA=nm(M
   if(M.st===0&&M.t>1.3){M.st=1;cap(K.cry,nmA);sfx("scream");}
   else if(M.st===1&&M.t>3.4){M.st=2;cap(K.act.replace("{a}",nmA));}
   else if(M.st===2&&M.t>6.4){M.st=3;cap(di?K.say[0]:pick(K.say),"？？？");}
-  else if(M.st===3&&M.t>9.2){M.st=4;M.clue=M.b==="mop"?"檸檬地板清潔劑的味道":di&&(S.seen.y1||S.seen.win)&&rnd()<.4?"一股辣炒海瓜子的香味":CLUE[M.b];cap("黑暗裡，有"+M.clue+"。");}
+  else if(M.st===3&&M.t>9.2){M.st=4;M.clue=M.b==="mop"?"檸檬地板清潔劑的味道":di&&(S.seen.dish1||S.seen.win)&&rnd()<.4?"一股辣炒海瓜子的香味":CLUE[M.b];cap("黑暗裡，有"+M.clue+"。");}
   else if(M.st===4&&M.t>12.4){M.st=5;mystLight();}}
 function mystLight(){var M=S.myst;S.dark=0;S.fixp=0;sfx("up");M.cap="";if(M.b!=="mop"){fx(A[M.b].x,manY(A[M.b])-46,"（臉色慌張）","#ffb3c4",1);A[M.b].happy=0;}M.sus.forEach(function(i){fx(A[i].x,manY(A[i])-46,"？","#fff",1);});
   log("燈亮了。"+MYST[M.k].act.replace("{a}",nm(M.a))+"沒有人承認。",6,[M.a]);S.log[S.log.length-1].sec=1;
@@ -1972,16 +1990,16 @@ var WINSC=[["win","diet-it",0,"擦窗戶",WINT+"|"+WINT2]];
 var _bw=buildAlbum;buildAlbum=function(){_bw();ALBUM=ALBUM.concat(WINSC);};
 /* 那道菜：菜名只在兩人和打飯阿姨面前出現，其他人只聽過「那道菜」 */
 STORY=[
-["y1","diet-it",78,"那道菜","it:學姐，今天的菜單有沒有……那個？|diet:沒有。上班時間不要講那個。|it:我只說「那個」。|diet:你的臉已經把菜名講出來了。","","","",""],
-["y2","diet-it",70,"多一杓","lunch:今天加菜，辣炒海瓜子。|it:……|diet:……|lunch:你們兩個怎麼突然都不講話？|diet:沒有，天氣很熱。|lunch:（各多給一杓）懂。","","lunch","",""]].concat(STORY);
+["dish1","diet-it",78,"那道菜","it:學姐，今天的菜單有沒有……那個？|diet:沒有。上班時間不要講那個。|it:我只說「那個」。|diet:你的臉已經把菜名講出來了。","","","",""],
+["dish2","diet-it",70,"多一杓","lunch:今天加菜，辣炒海瓜子。|it:……|diet:……|lunch:你們兩個怎麼突然都不講話？|diet:沒有，天氣很熱。|lunch:（各多給一杓）懂。","","lunch","",""]].concat(STORY);
 buildAlbum();
 var DISH={o:["你有聽過「那道菜」嗎？","營養師和大學長剛剛又在講「那道菜」。","「那道菜」到底是哪道菜？"],r:["我猜是火鍋。上次一講到，兩個人都臉紅。","應該是新的評鑑項目吧，聽起來就很辣。","我問過打飯阿姨，她只說「懂」。","是布丁。能讓人笑成那樣的只有布丁。"],c:["不可能，一定更辣。","那我去福利社問阿伯，他什麼都知道。","……我們是不是全院唯一不知道的？","算了，有些菜不要問比較好吃。"]};
-function dishTalk(x,y){if(!(S.seen.y1||S.seen.win)||[x,y].some(function(i){return i==="diet"||i==="it";})||S.met.dish||rnd()>.12)return null;S.met.dish=1;return heard("a:"+pick(DISH.o)+"|b:"+pick(DISH.r)+"|a:"+pick(DISH.c));}
+function dishTalk(x,y){if(!(S.seen.dish1||S.seen.win)||[x,y].some(function(i){return i==="diet"||i==="it";})||S.met.dish||rnd()>.12)return null;S.met.dish=1;return heard("a:"+pick(DISH.o)+"|b:"+pick(DISH.r)+"|a:"+pick(DISH.c));}
 /* 用真實時間推進，快轉時也看得完 */
 function winStep(rt){var W=S.win,d=A.diet,t=A.it;
   if(!W){
     /* 兩人剛好都在員工餐廳：打飯阿姨端出那道菜 */
-    if(!S.seen.y2&&!S.met.y2&&!S.quiet&&!S.ev&&!S.cf&&!S.myst&&!S.rage&&S.party<=0&&S.day>1&&aff2("diet","it")>=70&&roomIdOf(d)==="food"&&roomIdOf(t)==="food"&&free(d)&&free(t)&&!A.lunch.conv){S.met.y2=1;return play(STORY.filter(function(s){return s[0]==="y2";})[0]);}
+    if(!S.seen.dish2&&!S.met.y2&&!S.quiet&&!S.ev&&!S.cf&&!S.myst&&!S.rage&&S.party<=0&&S.day>1&&aff2("diet","it")>=70&&roomIdOf(d)==="food"&&roomIdOf(t)==="food"&&free(d)&&free(t)&&!A.lunch.conv){S.met.y2=1;return play(STORY.filter(function(s){return s[0]==="dish2";})[0]);}
     if(S.met.win||!isPair("diet","it")||S.quiet||S.ev||S.cf||S.duel||S.myst||S.dark||S.over||S.rage||S.party>0)return;
     if(roomIdOf(d)!=="diet"||roomIdOf(t)!=="diet"||cfBusy(d)||cfBusy(t)||d.path.length||t.path.length)return;
     /* 第一次一定發生；之後每天最多一次，不一定每天都有 */
@@ -2004,28 +2022,210 @@ function winDone(){var first=!S.ach.hug;S.met.win=1;S.seen.win=S.seen.win||S.day
 THINK.window=["今天的窗戶，好像特別髒。"];ACTN.window="擦窗戶";
 </script>
 <script>
+/* ===== 街道：主建築旁邊的民生設施（卡拉OK、小黑屋、極光汽車旅館） =====
+   新地點都在一樓同一條路上，走路就到；town:1 表示不屬於醫院（停電、鳥事不會影響）。 */
+
+Object.assign(ROOMS,{ktv:{id:"ktv",f:6,x:444,w:RW,n:"卡拉OK",town:1},dark:{id:"dark",f:6,x:592,w:RW,n:"小黑屋",town:1},motel:{id:"motel",f:6,x:752,w:118,n:"極光汽車旅館",town:1,motel:1}});
+var MOTEL={on:true};try{MOTEL.on=localStorage.getItem("kaobeiGodMotel")!=="0";}catch(e){}
+function motelSet(o){MOTEL.on=o;try{localStorage.setItem("kaobeiGodMotel",o?"1":"0");}catch(e){}if(!o&&S.mo)moEnd(true);}
+THINK.motel=["只是去辦點事。真的。"];THINK.ktv=["今天一定要搶到麥克風。"];THINK.dkroom=["想找個很黑、很安靜的地方。"];
+ACTN.motel="去極光汽車旅館";ACTN.ktv="唱歌";ACTN.dkroom="在小黑屋放空";
+
+/* ---------- 劇本 ----------
+   一行一句，用 | 分開。{標籤} 是舞台指示：in 進房、out 出來、off 熄燈、on 開燈、s0–s3 房子晃動、sg 招牌受損、heart 愛心、dog 狗叫、kick 震一下。
+   說話的人：a／b 代入兩位主角，_ 旁白，! 音效，其他文字直接當名字顯示。 */
+var MO_USE=[
+["mu1","真的只是開會","{in}a:第一項議程。|b:等一下，床一直在轉。|a:那就邊轉邊開。|{kick}!:（紙張翻動的聲音）|b:結論是什麼？|a:再開一次會。|{out}_:這裡是全市唯一主管找不到的會議室。"],
+["mu2","煮火鍋","{in}a:豆皮可以下了。|b:浴缸不能這樣用吧。|{s1}!:嗶——嗶——嗶——|a:是煙霧警報器！|{s0}{out}_:兩個人披著浴袍站在門口，手上還端著鍋子。|b:……湯頭很好，不能浪費。"],
+["mu3","旋轉分類法","{in}a:評鑑資料鋪滿整張床了。|b:按下去。|{s1}!:（圓床轉動的聲音）|a:停！第三類剛好轉到我這邊！|{s0}{out}_:床轉了一圈，資料分完了。評鑑委員問這是什麼方法，沒有人回答。"],
+["mu4","尾牙練習室","{in}a:五、六、七、八！|{s2}!:咚、咚、咚、咚|b:你又踩到我了！|a:是你左右不分！|{s0}{out}_:有整面的鏡子，還有會變色的燈。全市最好的舞蹈教室。"],
+["mu5","超時加價","{in}a:我先躺一下。|{off}!:（三秒後，打呼聲）|b:……喂？|!:（兩種打呼聲）|_:一直持續了六個小時。|{on}{out}老闆:超時了喔，要加價。|a:值得。"],
+["mu6","洗衣大隊","{in}a:浴缸好大，可以洗十二件制服。|b:倒太多了！泡泡！泡泡跑出來了！|{s1}!:（咕嚕咕嚕咕嚕）|{s0}{out}_:門縫流出一整片泡泡。路人以為這裡在辦活動。"],
+["mu7","三缺二","{in}a:兩個人怎麼打麻將？|b:枕頭坐東，熱水瓶坐西。|{kick}!:啪！（拍桌）|a:胡了！|b:……熱水瓶贏了。|{out}_:兩個人和一個枕頭，欠了熱水瓶三百塊。"],
+["mu8","躲電話","{in}a:這裡沒有訊號。|b:真的？|a:真的。主管打不進來。|_:兩個人安靜地坐著，笑了很久。|{out}_:一出門，手機跳出四十七通未接來電。"],
+["mu9","組裝大師","{in}a:這根是插哪裡？|b:說明書說對準洞口。|{s1}!:叩、叩、叩|a:裝反了啦！|{s0}{out}_:兩人扛著一個組好的鞋櫃走出來。店裡說這裡最安靜，適合組裝。"],
+["mu10","驚喜排練","{in}a:等一下燈一亮，大家就一起喊。|b:只有我們兩個。|a:所以要喊大聲一點。|{off}{kick}!:生日快樂——！|老闆:（衝過來）發生什麼事？|{on}{out}_:老闆也分到一塊蛋糕。"],
+["mu11","冷氣自由","{in}a:十八度。|b:可以嗎？沒有人會來調成二十六度？|a:沒有。|b:……我好想哭。|{out}_:兩個人裹著棉被吹冷氣，覺得人生很完整。"],
+["mu12","影印機的下午","{in}a:小心，抬高一點！|b:它比我阿公還重！|{s2}!:砰！|b:為什麼要把影印機帶來這裡？|a:換個環境，它比較不會卡紙。|{s0}{out}_:影印機真的不卡紙了。它只是需要休息。"]];
+/* 情侶：門永遠關著，只有聲音、晃動和字幕 */
+var MO_LOVE=[
+["mc1","不要一直看我","{in}{off}a:你不要一直看我啦……|b:燈都關了，看不到。|a:我知道你在看。|{heart}{s1}!:（小小的笑聲）|_:一直持續了一首歌，單曲循環。",1],
+["mc2","三分鐘","{in}{off}a:靠過來一點。|{s1}b:等一下！|a:怎麼了？|b:腳抽筋！腳抽筋！|{s2}!:咚！哐啷！|_:一直持續了三分鐘，其中兩分鐘在抽筋。",1],
+["mc3","路燈都亮了","{in}{off}{s1}!:砰！|a:小力一點！隔壁會聽到！|{s2}!:砰！砰！砰！|b:是床在動，不是我！|{s3}{heart}{dog}{sg}_:路人默默加快了腳步。隔壁的狗，叫了整條街。|_:一直持續了{dur}。",3],
+["mc4","先閉一下眼睛","{in}{off}a:我先閉一下眼睛，一下就好。|b:嗯。|!:（打呼聲）|b:……|!:（打呼聲變成兩個）|_:一直持續了八小時，全部都是睡覺。",0],
+["mc5","印表機又壞了","{in}{off}{heart}a:終於只剩我們兩個了。|b:嗯……|{on}!:鈴鈴鈴——|電話:喂？印表機又壞了喔。|a:……|_:一直持續了十一秒。",0],
+["mc6","天花板掉灰塵","{in}{off}a:你準備好了嗎？|b:……好了。|{s2}!:嘿、咻！嘿、咻！|a:再用力一點！|{s3}{heart}{sg}!:轟隆——|_:整條街的窗戶都在抖。一直持續了{dur}。",3]];
+var DUR=["兩小時又四十分鐘","一整部電影，加片尾名單","到路燈都亮了，又熄了","三個便當的時間","一次完整的評鑑","四十三分鐘，中場休息兩次"];
+/* 反轉：一半機率揭曉 */
+var MO_TWIST=[
+"{on}{s0}{out}_:門開了。兩個人滿頭大汗，中間站著一座剛組好的衣櫃。|a:說明書少一頁。",
+"{on}{s0}{out}_:門開了。飄出一股很濃的痠痛貼布味。|b:肩膀，換左邊。",
+"{on}{s0}{out}_:門開了。兩人各抓著雞排的一半，誰都不放手。|a:最後一塊是我的。",
+"{on}{s0}{out}_:門開了。地上鋪著瑜伽墊，影片還在播「再撐三十秒」。|b:我的腰……",
+"{on}{s0}{out}_:門開了。兩個人正在搬床，因為耳環掉到床底下。|a:找到了！……是別人的。"];
+var MO_AFTER="{on}{s0}{out}_:門開了。兩個人的頭髮都亂亂的。|a:你扣子扣錯了。|b:……你也是。";
+/* 營養師和資訊大學長的專屬劇情：每一段都會揭曉真相 */
+var MO_TRIP="it:學姐，我以後要帶妳去看極光。|diet:機票多少你知道嗎？|it:（打開存摺）……我先研究平替方案。";
+var MO_DI=[
+["md1","昂～啊姆","{in}{off}{heart}diet:昂～啊姆。|it:還要嗎？|diet:……還要。|{s1}!:咻——嗚——|_:路人停下腳步，臉紅了。|{on}{s0}_:門縫透出燈光。學長正拿著湯匙，學飛機降落。|it:蛋糕一號，準備降落。|{out}diet:我自己會吃。……再一口。",1],
+["md2","鮮奶油","{in}{off}it:鮮奶油帶來了。|{heart}diet:等一下，太多了啦！|{s2}!:噗滋——|it:不小心擠太大力……|{on}{s0}_:兩個人在幫同事做生日蛋糕，奶油擠到了整面牆。|{out}diet:牆壁比蛋糕漂亮。",1],
+["md3","藥酒帶來了嗎","{in}{off}diet:藥酒帶來了嗎？|it:帶了。|diet:你趴好。|{s1}{heart}it:啊——輕一點、輕一點！|diet:你忍一下。|{on}{s0}_:學長搬了一整天的主機，腰閃到了。|{out}it:……走路好像變直了。",1],
+["md4","吃藍莓","{in}{off}diet:吃藍莓。|it:……好。|{heart}diet:再一顆。|it:不行，太多了，我真的不行了……|diet:還有半盒。|{on}{s0}_:營養師說，盯螢幕的人要吃藍莓。整盒。|{out}it:我現在看東西都是紫色的。",1],
+["md5","啪、啪、啪","{in}{off}{kick}!:啪！|{kick}!:啪！啪！|_:路人默默加快了腳步。|diet:不要動！|it:小力一點……|{kick}{heart}diet:還有一隻！|{kick}{dog}!:啪！|_:一直持續了四十七分鐘。|{on}{s0}{out}it:（戴著口罩）沒事，感冒。",2]];
+var MO_ALL=["md6","四樣都帶了","{in}{off}diet:藥酒帶來了嗎？|it:帶了。鮮奶油也帶了。|diet:……藍莓呢？|it:在冰箱。|{heart}diet:昂～啊姆。|{s3}{sg}{dog}!:砰！哐啷！|_:一直持續了兩小時又十七分鐘。|{on}{s0}{out}保潔阿姨:蛋糕做得不錯。牆壁我擦了三遍。",3];
+var MO_302=["a302","302 號房","it:我說過要帶妳來看極光。|diet:（抬頭看招牌）……這個「極光」？|it:不用機票，還有停車位。|diet:你真的很有事。|老闆:要哪一間？|it:302。|老闆:302 冷氣比較吵喔，305 比較好。|it:就 302。|diet:……（低頭笑了一下）|{in}{r302}_:燈，慢慢暗了下來。|diet:……這是你弄的？|it:機房淘汰的燈條。我裝了一個下午。|it:真的那個，我還在存錢。|{heart}diet:（靠過去）這個就很好了。|_:冷氣真的有點吵。但是沒有人在意。|{x302}{out}_:兩個人走出來的時候，手還牽著。",0];
+var MOSC=[].concat(MO_USE,MO_LOVE,MO_DI,[MO_ALL,MO_302]).map(function(s){return[s[0],"diet-it",0,s[1],moText(s[2],"diet","it")];});
+/* 收藏用文字：拿掉舞台指示，代入人名 */
+function moText(t,a,b){return t.replace(/\{[a-z0-9]+\}/g,function(m){return m==="{dur}"?m:"";}).replace(/(^|\|)a:/g,"$1"+a+":").replace(/(^|\|)b:/g,"$1"+b+":").replace("{dur}","很久");}
+
+/* ---------- 卡拉OK與小黑屋的名場面：a、b、c 由在場的人演 ---------- */
+COMBOS.push(
+["kt1","diet-it",0,"搶麥克風","a:麥克風給我，這首我的！|b:這首是我點的。|c:你們兩個，那支是遙控器。|a:……難怪唱什麼都一直切歌。"],
+["kt2","diet-it",0,"五音不全的勇氣","a:（唱完，全場安靜）|b:……很有感情。|a:那音準呢？|b:很有感情。|c:真的很有感情。"],
+["kt3","diet-it",0,"門突然打開","a:加班加到天荒地老～|b:快停！主管在門口！|c:（站起來）報告主管，我們在開會！|a:……會議主題是抒情歌。"],
+["kt4","diet-it",0,"點名之歌","a:這首歌怎麼沒有歌詞？|b:有啊，你看螢幕。|a:「三床、五床、七床、十二床」……這是巡房表。|c:難怪這麼好背。"],
+["kt5","diet-it",0,"最後一首","a:最後一首，大家一起唱！|b:你五首以前就說最後一首了。|c:包廂只剩三分鐘。|a:三分鐘夠唱六首副歌！"],
+["dk1","diet-it",0,"最恐怖的故事","a:我說一個恐怖的。有一天，全院的人都準時下班了。|b:然後呢？|a:隔天早上……急件有兩百份。|c:（尖叫）"],
+["dk2","diet-it",0,"叫號的聲音","a:聽說半夜，叫號機會自己叫號。|b:叫幾號？|a:明天的號。|c:……那不是鬼，那是先卡位的人。"],
+["dk3","diet-it",0,"這裡有幾個人","a:關燈之前，我數了是三個人。|b:對啊，三個。|a:我剛剛聽到四個人在呼吸。|c:（掃地聲）年輕人，腳抬起來。"],
+["dk4","diet-it",0,"黑暗中的真心話","a:反正看不到，說一個秘密。|b:冷氣是我調低的。|c:布丁是我吃的。|a:……燈的開關在哪？我要開燈。"]);
+STORY=[["trip0","diet-it",66,"平替方案",MO_TRIP,"","","","p"]].concat(STORY);
+ACH=ACH.concat([["a302","極光302","302 號房，冷氣有點吵。","兩個人，一個說好的地方"],["food4","營養均衡","蛋糕、鮮奶油、藥酒、藍莓。每一樣都有正當理由。","四種點心，四個誤會"],["bug","人贓俱獲","證據整整齊齊，排在一張衛生紙上。","等阿姨打掃完房間"],["sign","招牌殺手","極光的招牌，從此多鎖了四顆螺絲。","讓汽車旅館的招牌整塊掉下來"],["meet","真的只是開會","會議紀錄有寫，不信可以查。","有些人去汽車旅館，是為了工作"],["over","超時加價","加的錢，買到六小時的睡眠。","在汽車旅館睡過頭"],["aurora","真的極光","極光亮了三分零二秒。全院沒有人說話。","等他存夠旅費"]]);
+var _bt=buildAlbum;buildAlbum=function(){_bt();ALBUM=ALBUM.concat(MOSC);};buildAlbum();
+function ach(k){if(S.ach[k])return;S.ach[k]=S.day;var n=ACH.filter(function(q){return q[0]===k;})[0];if(playing){say("成就解鎖："+n[1]);sfx("album");}log("解鎖成就「"+n[1]+"」。",5,[]);S.log[S.log.length-1].sec=1;}
+
+/* ---------- 汽車旅館：流程 ----------
+   S.mo={a,b,sc:台詞陣列,i,t,st:0 走過去／1 演出,couple,k,ti} */
+var TRIPGOAL=6040;
+function inMo(i){return!!S.mo&&S.mo.st>0&&(S.mo.a===i||S.mo.b===i);}
+function moWho(i){var a=A[i];return a&&!a.npc&&!a.out&&!cfBusy(a)&&!(a.act&&["foe","help","duel","confess","fes","window","dark"].indexOf(a.act.k)>=0)&&!(S.cf&&(S.cf.a===i||S.cf.b===i));}
+function moOk(){return MOTEL.on&&!S.mo&&!S.over&&!S.ev&&!S.duel&&!S.rage&&!S.myst&&!S.win&&!S.cf&&!(S.fesMain&&fesC()&&S.min>fesC().at-170)&&S.min<1150;}
+/* 決定演哪一段 */
+function moPick(a,b){var P=isPair(a,b),di=pk(a,b)==="diet-it",L,s,t;
+  function least(L){return L.slice().sort(function(p,q){return(S.seen[p[0]]||0)-(S.seen[q[0]]||0)||rnd()-.5;})[0];}
+  if(!P)s=least(MO_USE);
+  else if(di){if(!S.seen.a302)s=MO_302.slice(),s[2]=(S.seen.trip0?"":MO_TRIP+"|")+s[2];else{var all4=["md1","md2","md3","md4"].every(function(k){return S.seen[k];});s=all4&&!S.seen.md6?MO_ALL:rnd()<.2&&S.seen.md6?least(MO_LOVE):least(MO_DI);}}
+  else{var v=aff2(a,b);L=MO_LOVE.filter(function(q){return q[3]<3||v>70;});s=least(L);}
+  t=s[2].replace("{dur}",pick(DUR));if(P&&s[0].indexOf("mc")===0)t+="|"+(rnd()<.5?pick(MO_TWIST):MO_AFTER);
+  if(rnd()<.5){var z=a;a=b;b=z;}
+  return{k:s[0],ti:s[1],t:t.replace(/(^|\||\})a:/g,"$1"+a+":").replace(/(^|\||\})b:/g,"$1"+b+":")};}
+function moStart(a,b,byGod){
+  if(!moOk())return"現在不太方便，等一下再訂。";if(quiet(a,b))return"這兩個人今天剛好一直錯過。";
+  if(!moWho(a)||!moWho(b))return nm(moWho(a)?b:a)+"現在走不開。";
+  S.mo={a:a,b:b,st:0,t:0,couple:isPair(a,b),god:byGod?1:0};[a,b].forEach(function(i,n){var q=A[i];q.path=[];q.act=null;q.think="";begin(q,{k:"motel",room:"motel",x:ROOMS.motel.x+34+n*22,dur:1e6});});
+  if(playing)toast(nm(a)+"和"+nm(b)+"一前一後，往街上走去。",a);return"";}
+/* 台詞拆成一行一句 */
+function moParse(t){return t.split("|").map(function(l){var tg=[],m;while(m=/^\{([a-z0-9]+)\}/.exec(l)){tg.push(m[1]);l=l.slice(m[0].length);}var i=l.indexOf(":");return{g:tg,w:l.slice(0,i),t:l.slice(i+1)};});}
+function moTag(M,g){
+  if(g==="in"){[M.a,M.b].forEach(function(i){A[i].hide=1;});M.lit=1;sfx("pop");}
+  if(g==="out"){M.sh=0;[M.a,M.b].forEach(function(i,n){var q=A[i];q.hide=0;q.x=ROOMS.motel.x+30+n*26;q.dir=n?-1:1;});}
+  if(g==="off")M.lit=0;if(g==="on")M.lit=1;if(/^s\d$/.test(g)){M.sh=+g[1];if(M.sh>1)sfx("boom");}
+  if(g==="kick"){M.kick=.35;sfx("hit");}if(g==="heart")M.heart=1;if(g==="dog"){M.dog=1;sfx("scream");}
+  if(g==="sg"){var v=aff2(M.a,M.b);S.sign=Math.max(S.sign||0,v>=86?3:v>=74?2:1);M.fall=0;if(S.sign===3){sfx("boom");ach("sign");}log(S.sign===3?"極光汽車旅館的招牌，整塊掉了下來。":S.sign===2?"極光的招牌掉了一個字，現在只剩「極」。":"極光的招牌閃了一整晚。",6,[]);}
+  if(g==="r302")M.room=.01;if(g==="x302")M.room=0;}
+function moStep(rt){var M=S.mo;if(!M){return;}
+  var a=A[M.a],b=A[M.b];M.t+=rt;
+  if(a.out||b.out)return moEnd(true);
+  if(M.st===0){
+    var here=[a,b].filter(function(q){return roomIdOf(q)==="motel"&&!q.path.length&&!cfBusy(q);}).length;
+    if([a,b].some(function(q){return!q.act||q.act.k!=="motel";})&&here<2&&!cfBusy(a)&&!cfBusy(b))return moEnd(true);
+    if(here===2){var p=moPick(M.a,M.b);M.st=1;M.k=p.k;M.ti=p.ti;M.full=p.t;M.sc=moParse(p.t);M.i=-1;M.t=9;M.dur=0;M.sh=0;a.dir=1;b.dir=-1;if(playing&&!moWatch())say("極光汽車旅館，好像有動靜。",M.a);}
+    else if(M.t>75)return moEnd(true);
+    else return;}
+  /* 演出時，兩個人的時間停在門裡面 */
+  [a,b].forEach(function(q){q.path=[];if(!q.act||q.act.k!=="motel")q.act={k:"motel",dur:1e6,t:0,on:true};q.food=Math.max(q.food,45);q.energy=Math.min(100,q.energy+rt*2.5);q.sanity=Math.min(100,q.sanity+rt*1.6);q.pose=q.hide?"stand":"talk";});
+  M.kick=Math.max(0,(M.kick||0)-rt);if(M.room)M.room+=rt;if(M.fall!==undefined)M.fall+=rt;
+  if(M.t>=M.dur){M.i++;M.t=0;if(M.i>=M.sc.length)return moEnd(false);var L=M.sc[M.i];L.g.forEach(function(g){moTag(M,g);});M.dur=1.5+L.t.length*.115;sfx(L.w==="!"?"hit":"pop",3);}}
+function moEnd(cut){var M=S.mo;if(!M)return;S.mo=null;[M.a,M.b].forEach(function(i){var q=A[i];q.hide=0;if(q.act&&q.act.k==="motel")q.act=null;});
+  if(cut&&M.st===0)return;
+  /* 中途打烊也算看完，故事照樣留下 */
+  var first=!S.seen[M.k],txt=moText(M.full,M.a,M.b);S.seen[M.k]=S.day;S.scn[M.k]=[M.k,pk(M.a,M.b),0,M.ti,txt];
+  S.tale.push({m:S.min|0,r:"極光汽車旅館",k:M.couple?"m":"t",ti:M.ti,w:[M.a,M.b],l:txt.split("|").map(function(l){var i=l.indexOf(":");return[l.slice(0,i),l.slice(i+1)];})});
+  log("名場面「"+M.ti+"」"+(first?"收錄！":"重演。"),5,[M.a,M.b]);S.log[S.log.length-1].sec=1;if(first&&playing)sfx("album");
+  addAff(M.a,M.b,M.couple?7:4);[M.a,M.b].forEach(function(i){A[i].happy=2.5;A[i].sanity=clamp(A[i].sanity+14,0,100);if(!A[i].npc)gainXp(A[i],14);});
+  if(M.couple){S.moY={a:M.a,b:M.b,d:S.day};[M.a,M.b].forEach(function(i){if(mates(i).length>1){addSus(i,24);log("有人在極光汽車旅館門口，看見了"+nm(i)+"。風聲變大了。",5,[i]);S.log[S.log.length-1].sec=1;}});}
+  if(M.k==="mu1")ach("meet");if(M.k==="mu5")ach("over");if(M.k==="a302")ach("a302");if(M.k==="md5")S.mark=S.day+1;
+  if(["md1","md2","md3","md4"].every(function(k){return S.seen[k];}))ach("food4");
+  if(pk(M.a,M.b)==="diet-it"&&M.couple)S.trip=(S.trip||0)+302;}
+
+/* ---------- 隔天的後續 ---------- */
+var MARK={rock:"rock:（拿尺量了一下）十六點五公分。|it:……你量這個做什麼？|rock:營養師的手。十六點五。",diet:"it:學姐，大家都在看我的臉。|diet:有蚊子。|it:真的有蚊子。……牠停在我臉上七次。",aunt:"aunt:證據在這。（攤開衛生紙，七隻蚊子排成一排）|it:阿姨，妳怎麼會有……|aunt:昨天是我收的房間。她手很準。"};
+var MARKX=["b:你臉怎麼了？|a:撞到門。|b:門有五根手指喔？","b:你臉上那個是……？|a:睡覺壓到的。|b:你睡在誰的手上？","b:你的臉紅紅的耶。|a:新的打卡方式，人臉加手掌。|b:……資訊室好先進。","b:你跟誰擊掌擊到臉上？|a:很準的人。"];
+function townTalk(x,y){
+  /* 掌印：只留一天 */
+  if(S.mark===S.day&&(x==="it"||y==="it")){var o=x==="it"?y:x;if(!S.met["mk"+o]&&!A[o].npc){S.met["mk"+o]=1;
+    startConv(x,y,MARK[o]||pickTalk(MARKX).replace(/(^|\|)a:/g,"$1it:").replace(/(^|\|)b:/g,"$1"+o+":"),{title:MARK[o]?"有蚊子":undefined,end:function(){addAff(x,y,2);if(o==="aunt")ach("bug");}});return true;}}
+  var Y=S.moY;if(Y&&Y.d===S.day-1&&(x===Y.a||x===Y.b||y===Y.a||y===Y.b)&&!S.met.moy&&rnd()<.6){S.met.moy=1;var both=pk(x,y)===pk(Y.a,Y.b),me=x===Y.a||x===Y.b?x:y,ot=me===x?y:x;
+    startConv(x,y,both?"a:等一下有人問，就說昨天在搬東西。|b:搬什麼？|a:……很重的東西。":ot+":你昨天怎麼沒睡好？|"+me+":搬東西。|"+ot+":"+nm(me===Y.a?Y.b:Y.a)+"也說在搬東西。|"+me+":……對，同一個東西。",{end:function(){addAff(x,y,2);}});return true;}
+  return false;}
+
+/* ---------- 卡拉OK ---------- */
+var SONGS=["班表之歌","我的假單在主管桌上","急件進行曲","慢慢來比較快啦","愛你像愛準時下班","第十三通來電","微波爐的眼淚","天花板請回答","B19 的月光"];
+function groupGo(k,room,n){var L=IDS.filter(function(i){return moWho(i)&&!ROOMS[roomIdOf(A[i])||"gate"].town;}).sort(function(p,q){return A[p].sanity-A[q].sanity+(rnd()-.5)*30;}).slice(0,n);
+  L.forEach(function(i,j){var q=A[i];q.path=[];q.act=null;begin(q,{k:k,room:room,x:ROOMS[room].x+14+j*17,dur:k==="ktv"?20:16});});return L;}
+function singOne(i){var a=A[i],s=pick(SONGS),p=50+rnd()*51|0;S.sing={id:i,t:5};fx(a.x,manY(a)-46,"♪ "+s,"#ffe27a",1);sfx("album");
+  setTimeout(function(){if(S.over||roomIdOf(a)!=="ktv")return;fx(a.x,manY(a)-46,p+" 分",p>85?"#ffe27a":"#ffb3c4",1);log(nm(i)+"唱了《"+s+"》，機器給了 "+p+" 分"+(p>95?"，全場起立。":p<60?"，並建議他先喝水。":"。"),p>95||p<60?5:3,[i]);a.sanity=clamp(a.sanity+12,0,100);a.social=clamp(a.social+15,0,100);inRoom("ktv").forEach(function(j){if(j!==i){A[j].happy=2;like(j,i,p>85?4:1.5);}});},4200);}
+/* 演一段在場的人的名場面，優先挑沒看過的 */
+function townScene(pre,room){var L=COMBOS.filter(function(c){return c[0].indexOf(pre)===0;}).sort(function(p,q){return(S.seen[p[0]]||0)-(S.seen[q[0]]||0)||rnd()-.5;});return cbScene(L[0][0],room);}
+
+/* ---------- 小黑屋 ---------- */
+function dkOff(){if(S.dk>0)return;var L=inRoom("dark").filter(function(i){return!cfBusy(A[i])&&!A[i].path.length;});S.dk=26;sfx("pop");
+  if(L.length>=3&&!S.met.dkm&&mystStart("dark")){S.met.dkm=1;log("小黑屋的燈關了。裡面有 "+L.length+" 個人。",5,L);return;}
+  if(L.length>=2&&(S.met.dkm||inRoom("dark").length<3)&&townScene("dk","dark")){log("小黑屋關了燈，有人開始說故事。",4,L);return;}
+  if(L.length)log(nm(L[0])+"在小黑屋裡把燈關掉，什麼都沒有想。這樣很好。",4,[L[0]]);}
+
+/* ---------- 每一步：安排一天的外出 ---------- */
+function townDay(){S.mo=null;S.dk=0;S.sing=null;S.sign=S.sign||0;IDS.forEach(function(i){A[i].hide=0;});
+  if(S.sign>=2)log("資訊室和電療室一起被叫去修極光的招牌。大學長爬上梯子，沒有人敢問他怎麼知道是哪顆螺絲。",6,["it","yellow"]);else if(S.sign===1)log("極光的招牌修好了，燈不再閃了。",2,[]);S.sign=0;
+  if(isPair("diet","it")){S.trip=(S.trip||0)+302;}
+  if(S.seen.a302&&S.seen.a302===S.day-1)log("極光旅館的老闆打電話來問，302 的燈是誰裝的？現在每個客人都指定那一間。",6,[]);
+  S.plan={mo:rnd()<.8?760+rnd()*250:0,ktv:rnd()<.55?820+rnd()*200:0,dk:rnd()<.5?700+rnd()*300:0};}
+function townStep(dt){
+  if(S.dk>0){S.dk-=dt;
+    /* 關燈時還有人在說話，等他們說完，懸案才開始 */
+    if(!S.met.dkm&&!S.myst&&inRoom("dark").filter(function(i){return!cfBusy(A[i])&&!A[i].path.length;}).length>=3&&mystStart("dark"))S.met.dkm=1;}
+  if(S.sing){S.sing.t-=dt;if(S.sing.t<=0)S.sing=null;}
+  if(S.ach&&S.seen.f_aurora&&!S.ach.aurora)ach("aurora");
+  if(!S.plan||S.ev||S.over||S.party>0||S.rage||S.duel||S.dark)return;var P=S.plan,fm=S.fesMain&&fesC()&&S.min>fesC().at-170;if(fm)return;
+  if(P.mo&&S.min>P.mo&&moOk()&&!(isPair("diet","it")&&!S.seen.a302&&!S.quiet&&S.min<1040&&!(moWho("diet")&&moWho("it")))){P.mo=0;var c=couples().filter(function(q){return moWho(q[0])&&moWho(q[1])&&!quiet(q[0],q[1]);}),r=null;
+    var di=c.filter(function(q){return pk(q[0],q[1])==="diet-it";})[0];if(di&&rnd()<(S.seen.a302?.4:.95))r=di;else if(c.length&&rnd()<.6)r=pick(c);
+    else for(var n=0;n<40&&!r;n++){var x=pick(IDS),y=pick(IDS);if(x!==y&&!isPair(x,y)&&!mate(x)&&!mate(y)&&moWho(x)&&moWho(y)&&aff2(x,y)>24&&!quiet(x,y))r=[x,y];}
+    if(r)moStart(r[0],r[1]);}
+  if(P.ktv&&S.min>P.ktv){P.ktv=0;if(groupGo("ktv","ktv",4).length>2)log("有人提議去唱歌，大家的眼睛都亮了。",4,[]);}
+  if(P.dk&&S.min>P.dk&&!S.mo){P.dk=0;var g=groupGo("dkroom","dark",rnd()<.5?4:1);S.dkw=g.length>2?1:2;}
+  /* 人到齊之後，自然發生的事 */
+  var K=inRoom("ktv").filter(function(i){return A[i].act&&A[i].act.k==="ktv"&&A[i].act.on;});
+  if(K.length>=3&&!S.met.kts&&townScene("kt","ktv"))S.met.kts=1;
+  if(K.length&&!S.sing&&rnd()<dt*.12)singOne(pick(K));
+  var D=inRoom("dark").filter(function(i){return A[i].act&&A[i].act.k==="dkroom"&&A[i].act.on;});
+  if(D.length>=(S.dkw===1?3:1)&&!S.met.dko&&!S.myst){S.met.dko=1;dkOff();}
+  /* 員工餐廳叫號 */
+  if(!S.met.no&&isPair("diet","it")&&roomIdOf(A.diet)==="food"&&roomIdOf(A.it)==="food"&&!A.diet.path.length&&!A.it.path.length){S.met.no=1;var l=A.lunch;fx(l.x,manY(l)-46,"302 號！餐好了！","#ffe27a",1);["diet","it"].forEach(function(i){fx(A[i].x,manY(A[i])-50,"！","#ff8fb4",1);});}}
+</script>
+<script>
 /* ===== 畫面、鏡頭與操作 ===== */
 var $=function(i){return document.getElementById(i);},cv=$("cv"),cx=cv.getContext("2d"),DPR=1,VW=0,VH=0;
 var cam={x:W/2,y:WH/2,z:1,tx:W/2,ty:WH/2,tz:1},ovY=fy(4),sel=null,playing=false,paused=false,speed=1,hands=0,dirT=0,tab="now",aim=null,FIMG={},trayOpen=false;
 for(var fk in ASSETS.F){FIMG[fk]=new Image();FIMG[fk].src=ASSETS.F[fk];}
 function wide(){return VW>=900;}
 /* 可視區域要扣掉上下介面 */
-function view(){var t=58,P0=PL.id?$("pl"):$("card"),b=wide()?84:($("dock").offsetHeight||74)+((sel||PL.id)&&P0.offsetHeight||0),r=wide()&&(sel||PL.id)?372:0,l=wide()?0:0;return{x:l,y:t,w:VW-l-r,h:Math.max(120,VH-t-b)};}
+function view(){var t=58,P0=PL.id?$("pl"):$("card"),b=wide()?84:($("dock").offsetHeight||74)+((sel||PL.id)&&P0.offsetHeight||0)+(sel||PL.id?0:44),r=wide()&&(sel||PL.id)?372:0,l=wide()?0:0;return{x:l,y:t,w:VW-l-r,h:Math.max(120,VH-t-b)};}
 /* 全景大小：至少讓大樓占畫面寬度一半；太高就上下拖曳看 */
 function fitZ(){var v=view();return Math.max(Math.min(v.w/(W+8),v.h/(WH-26)),v.w*.5/(WB-6));}
 function resize(){DPR=Math.min(window.devicePixelRatio||1,2.5);VW=innerWidth;VH=innerHeight;cv.width=VW*DPR;cv.height=VH*DPR;if(!sel)overview();}
 function overview(){var z=fitZ(),half=view().h/2/z;cam.tz=z;cam.tx=view().w/z>W+60?WB/2+30:W/2;cam.ty=half*2>WH-30?WH/2+10:clamp(ovY,half-6,WH-half+6);}
 function followZ(){var v=view();return clamp(Math.min(v.w/170,v.h/165),2.1,3.6);}
-function select(id){if(PL.id)return;sel=id;aim=null;$("aim").hidden=true;if(id){cam.tz=followZ();$("hint").hidden=true;}else overview();hands=0;dirT=0;card(true);strip();document.body.classList.toggle("sel",!!id);}
+function select(id){if(PL.id)return;if(id)LOC=null;sel=id;aim=null;$("aim").hidden=true;if(id){cam.tz=followZ();$("hint").hidden=true;}else overview();hands=0;dirT=0;card(true);strip();document.body.classList.toggle("sel",!!id);}
 /* 導播：沒有跟著誰時，鏡頭自動帶到有戲的地方 */
-function focusOn(id,sec){if(!sel&&hands<=0&&$("auto").classList.contains("on")&&playing){dirT=sec||6;cam.who=id;cam.tz=followZ()*.8;}}
+function focusOn(id,sec){if(!sel&&!locNow()&&hands<=0&&$("auto").classList.contains("on")&&playing){dirT=sec||6;cam.who=id;cam.tz=followZ()*.8;}}
 function camera(rt){
   if(PL.id)return;hands=Math.max(0,hands-rt);
-  if(sel){var a=A[sel];if(hands<=0){cam.tx=a.x+(a.out?0:0);cam.ty=manY(a)-24;}}
+  var lk=locNow();if(lk){if(hands<=0)locCam(lk);}
+  else if(sel){var a=A[sel];if(hands<=0){cam.tx=a.x+(a.out?0:0);cam.ty=manY(a)-24;}}
   else if(dirT>0){dirT-=rt;var q=A[cam.who];if(q&&!q.out){cam.tx=q.x;cam.ty=manY(q)-22;}if(dirT<=0)overview();}
   else if(hands<=0)overview();
   /* 煙火時鏡頭抬頭看天空 */
-  if(S.sky>0&&!sel){S.sky-=rt;if(hands<=0){var sz=Math.min(view().w/270,view().h/235);cam.tz=sz;cam.tx=WB/2;cam.ty=fy(0)-86;}}
+  if(S.sky>0&&!sel&&!LOC){S.sky-=rt;if(hands<=0){var sz=Math.min(view().w/270,view().h/235);cam.tz=sz;cam.tx=WB/2;cam.ty=fy(0)-86;}}
   var e=1-Math.pow(.002,rt);cam.x+=(cam.tx-cam.x)*e;cam.y+=(cam.ty-cam.y)*e;cam.z+=(cam.tz-cam.z)*e;
 }
 function sx(x){var v=view();return v.x+v.w/2+(x-cam.x)*cam.z;}
@@ -2042,11 +2242,11 @@ function draw(rt){
   var Wx=(v0.x-v0.x-v0.w/2)/z+cam.x,Wy=cam.y-v0.h/2/z-60/z,WW=VW/z+4,WH2=VH/z,G=fy(6)+4;if(S.wt.rain||S.wt.storm||S.wt.fog||S.wt.cloud)R(Wx-2,Wy-20,WW+4,WH2+40,S.wt.storm?"rgba(38,44,74,.55)":S.wt.rain?"rgba(80,98,128,.42)":"rgba(176,190,204,.4)");
   cx.imageSmoothingEnabled=false;drawSky(R,now,Wy+56/z,Math.min(WH2,G-Wy),night);
   /* 遠方街景與地面 */
-  for(var i=0;i<26;i++){var hh=40+(i*53)%90,bx=-420+i*46;if(bx>-40&&bx<W-60)continue;R(bx,fy(6)+4-hh,40,hh,night>.5?"#2b2f5c":"#a9cfd6");for(var wy=0;wy<hh-14;wy+=12)for(var wx=0;wx<3;wx++)R(bx+6+wx*11,fy(6)+12-hh+wy,5,5,night>.4&&(i*7+wy+wx)%3?"#ffd98a":night>.5?"#23264d":"#c6e2e6");}
-  R(-900,G+8,2200,900,"#6d4c3d");blit.z=z;blit.X=sx;blit.Y=sy;drawStreet(R,now,G,night,Math.max(-330,Wx-10),Math.min(W+330,Wx+WW+10));
+  for(var i=0;i<44;i++){var hh=40+(i*53)%90,bx=-420+i*46;if(bx>-40&&bx<W-60)continue;R(bx,fy(6)+4-hh,40,hh,night>.5?"#2b2f5c":"#a9cfd6");for(var wy=0;wy<hh-14;wy+=12)for(var wx=0;wx<3;wx++)R(bx+6+wx*11,fy(6)+12-hh+wy,5,5,night>.4&&(i*7+wy+wx)%3?"#ffd98a":night>.5?"#23264d":"#c6e2e6");}
+  R(-900,G+8,3000,900,"#6d4c3d");blit.z=z;blit.X=sx;blit.Y=sy;drawStreet(R,now,G,night,Math.max(-330,Wx-10),Math.min(XW+330,Wx+WW+10));
   drawWeather(R,now,Wx,Wy,WW,WH2+60/z,G);if(S.wt.fog){cx.globalAlpha=.5;R(Wx,Wy,WW,G-Wy+12,"#eef2f5");cx.globalAlpha=1;}
   if(FW.flash>0){cx.globalAlpha=FW.flash*.5;R(Wx-2,Wy-20,WW+4,WH2+40,"#fff6d8");cx.globalAlpha=1;}fwDraw(R,rt);
-  cx.drawImage(BUILD,sx(0),sy(0),W*z,WH*z);
+  drawAurora(now,v0);cx.drawImage(BUILD,sx(0),sy(0),XW*z,WH*z);drawTown(R,now,night,z);
   fesDecor(R,now);
   /* 地板水光 */
   for(var k in S.wet)if(S.wet[k]>0&&ROOMS[k]){var r=ROOMS[k];cx.globalAlpha=Math.min(1,S.wet[k]/3);R(r.x,fy(r.f)-1,r.w||RW,3,"#a9e6ff");for(i=0;i<5;i++)R(r.x+((i*23+now*6)%(r.w||RW)),fy(r.f),6,1,"#fff");cx.globalAlpha=1;}
@@ -2054,7 +2254,7 @@ function draw(rt){
   if(!S.dark){for(i=0;i<9;i++)if((now*3+i*1.7|0)%3)R(ROOMS.it.x+8+(i%3)*17,fy(2)-12-(i/3|0)*12,2,1,i%2?"#7dff9a":"#ff8a6b");}
   if(S.party>0){var fx0=ROOMS.food.x+44,f0=fy(5);R(fx0-1,f0-19,16,8,INK);R(fx0,f0-18,14,6,"#e2485b");R(fx0+1,f0-19,12,2,"#ffd9a0");for(i=0;i<4;i++)R(fx0+2+i*3,f0-24-((now*9+i*5)%12),2,3,"rgba(255,255,255,.7)");}
   /* 夜晚與停電：有人的房間才亮燈 */
-  if(night>.05||S.dark){for(k in ROOMS){r=ROOMS[k];if(k==="garden")continue;var on=!S.dark&&(k==="gate"||inRoom(k).length);cx.globalAlpha=S.dark?.62:on?0:night*.55;if(cx.globalAlpha>0)R(r.x-1,fy(r.f)-FH+6,(r.w)+2,FH-2,"#14163a");}cx.globalAlpha=1;}
+  if(night>.05||S.dark){for(k in ROOMS){r=ROOMS[k];if(k==="garden"||r.town)continue;var on=!S.dark&&(k==="gate"||inRoom(k).length);cx.globalAlpha=S.dark?.62:on?0:night*.55;if(cx.globalAlpha>0)R(r.x-1,fy(r.f)-FH+6,(r.w)+2,FH-2,"#14163a");}cx.globalAlpha=1;}
   /* 電梯車廂 */
   IDS.forEach(function(id){var a=A[id];if(a.lift)liftCar(a.lift.y);});
   function liftCar(y){R(LIFT+1,y-50,LW-2,51,INK);R(LIFT+2,y-49,LW-4,49,S.dark?"#4d5570":"#cfe0ea");R(LIFT+12,y-50-200*0,1,2,"#fff");}
@@ -2067,7 +2267,7 @@ function draw(rt){
   NPCS.forEach(function(id){var a=A[id],p=a.happy>0&&!a.conv?"happy":a.pose,fr=0;if(p==="talk"){var L=a.conv&&a.conv.lines[a.conv.i];if(L&&L.w===id)fr=(now*7|0)%2;}else if((now+id.length)%3.1<.15)fr=3;blit(man(id,p,fr),a.x,fy(a.f)+1,a.dir);});
   if(S.min>560&&S.min<1190&&S.day%4){blit(man("p0","stand",0),ROOMS.cafe.x+20,fy(6)+1,1);if(S.min>780)blit(man("p5",(now|0)%5<2?"happy":"stand",0),ROOMS.cafe.x+32,fy(6)+1,1);}
   /* 人物：由後往前 */
-  var hugging=S.win&&S.win.st>=3,ord=IDS.filter(function(i){return !A[i].out;}).sort(function(p,q){if(hugging&&(p==="diet"||q==="diet")&&(p==="it"||q==="it"))return p==="diet"?1:-1;return(p===sel)-(q===sel);});
+  var hugging=S.win&&S.win.st>=3,ord=IDS.filter(function(i){return !A[i].out&&!A[i].hide;}).sort(function(p,q){if(hugging&&(p==="diet"||q==="diet")&&(p==="it"||q==="it"))return p==="diet"?1:-1;return(p===sel)-(q===sel);});
   ord.forEach(function(id){var a=A[id],y=manY(a),p=a.happy>0&&!a.conv&&a.pose!=="walk"?"happy":a.pose,fr=0,im;
     if(a.tiger>0){im=FIMG.tiger;cx.drawImage(im,sx(a.x-im.width/2+Math.sin(now*30)*.6),sy(y-im.height),im.width*z,im.height*z);if(id===sel)mark(a,y);return;}
     if(p==="walk")fr=(now*8*Math.min(2,speed)|0)%4;else if(p==="work")fr=(now*5|0)%2;else if(p==="talk"){var L=a.conv&&a.conv.lines[a.conv.i];if(L&&L.w===id)fr=(now*7|0)%2;}else if(p==="stand"&&(now+a.t*0+id.length)%3.4<.15)fr=3;
@@ -2078,6 +2278,7 @@ function draw(rt){
     cx.save();cx.translate(sx(a.x),sy(y+1));if(a.dir<0)cx.scale(-1,1);cx.drawImage(im,-19*z,-42*z,CW*z,CH*z);cx.restore();
     /* 擦窗戶：學長的手從後面環過來，學姐臉紅 */
     if(hugging&&id==="diet"){R(a.x-6,y-15,15,5,INK);R(a.x-5,y-14,14,3,"#3f9d54");R(a.x-8,y-15,4,5,INK);R(a.x-7,y-14,3,3,"#ffd9b8");R(a.x-9,y-25,3,2,"#ff8fa8");}
+    if(id==="it"&&S.mark===S.day&&!a.lift){/* 掌印 */var fx1=a.x+(a.dir>0?2:-5);R(fx1,y-26,4,3,"#ff5d6d");for(i=0;i<4;i++)R(fx1+i,y-28-(i%3?1:0),1,2,"#ff5d6d");}
     if(S.cf&&(S.cf.b===id||S.cf.a===id)&&(now*3|0)%2){R(a.x-4,y-51,3,2,"#ff5d85");R(a.x+1,y-51,3,2,"#ff5d85");R(a.x-4,y-49,8,2,"#ff5d85");R(a.x-2,y-47,4,1,"#ff5d85");}
     if(id==="yellow"&&S.dark){R(a.x-7,y-44,2,3,"#fff36b");R(a.x+6,y-46,2,3,"#fff36b");}
     if(id===sel)mark(a,y);
@@ -2086,9 +2287,10 @@ function draw(rt){
     if(!a.conv){if(p==="sleep")R(a.x+10,y-46-(now*4%4),4,1,"#fff");else if(a.sanity<25&&(now*2|0)%2){R(a.x+9,y-44,3,5,"#7ecbff");R(a.x+10,y-46,1,2,"#7ecbff");}}
   });
   function mark(a,y){var q=Math.sin(now*5)*1.5;R(a.x-4,y-52+q,9,2,INK);R(a.x-3,y-51+q,7,2,"#ffe27a");R(a.x-1,y-49+q,3,2,"#ffe27a");}
+  blit.z=z;blit.X=sx;blit.Y=sy;streetFront(R,now,G,night);
   /* 房名：放大時才顯示 */
   cx.textAlign="center";cx.textBaseline="middle";cx.font="900 "+Math.max(8,8.6*z)+"px 'Noto Sans TC',sans-serif";cx.fillStyle="#fff";cx.fillText("雪漢醫院",sx(RB+59),sy(fy(0)-FH-11.5));cx.font="900 "+Math.max(7,8*z)+"px 'Noto Sans TC',sans-serif";cx.fillText("咖啡廳",sx(ROOMS.cafe.x+52),sy(fy(6)-FH-10));
-  if(z>1.15){cx.font="700 "+clamp(5.2*z,10,15)+"px 'Noto Sans TC',sans-serif";cx.textAlign="left";for(k in ROOMS){r=ROOMS[k];if(r.stair||PINFO[k])continue;var X=sx(r.x+3),Y=sy(fy(r.f)-FH+12);if(X<-160||X>VW||Y<0||Y>VH)continue;var tw=cx.measureText(r.n).width,hh2=clamp(6.6*z,13,20);cx.fillStyle="rgba(42,36,64,.72)";cx.fillRect(X-1,Y-hh2/2,tw+8,hh2);cx.fillStyle="#fff";cx.fillText(r.n,X+3,Y+.5);}
+  if(z>1.15){cx.font="700 "+clamp(5.2*z,10,15)+"px 'Noto Sans TC',sans-serif";cx.textAlign="left";for(k in ROOMS){r=ROOMS[k];if(r.stair||r.town||PINFO[k])continue;var X=sx(r.x+3),Y=sy(fy(r.f)-FH+12);if(X<-160||X>VW||Y<0||Y>VH)continue;var tw=cx.measureText(r.n).width,hh2=clamp(6.6*z,13,20);cx.fillStyle="rgba(42,36,64,.72)";cx.fillRect(X-1,Y-hh2/2,tw+8,hh2);cx.fillStyle="#fff";cx.fillText(r.n,X+3,Y+.5);}
     cx.textAlign="center";FLN.forEach(function(n,i){cx.fillStyle="#fff";cx.fillText(n,sx(LIFT+LW/2),sy(fy(i)-FH+13));});}
   /* 可以進去的地點：黃色門牌，不用說明也看得出能點 */
   ["cafe","food","shop"].forEach(function(k){var r=ROOMS[k],fs=clamp(5.6*z,11,15);cx.font="900 "+fs+"px 'Noto Sans TC',sans-serif";var tw=cx.measureText(r.n+" ▸").width+10,X=sx(r.x+r.w)-tw-3,Y=sy(fy(r.f)-FH+(k==="cafe"?17:12)),b=Math.sin(now*3)>.6?1:0;px(X,Y-fs*.8-b,tw,fs*1.6,INK,2);px(X+1.5,Y-fs*.8+1.5-b,tw-3,fs*1.6-3,"#ffd23d",1);cx.fillStyle=INK;cx.textAlign="left";cx.fillText(r.n+" ▸",X+5,Y-b+.5);});
@@ -2097,7 +2299,7 @@ function draw(rt){
   S.fx=S.fx.filter(function(f){return f.a<2.1;});
   /* 公憤：頭上冒青筋 */
   if(S.rage)IDS.forEach(function(id){var a=A[id];if(a.out||a.lift)return;var y=manY(a)-50+((now*8|0)%2),x=a.x+7;R(x,y,5,1,"#ff4a4a");R(x,y+4,5,1,"#ff4a4a");R(x+1,y-1,1,2,"#ff4a4a");R(x+1,y+4,1,2,"#ff4a4a");R(x+3,y-1,1,2,"#ff4a4a");R(x+3,y+4,1,2,"#ff4a4a");});
-  drawHearts(now);bubbles();drawCount(rt);drawMyst(rt,now,function(i){return[sx(A[i].x),sy(manY(A[i])-26),z];});
+  drawHearts(now);bubbles();drawMo(now);drawCount(rt);drawMyst(rt,now,function(i){return[sx(A[i].x),sy(manY(A[i])-26),z];});
 }
 /* 擦窗戶：整個畫面泛粉紅，像素愛心往上飄 */
 function drawHearts(now){var W=S.win;if(!W||W.st<3)return;var k=W.st===3?clamp(W.t/.8,0,1):clamp(1-W.t/1.5,0,1),v=view(),i;
@@ -2118,7 +2320,7 @@ function bubbles(){
   var cap=cam.z<1.6?2:3,list=L.slice(0,cap).map(function(c){var l=c.lines[c.i];return{id:l.w,t:l.t,title:c.o.title};});
   if(S.monoB&&S.monoB.t>0&&!A[S.monoB.id].conv&&!A[S.monoB.id].out)list.push({id:S.monoB.id,t:S.monoB.s,mono:1});
   cx.textAlign="left";cx.textBaseline="middle";
-  list.forEach(function(b){var a=A[b.id];if(a.out)return;var X=sx(a.x),Y=sy(manY(a)-46)-8;if(X<v.x-10||X>v.x+v.w+10||Y<v.y-10||Y>v.y+v.h+60)return;bubble(b.t,CAST[b.id].c,X,Y,v,used,b.mono);});
+  list.forEach(function(b){var a=A[b.id];if(a.out||a.hide)return;var X=sx(a.x),Y=sy(manY(a)-46)-8;if(X<v.x-10||X>v.x+v.w+10||Y<v.y-10||Y>v.y+v.h+60)return;bubble(b.t,CAST[b.id].c,X,Y,v,used,b.mono);});
 }
 function bubble(t,col,X,Y,v,used,mono){cx.textAlign="left";cx.textBaseline="middle";cx.font="700 14.5px 'Noto Sans TC',sans-serif";
     var ls=wrap(t,Math.min(190,VW*.48)),w=0;ls.forEach(function(s){w=Math.max(w,cx.measureText(s).width);});w+=20;var h=ls.length*20+12;
@@ -2131,7 +2333,7 @@ function bubble(t,col,X,Y,v,used,mono){cx.textAlign="left";cx.textBaseline="midd
 function px(x,y,w,h,c,n){cx.fillStyle=c;cx.fillRect(x+n,y,w-n*2,h);cx.fillRect(x,y+n,w,h-n*2);}
 /* 自言自語：優先給正在跟隨的人 */
 function mono(rt){if(S.monoB)S.monoB.t-=rt;S.mono-=rt;if(S.mono>0||S.ev)return;S.mono=sel?5+rnd()*4:4+rnd()*4;
-  var c=IDS.filter(function(i){var a=A[i];return !a.out&&!a.conv&&!a.lift&&!a.tiger;});if(!c.length)return;var id=sel&&c.indexOf(sel)>=0&&rnd()<.75?sel:pick(c),a=A[id];
+  var c=IDS.filter(function(i){var a=A[i];return !a.out&&!a.hide&&!inMo(i)&&!a.conv&&!a.lift&&!a.tiger;});if(!c.length)return;var id=sel&&c.indexOf(sel)>=0&&rnd()<.75?sel:pick(c),a=A[id];
   S.monoB={id:id,s:rnd()<.45||a.sanity<30?a.think:pick(CAST[id].solo),t:3.6};}
 function onLine(c,L){sfx("pop",IDS.indexOf(L.w));if(c.i===0&&c.o.title&&c.ps.indexOf(sel)<0)toast("名場面上演中："+c.o.title,c.ps[0]);if(c.ps.indexOf(sel)>=0)lines.push({w:L.w,t:L.t,n:c.i===0});if(lines.length>24)lines.shift();if(sel&&!PL.id&&tab==="now")card();}
 var lines=[];
@@ -2168,7 +2370,7 @@ function toast(t,who){if(S.myst)return;tq.push([t,who]);if(tq.length>3)tq.shift(
 /* 重要訊息：插隊，馬上顯示 */
 function say(t,w){tq=[[t,w]];clearTimeout(toast.h);nextToast();}
 function nextToast(){var q=tq.shift(),e=$("toast");if(!q){toast.on=0;e.classList.remove("on");return;}toast.on=1;e.innerHTML=(q[1]?'<img alt="" src="'+ASSETS.H[q[1]]+'">':"")+"<span>"+esc(q[0])+"</span>";e.dataset.who=q[1]||"";e.classList.add("on");toast.h=setTimeout(nextToast,2900);}
-function hud(){$("day").textContent="第 "+S.day+" 天";$("clk").textContent=clock(S.min);var w=wxNow();if(hud.k!==w.k){hud.k=w.k;$("wxi").src=WXI[w.k];}$("wxt").textContent=(S.wt.hot?"炎熱":S.wt.cold&&w.k!=="rain"?"寒冷":w.text)+" "+Math.round(w.temp)+"°";$("gp").textContent=S.god|0;$("gods").querySelectorAll("button").forEach(function(b){b.disabled=S.god<+b.dataset.c||((b.dataset.g==="gift"||b.dataset.g==="pair"||b.dataset.g==="foe")&&(!sel||A[sel].out));});rings();card();if(PL.id)placeUi();$("cfb").hidden=!S.cf&&!(S.duel&&!S.duel.wait);$("cfX").hidden=!S.cf;if(S.duel&&!S.duel.wait)$("cfb").firstElementChild.textContent=nm(S.duel.x)+"的修羅場：大家正在趕過去";if(S.cf)$("cfb").firstElementChild.textContent=cfText();}
+function hud(){$("day").textContent="第 "+S.day+" 天";$("clk").textContent=clock(S.min);var w=wxNow();if(hud.k!==w.k){hud.k=w.k;$("wxi").src=WXI[w.k];}$("wxt").textContent=(S.wt.hot?"炎熱":S.wt.cold&&w.k!=="rain"?"寒冷":w.text)+" "+Math.round(w.temp)+"°";$("gp").textContent=S.god|0;$("gods").querySelectorAll("button").forEach(function(b){b.disabled=S.god<+b.dataset.c||((b.dataset.g==="gift"||b.dataset.g==="pair"||b.dataset.g==="foe")&&(!sel||A[sel].out));});rings();card();locUi();if(PL.id)placeUi();$("cfb").hidden=!S.cf&&!(S.duel&&!S.duel.wait);$("cfX").hidden=!S.cf;if(S.duel&&!S.duel.wait)$("cfb").firstElementChild.textContent=nm(S.duel.x)+"的修羅場：大家正在趕過去";if(S.cf)$("cfb").firstElementChild.textContent=cfText();}
 /* 天意 */
 function god(g,c){if(S.god<c||S.over)return;
   if(g==="pair"){aim={from:sel,c:c};tray(false);$("aim").hidden=false;$("aim").firstElementChild.textContent="要讓"+nm(sel)+"遇見誰？點下面的頭像";return;}
@@ -2240,7 +2442,7 @@ function showStory(d){
 function fig(c,o){
   var R=ROOMS[o.r],w=o.w||RW,g=c.getContext("2d"),X=R.x+(o.x||0),F=fy(R.f),H=FH-4;c.width=w*3;c.height=H*3;g.setTransform(3,0,0,3,0,0);g.imageSmoothingEnabled=false;
   function q(x,y,a,b,k){g.fillStyle=k;g.fillRect(x,y,a,b);}
-  g.fillStyle="#8fd0ea";g.fillRect(0,0,w,H);g.drawImage(BUILD,X,F-H+4,w,H,0,0,w,H);var B=H-4;
+  g.fillStyle="#8fd0ea";g.fillRect(0,0,w,H);if(o.motel){c.height=96*3;g.setTransform(3,0,0,3,0,0);g.imageSmoothingEnabled=false;g.fillStyle="#8fd0ea";g.fillRect(0,0,w,96);g.fillStyle=INK;g.fillRect(30,3,74,26);g.fillStyle="#20264e";g.fillRect(32,5,70,22);g.drawImage(motelBg(),4,28);MWIN.forEach(function(w,k){q(3+w[0],27+w[1],28,22,INK);q(4+w[0],28+w[1],26,20,k===1?"#ffe08a":"#6f7fc0");q(16+w[0],28+w[1],2,20,"#4a5796");});g.font="900 20px 'Noto Sans TC',sans-serif";g.textAlign="center";g.lineWidth=4;g.strokeStyle=INK;g.strokeText("極光",67,23);g.fillStyle="#7dffc4";g.fillText("極光",67,23);return;}g.drawImage(BUILD,X,F-H+4,w,H,0,0,w,H);var B=H-4;
   if(o.dark)q(0,0,w,H,"rgba(20,22,58,.62)");
   if(o.wet){q(0,B-1,w,3,"#a9e6ff");for(var i=0;i<5;i++)q(4+i*22,B,7,1,"#fff");}
   (o.f||[]).forEach(function(f){var m=FIMG[f[0]];g.save();g.translate(f[1],B);if(f[2])g.rotate(f[2]);g.drawImage(m,-m.width/2|0,-m.height);g.restore();if(!f[3]){q(f[1]-11,B-m.height-6,22,4,INK);q(f[1]-10,B-m.height-5,f[4]||14,2,"#ffb13d");}});
@@ -2254,6 +2456,8 @@ var GUIDE=[
  {h:"懂：人物卡會告訴你他在想什麼",f:{r:"st4",x:-75,w:105,m:[["doc",87,"sad"]]},t:"理智、飽足、精神、社交會影響他接下來做什麼。理智見底時，他會去樓梯間坐著，等人來陪。",
   l:[["現在","他在哪裡，剛剛聊了什麼"],["好感","他心裡的排名，第一名有愛心"],["腦內","上一次做決定時，哪個念頭贏了"],["成長","等級，還有個性的變化"],["日誌","他記得的事"]]},
  {h:"逛：黃色門牌的地點可以進去",f:{r:"cafe",m:[["it",26,"talk",1,1],["maid",52,"happy",-1]]},t:"咖啡廳、員工餐廳、福利社都能點進去。你會扮演目前跟隨的人，可以和店家閒聊、稱讚、打聽喜好，也能買東西送人。送對喜好、送對天氣，好感加得多；一直送同一樣會被嫌。"},
+ {h:"街道：下方的地點列，點一下就到",f:{r:"ktv",m:[["cup",28,"happy",1],["pink",56,"happy",1],["yellow",84,"happy",-1]]},t:"主院旁邊多了一條街。畫面下方的地點列會顯示每個地方有幾個人，有事發生會亮紅點。也可以用手指左右拖曳。卡拉OK和小黑屋可以走進去；小黑屋的燈，你可以親手關掉。"},
+ {h:"極光：門外的人只聽得到聲音",f:{r:"motel",x:-8,w:134,motel:1},t:"點汽車旅館，可以幫兩個人訂房。同事去和情侶去，發生的事完全不一樣。鏡頭永遠停在門外，剩下的靠想像，而你的想像通常是錯的。"},
  {h:"節慶與感情考驗",f:{r:"garden",w:105,m:[["cup",30,"happy",1],["nurse",56,"happy",1],["it",80,"happy",-1]]},t:"遇到跨年、春節、情人節、中秋等節日，醫院會有裝飾和特別活動，跨年夜還有倒數和煙火。平常的晚上，也能用天意放煙火。交往中的人偶爾會遇到「感情考驗」，當天讓他們多聊幾句或送個禮就能過關，太冷淡就有分手的危險。每個角色的屬性、節慶和生理期，都能在設定的「遊戲參數」調整。"},
  {h:"告白：好感夠高就能說出口",f:{r:"garden",w:105,m:[["nurse",38,"happy",1],["yellow",66,"happy",-1]]},t:"人物卡的「好感」裡，夠熟的人旁邊會出現告白按鈕，在店裡也可以直接說。對方對他的好感越高越容易成功，不限性別，店家人物也可以。大家也會自己告白。成為情侶後，消息會在交情好的人之間慢慢傳開。"},
  {h:"海王模式：藏得好，就能一直藏",f:{r:"tea",w:105,m:[["nurse",24,"stand",1],["cup",52,"sad",1],["doc",80,"stand",-1]]},t:"在設定裡開啟後，有對象的人也能再告白。同時兩位是見習海王或海后，三位以上就是正式的。注意「風聲」：兩位對象同處一室、被人看到約會、送兩人同一款禮物，風聲都會變大。被對象知道就是東窗事發，修羅場上只能選一位。想撐久一點，可以花天意低調一天。"},
@@ -2270,12 +2474,12 @@ function showGuide(){
 function showAlbum(){var got=ALBUM.filter(function(s){return S.seen[s[0]];}).length;
   modal(bookTabs("a")+'<div class="hd"><p>已收錄 '+got+" / "+ALBUM.length+"　"+'兩個人越熟，越容易發生。用「牽線」可以加快。</p></div><p class="lt">成就</p>'+ACH.map(function(q){var o=S.ach[q[0]];return'<div class="ach'+(o?" on":"")+'"><b>'+(o?"♥ "+q[1]:"？？？")+"</b><span>"+(o?q[2]+"（第 "+o+" 天）":q[3])+"</span></div>";}).join("")+'<p class="lt">名場面</p><div class="al">'+ALBUM.map(function(s){s=sceneOf(s);var o=S.seen[s[0]],p=s[1].split("-");return'<button data-s="'+s[0]+'"'+(o?"":" disabled")+">"+(o?'<img alt="" src="'+ASSETS.H[p[0]]+'"><img alt="" src="'+ASSETS.H[p[1]]+'"><b>'+s[3]+"</b>":'<b class="q">？？？</b>')+"</button>";}).join("")+'</div><button class="big" id="cl">回到醫院</button>');
   bindTabs();$("cl").onclick=closeM;$("mo").querySelectorAll("[data-s]").forEach(function(b){b.onclick=function(){var s=sceneOf(ALBUM.filter(function(x){return x[0]===b.dataset.s;})[0]);
-    modal('<div class="hd"><h2>'+esc(s[3])+"</h2><p>第 "+S.seen[s[0]]+' 天</p></div><div class="ch lg">'+s[4].split("|").map(function(l){var i=l.indexOf(":"),w=l.slice(0,i);return'<p><img alt="" src="'+ASSETS.H[w]+'"><span><b style="color:'+CAST[w].c+'">'+nm(w)+"</b>"+esc(l.slice(i+1))+"</span></p>";}).join("")+'</div><button class="big" id="bk">回收藏</button>');$("bk").onclick=showAlbum;};});}
-function showMenu(){modal('<div class="hd"><h2>院務設定</h2></div><div class="mn"><button id="m4" class="hi2"><canvas id="mc1"></canvas>玩法說明</button><button id="m5" class="hi2"><canvas id="mc2"></canvas>故事簿</button><button id="mP">遊戲參數：節慶、生理期、角色屬性</button><button id="mM">背景音樂：試聽與選曲</button><button id="m1">'+(SND.on?"關閉聲音":"開啟聲音")+'</button><button id="m2">'+($("auto").classList.contains("on")?"關閉自動導播":"開啟自動導播")+'</button><button id="m8">'+(AUTO.on?"關閉自動換日":"開啟自動換日")+'</button><button id="m0">'+(SEA.on?"關閉海王模式":"開啟海王模式（可以有多位對象）")+'</button><button id="m6">'+(WX.on?"關閉實際天氣":"使用實際天氣")+'</button><button id="m9">下載完整故事（HTML）</button><button id="m7">進度檔：下載或讀取</button><button id="m3">重新開院（清除存檔）</button></div>'+'<p class="em">'+wxInfo()+"</p><p class='em'>"+CLOUD.msg+CLOUD.script+"</p>"+'<p class="ver">'+VER+'</p><button class="big" id="cl">回到醫院</button>');
+    modal('<div class="hd"><h2>'+esc(s[3])+"</h2><p>第 "+S.seen[s[0]]+' 天</p></div><div class="ch lg">'+s[4].split("|").map(function(l){var i=l.indexOf(":"),w=l.slice(0,i);if(!CAST[w])return'<p class="nr2">'+(/^[_!]$/.test(w)?"":esc(w)+"：")+esc(l.slice(i+1))+"</p>";return'<p><img alt="" src="'+ASSETS.H[w]+'"><span><b style="color:'+CAST[w].c+'">'+nm(w)+"</b>"+esc(l.slice(i+1))+"</span></p>";}).join("")+'</div><button class="big" id="bk">回收藏</button>');$("bk").onclick=showAlbum;};});}
+function showMenu(){modal('<div class="hd"><h2>院務設定</h2></div><div class="mn"><button id="m4" class="hi2"><canvas id="mc1"></canvas>玩法說明</button><button id="m5" class="hi2"><canvas id="mc2"></canvas>故事簿</button><button id="mP">遊戲參數：節慶、生理期、角色屬性</button><button id="mT">極光汽車旅館：'+(MOTEL.on?"營業中（點一下改為整修）":"整修中（點一下重新開張）")+'</button><button id="mM">背景音樂：試聽與選曲</button><button id="m1">'+(SND.on?"關閉聲音":"開啟聲音")+'</button><button id="m2">'+($("auto").classList.contains("on")?"關閉自動導播":"開啟自動導播")+'</button><button id="m8">'+(AUTO.on?"關閉自動換日":"開啟自動換日")+'</button><button id="m0">'+(SEA.on?"關閉海王模式":"開啟海王模式（可以有多位對象）")+'</button><button id="m6">'+(WX.on?"關閉實際天氣":"使用實際天氣")+'</button><button id="m9">下載完整故事（HTML）</button><button id="m7">進度檔：下載或讀取</button><button id="m3">重新開院（清除存檔）</button></div>'+'<p class="em">'+wxInfo()+"</p><p class='em'>"+CLOUD.msg+CLOUD.script+"</p>"+'<p class="ver">'+VER+'</p><button class="big" id="cl">回到醫院</button>');
   fig($("mc1"),{r:"diet",x:30,w:52,m:[["diet",26,"happy"]]});fig($("mc2"),{r:"tea",x:22,w:52,m:[["aunt",15,"talk",1,1],["it",38,"stand",-1]]});$("m4").onclick=showGuide;$("m5").onclick=function(){bkWho=null;showStory();};
   $("cl").onclick=closeM;$("m1").onclick=function(){SND.set(!SND.on);showMenu();};$("m2").onclick=function(){$("auto").click();showMenu();};
   $("mP").onclick=function(){showParams();};$("mM").onclick=showMusic;$("m0").onclick=function(){seaSet(!SEA.on);showMenu();};$("m8").onclick=function(){autoSet(!AUTO.on);showMenu();};
-  $("m6").onclick=function(){wxSet(!WX.on);showMenu();};$("m7").onclick=showSave;$("m9").onclick=saveStory;
+  $("mT").onclick=function(){motelSet(!MOTEL.on);showMenu();};$("m6").onclick=function(){wxSet(!WX.on);showMenu();};$("m7").onclick=showSave;$("m9").onclick=saveStory;
   $("m3").onclick=function(){if(this.dataset.y){if(PL.id)leavePlace();newGame();save();select(null);lines=[];closeM();toast("醫院重新開張，人力依然補充中。");}else{this.dataset.y=1;this.textContent="再按一次，全部重來";}};}
 function showSave(){modal('<div class="hd"><h2>進度檔</h2><p>這一局的好感、故事和收藏都在裡面。換裝置或想留住某個結局時用。</p></div><div class="mn"><button id="s1">下載進度檔</button><button id="s2">讀取進度檔</button><button id="s3">複製進度碼</button></div><input type="file" id="s4" accept=".json,application/json" hidden><label class="pst">貼上進度碼<textarea id="s5" rows="3"></textarea></label><button class="lk" id="s6">用這段進度碼讀取</button><p class="em">讀取後會取代目前的進度，建議先下載一份。</p><button class="big" id="cl">回到醫院</button>');
   $("cl").onclick=closeM;$("s1").onclick=saveFile;$("s2").onclick=function(){$("s4").click();};$("s4").onchange=function(){var f=this.files[0];if(f&&f.size<4e6)f.text().then(readSave);};$("s3").onclick=function(){try{navigator.clipboard.writeText(saveText()).then(function(){toast("進度碼已複製，貼到記事本保存。");},function(){toast("複製失敗，請改用下載。");});}catch(e){toast("複製失敗，請改用下載。");}};$("s6").onclick=function(){if($("s5").value.trim())readSave($("s5").value);};}
@@ -2292,16 +2496,128 @@ var P={},moved=0,pd=0;
 cv.addEventListener("pointerdown",function(e){cv.setPointerCapture(e.pointerId);P[e.pointerId]={x:e.clientX,y:e.clientY};moved=Object.keys(P).length>1?99:0;pd=0;});
 cv.addEventListener("pointermove",function(e){var p=P[e.pointerId];if(!p)return;var ks=Object.keys(P),dx=e.clientX-p.x,dy=e.clientY-p.y;moved+=Math.abs(dx)+Math.abs(dy);p.x=e.clientX;p.y=e.clientY;
   if(ks.length===2){var a=P[ks[0]],b=P[ks[1]],d=Math.hypot(a.x-b.x,a.y-b.y);if(pd)zoom(d/pd);pd=d;}
-  if(moved>8&&!PL.id){if(!hands){cam.tx=cam.x;cam.ty=cam.y;}hands=sel?3.5:14;dirT=0;cam.tx=cam.x=clamp(cam.x-dx/cam.z/ks.length,-60,W+60);cam.ty=cam.y=clamp(cam.y-dy/cam.z/ks.length,0,WH+20);if(!sel)ovY=cam.y;}});
+  if(moved>8&&!PL.id){if(!hands){cam.tx=cam.x;cam.ty=cam.y;}hands=sel?3.5:14;dirT=0;cam.tx=cam.x=clamp(cam.x-dx/cam.z/ks.length,-60,XW+20);cam.ty=cam.y=clamp(cam.y-dy/cam.z/ks.length,0,WH+20);if(!sel)ovY=cam.y;}});
 function up(e){var p=P[e.pointerId];delete P[e.pointerId];pd=0;if(p&&moved<=8&&e.type==="pointerup")tap(e.clientX,e.clientY);}
 cv.addEventListener("pointerup",up);cv.addEventListener("pointercancel",up);
 cv.addEventListener("wheel",function(e){e.preventDefault();zoom(Math.exp(-e.deltaY*.0014));},{passive:false});
 function zoom(q){if(PL.id)return;cam.z=cam.tz=clamp(cam.z*q,Math.min(fitZ()*.6,1),7);cam.tx=cam.x;cam.ty=cam.y;hands=sel?3.5:14;dirT=0;}
 function tap(x,y){if(!playing)return;if(PL.id){placeTap(x,y);return;}
-  if(ST.plane&&!ST.plane.hit){var v1=view(),py=cam.y-v1.h/2/cam.z-60/cam.z+56/cam.z+Math.min(VH/cam.z,fy(6)+4-(cam.y-v1.h/2/cam.z-60/cam.z))*ST.plane.y;if(Math.hypot(sx(ST.plane.x)-x,sy(py)-y)<46){ST.plane.hit=1;S.god=Math.min(10,S.god+1);sfx("god");toast("許願："+pick(TRIP)+"。"+pick(TRIPNO));return;}}var best=null,bd=Math.max(30,20*cam.z);IDS.forEach(function(i){var a=A[i];if(a.out)return;var d=Math.hypot(sx(a.x)-x,(sy(manY(a)-20)-y)*.8);if(d<bd){bd=d;best=i;}});
+  if(ST.plane&&!ST.plane.hit){var v1=view(),py=cam.y-v1.h/2/cam.z-60/cam.z+56/cam.z+Math.min(VH/cam.z,fy(6)+4-(cam.y-v1.h/2/cam.z-60/cam.z))*ST.plane.y;if(Math.hypot(sx(ST.plane.x)-x,sy(py)-y)<46){ST.plane.hit=1;S.god=Math.min(10,S.god+1);sfx("god");toast("許願："+pick(TRIP)+"。"+pick(TRIPNO));return;}}var best=null,bd=Math.max(30,20*cam.z);IDS.forEach(function(i){var a=A[i];if(a.out||a.hide)return;var d=Math.hypot(sx(a.x)-x,(sy(manY(a)-20)-y)*.8);if(d<bd){bd=d;best=i;}});
   if(!aim){var hitN=null;NPCS.forEach(function(i){var d=Math.hypot(sx(A[i].x)-x,(sy(fy(A[i].f)-20)-y)*.8);if(d<bd){bd=d;hitN=i;}});if(hitN){enterPlace(CAST[hitN].room);PL.to=hitN;return;}
-    if(!best)for(var rk in PINFO){var r=ROOMS[rk];if(x>sx(r.x)&&x<sx(r.x+r.w)&&y>sy(fy(r.f)-FH-(rk==="cafe"?20:0))&&y<sy(fy(r.f)+4)){enterPlace(rk);return;}}}
-  if(best){if(aim)tapAvatar(best);else if(best!==sel){lines=[];select(best);}}else if(sel&&!aim)select(null);else if(!sel){hands=0;dirT=0;overview();}}
+    var MR=ROOMS.motel;if(!best&&x>sx(MR.x-4)&&x<sx(MR.x+122)&&y>sy(fy(6)-170)&&y<sy(fy(6)+4)){showMotel();return;}
+    if(!best)for(var rk in PINFO){var r=ROOMS[rk];if(x>sx(r.x)&&x<sx(r.x+r.w)&&y>sy(fy(r.f)-FH-(r.f===6?20:0))&&y<sy(fy(r.f)+4)){enterPlace(rk);return;}}}
+  if(best){if(aim)tapAvatar(best);else if(best!==sel){lines=[];select(best);}}else if(sel&&!aim)select(null);else if(!sel){hands=0;dirT=0;if(!LOC)overview();}}
+/* ===== 街道的畫面與操作：地點列、建築、極光旅館、小黑屋與卡拉OK內部 ===== */
+/* ---------- 地點列：點一下，鏡頭就過去 ---------- */
+var LOC=null,LOCS=[["main","主院"],["cafe","咖啡廳"],["ktv","卡拉OK"],["dark","小黑屋"],["motel","極光"]];
+function locBuild(){$("loc").innerHTML=LOCS.map(function(l){return'<button data-l="'+l[0]+'"><span>'+l[1]+'</span><em></em></button>';}).join("");}
+/* 目前鏡頭該停在哪個地點：玩家選的優先；沒選時，旅館有動靜就帶過去看 */
+function locNow(){if(sel)return A[sel].hide?"motel":null;return LOC||(S.mo&&S.mo.st>0&&$("auto").classList.contains("on")?"motel":null);}
+function moWatch(){return!PL.id&&S.mo&&S.mo.st>0&&Math.abs(cam.x-ROOMS.motel.x-59)<90;}
+function locCam(id){var R=ROOMS[id],v=view(),m=id==="motel";cam.tz=clamp(Math.min(v.w/(m?164:132),v.h/(m?205:100)),1.4,5);cam.tx=R.x+R.w/2;cam.ty=fy(6)+(m?20:26)-v.h/2/cam.tz;}
+function locGo(id){if(PL.id)leavePlace();if(sel)select(null);LOC=id==="main"?null:id;hands=0;dirT=0;if(!LOC){ovY=fy(4);overview();}locUi();}
+function locUi(){var e=$("loc"),hide=!!sel||!!PL.id||!playing;if(e.hidden!==hide)e.hidden=hide;if(hide)return;var cur=locNow()||"main";
+  e.querySelectorAll("button").forEach(function(b){var k=b.dataset.l,n=k==="main"?IDS.filter(function(i){var a=A[i];return!a.out&&(a.x<290||a.f!==6);}).length:inRoom(k).length,hot=k==="motel"?S.mo&&S.mo.st>0:k==="ktv"?n>2:k==="dark"?S.dk>0:false;
+    b.lastChild.textContent=n;b.setAttribute("aria-pressed",k===cur);b.classList.toggle("hot",!!hot&&k!==cur);});}
+$("loc").onclick=function(e){var b=e.target.closest("button");if(b)locGo(b.dataset.l);};
+
+/* ---------- 街上的建築：卡拉OK和小黑屋畫進底圖，旅館要會晃，所以分開畫 ---------- */
+function townBuild(g){
+  function q(x,y,w,h,c){g.fillStyle=c;g.fillRect(x|0,y|0,w,h);}function box(x,y,w,h,c){q(x-1,y-1,w+2,h+2,INK);q(x,y,w,h,c);}
+  var F=fy(6),T=F-FH+2,i,x=ROOMS.ktv.x;
+  /* 卡拉OK：紫色外牆、螢幕、沙發、桌子、立麥 */
+  q(x-5,T-4,RW+10,FH+6,INK);q(x-3,T-2,RW+6,FH+2,"#6a3f8f");q(x,T+2,RW,FH-6,"#3a2a5c");q(x,T+2,RW,16,"#2c2048");for(i=0;i<8;i++)q(x+4+i*13,T+4,7,2,["#ff5d85","#ffd23d","#58b9ea","#5fd08a"][i%4]);
+  box(x+34,F-46,40,24,"#14163a");q(x+36,F-44,36,20,"#2f6fb0");q(x+40,F-30,28,2,"#fff");q(x+44,F-34,20,2,"#ffd23d");
+  box(x+4,F-22,24,18,"#c0394b");q(x+4,F-22,24,8,"#de5a6a");box(x+80,F-22,21,18,"#c0394b");q(x+80,F-22,21,8,"#de5a6a");box(x+40,F-14,28,4,"#8a5a3b");q(x+44,F-10,2,7,INK);q(x+62,F-10,2,7,INK);box(x+46,F-20,4,6,"#ffb13d");box(x+56,F-19,4,5,"#8fd0c6");
+  q(x+74,F-26,1,23,"#c4ccd6");q(x+73,F-30,3,5,INK);q(x-2,F-4,RW+4,4,"#8a6a9c");box(x+14,T-22,76,16,"#ff5d85");q(x+20,T-6,3,4,INK);q(x+82,T-6,3,4,INK);
+  /* 小黑屋：空蕩蕩，只有一顆燈泡和一個開關 */
+  x=ROOMS.dark.x;q(x-5,T-4,RW+10,FH+6,INK);q(x-3,T-2,RW+6,FH+2,"#4a4a55");q(x,T+2,RW,FH-6,"#8d8d99");q(x,T+2,RW,FH-6,"#a5a5b0");q(x,F-20,RW,16,"#8d8d99");for(i=0;i<5;i++)q(x+8+i*21,T+12+(i*7)%20,9,1,"#8d8d99");
+  q(x+52,T+2,1,14,INK);q(x+50,T+16,5,6,"#fff3a0");box(x+92,F-34,6,9,"#fff");q(x+94,F-32,2,4,"#e2485b");q(x-2,F-4,RW+4,4,"#6b6b78");box(x+28,T-20,50,14,"#2a2a35");q(x+34,T-6,3,4,INK);q(x+70,T-6,3,4,INK);
+}
+/* 極光：三層樓的外觀，窗戶由外面判斷有沒有開燈 */
+var MW=126,MH=132,MOC=null;
+function motelBg(){if(MOC)return MOC;var c=MOC=mk(MW,MH),g=c.getContext("2d"),i,f;function q(x,y,w,h,k){g.fillStyle=k;g.fillRect(x,y,w,h);}function box(x,y,w,h,k){q(x-1,y-1,w+2,h+2,INK);q(x,y,w,h,k);}
+  q(1,1,MW-2,MH-1,INK);q(3,3,MW-6,MH-3,"#3f4a86");q(3,3,MW-6,5,"#5a68b0");for(i=0;i<9;i++)q(5+i*13,3,1,MH-5,"#38427a");
+  for(f=0;f<2;f++){q(3,40+f*36,MW-6,4,"#5a68b0");q(3,44+f*36,MW-6,1,INK);}
+  /* 車庫與大門 */
+  box(9,92,44,40,"#8a93a8");for(i=0;i<8;i++)q(9,95+i*5,44,1,"#6d7690");box(68,88,26,44,"#e35a86");q(70,90,22,40,"#c84672");q(88,110,2,4,"#ffd23d");box(62,80,38,5,"#ffd23d");box(103,100,14,32,"#2a2a4a");q(105,102,10,8,"#8fe0ff");
+  return c;}
+var MWIN=[[12,14],[50,14],[88,14],[12,50],[50,50],[88,50]];/* 上排中間是 302 */
+function drawTown(R,now,night,z){
+  var M=S.mo&&S.mo.st>0?S.mo:null,m=ROOMS.motel,F=fy(6),i,sh=M?[0,.5,1.3,2.6][M.sh||0]:0;if(M&&M.kick>0)sh=Math.max(sh,2.2);if(CALM)sh=Math.min(sh,.5);
+  /* 門面文字與燈光 */
+  cx.textAlign="center";cx.textBaseline="middle";cx.font="900 "+Math.max(7,9*z)+"px 'Noto Sans TC',sans-serif";cx.fillStyle="#fff";cx.fillText("卡拉OK",sx(ROOMS.ktv.x+52),sy(F-FH-11.5));cx.fillText("小黑屋",sx(ROOMS.dark.x+53),sy(F-FH-10.5));
+  if(inRoom("ktv").length){for(i=0;i<5;i++){cx.globalAlpha=.22;R(ROOMS.ktv.x+(i*23+now*14)%98,F-62+(i*17)%30,8,30,["#ff5d85","#ffd23d","#58b9ea","#5fd08a","#b48be8"][(i+(now*2|0))%5]);}cx.globalAlpha=1;}
+  if(S.dk>0||night>.3&&!inRoom("dark").length){cx.globalAlpha=.9;R(ROOMS.dark.x-1,F-FH+4,RW+2,FH-4,"#0c0c18");cx.globalAlpha=1;if(S.dk>0)inRoom("dark").forEach(function(id,n){if((now*1.3+n)%3<.2)return;var a=A[id];R(a.x-2,F-28,2,3,"#fff");R(a.x+4,F-28,2,3,"#fff");});}
+  /* 旅館本體：晃動時以地面為軸 */
+  var ox=m.x-4+(sh?Math.sin(now*47)*sh:0),oy=F-MH+(sh?Math.abs(Math.sin(now*39))*-sh*.6:0);
+  cx.drawImage(motelBg(),sx(ox),sy(oy),MW*z,MH*z);
+  MWIN.forEach(function(w,k){var is=k===1,on=is?M&&M.a&&A[M.a].hide?M.lit:0:night>.2&&(k*7+S.day)%3!==0,x=ox+w[0],y=oy+w[1];R(x-1,y-1,28,22,INK);R(x,y,26,20,on?"#ffe08a":is&&M&&A[M.a].hide?"#12122a":"#6f7fc0");R(x+12,y,2,20,on?"#e0b050":"#4a5796");
+    if(is&&M&&A[M.a].hide&&!M.lit&&M.heart){for(var j=0;j<3;j++){var p=(now*.45+j*.33)%1;cx.globalAlpha=1-p;var hx=x+5+j*7+Math.sin(now*3+j)*2,hy=y-2-p*26;[[0,1,2,2],[3,1,2,2],[0,2,5,1],[1,3,3,1],[2,4,1,1]].forEach(function(q){R(hx+q[0],hy+q[1],q[2],q[3],"#ff5d85");});cx.globalAlpha=1;}}
+    if(z>1.9){cx.font="900 "+5*z+"px 'Noto Sans TC',sans-serif";cx.fillStyle="#cfd6ff";cx.fillText(["301","302","303","201","202","203"][k],sx(x+13),sy(y+(k<3?24:-4)));}});
+  /* 使用中的燈 */
+  var busy=M&&A[M.a].hide;R(ox+64,oy+66,34,11,INK);R(ox+65,oy+67,32,9,busy?"#e2485b":MOTEL.on?"#1f8a72":"#6b6b78");cx.font="900 "+6.4*z+"px 'Noto Sans TC',sans-serif";cx.fillStyle="#fff";cx.fillText(busy?"使用中":MOTEL.on?"有空房":"整修中",sx(ox+81),sy(oy+71.8));
+  /* 招牌：1 閃爍、2 掉「光」字、3 整塊掉下來 */
+  var sg=S.sign||0,fall=M&&M.fall!==undefined?clamp(M.fall/.7,0,1):1;fall*=fall;
+  function chr(t,x,y,r,c){cx.save();cx.translate(sx(x),sy(y));cx.rotate(r);cx.font="900 "+21*z+"px 'Noto Sans TC',sans-serif";cx.lineWidth=3*z;cx.lineJoin="round";cx.strokeStyle=INK;cx.strokeText(t,0,0);cx.fillStyle=c;cx.fillText(t,0,0);cx.restore();}
+  var bx=ox+27,by=oy-30,flick=sg===1&&(now*9|0)%3===0||sh>1&&(now*11|0)%2,c1=flick?"#5a6a8a":"#7dffc4",c2=flick?"#5a6a8a":"#c79bff";
+  R(bx+8,oy-5,4,6,INK);R(bx+60,oy-5,4,6,INK);
+  if(sg<3||fall<1){var dy=sg===3?fall*(MH+8):0,dr=sg===3?fall*.3:0;cx.save();cx.translate(sx(bx+36),sy(by+13+dy));cx.rotate(dr);cx.fillStyle=INK;cx.fillRect(-37*z,-14*z,74*z,28*z);cx.fillStyle="#20264e";cx.fillRect(-35.5*z,-12.5*z,71*z,25*z);cx.restore();
+    chr("極",bx+20,by+13+dy,dr,c1);if(sg!==2)chr("光",bx+52,by+13+dy,dr,c2);}
+  if(sg===3&&fall>=1){cx.save();cx.translate(sx(m.x+30),sy(F-7));cx.rotate(-.16);cx.fillStyle=INK;cx.fillRect(-37*z,-14*z,74*z,28*z);cx.fillStyle="#20264e";cx.fillRect(-35.5*z,-12.5*z,71*z,25*z);cx.restore();chr("極",m.x+14,F-5,-.16,"#5a6a8a");chr("光",m.x+46,F-10,-.16,"#5a6a8a");}
+  if(sg===2){var t2=fall<1?by+13+fall*(MH+20):F-7;chr("光",bx+52+fall*22,t2,fall*1.3,"#8a7ab0");}
+  /* 隔壁的狗 */
+  var dx=ROOMS.motel.x-26,bark=M&&M.dog&&(now*5|0)%2;R(dx-1,F-19,20,19,INK);R(dx,F-18,18,18,"#c0694a");R(dx-3,F-22,24,5,INK);R(dx-2,F-21,22,3,"#e2485b");R(dx+4,F-12,10,12,"#3a2430");R(dx+5,F-9-(bark?2:0),8,7,"#e0a86a");R(dx+4,F-10-(bark?2:0),2,4,"#8a5a3b");R(dx+12,F-10-(bark?2:0),2,4,"#8a5a3b");R(dx+7,F-7-(bark?2:0),1,1,INK);R(dx+10,F-7-(bark?2:0),1,1,INK);
+  if(bark){cx.font="900 "+Math.max(11,7*z)+"px 'Noto Sans TC',sans-serif";cx.lineWidth=3;cx.strokeStyle=INK;cx.strokeText("汪！",sx(dx+9),sy(F-28));cx.fillStyle="#fff";cx.fillText("汪！",sx(dx+9),sy(F-28));}
+}
+/* ---------- 門外聽到的：字幕框 ---------- */
+function drawMo(now){var M=S.mo;if(!M||M.st<1||!M.sc[M.i]||!moWatch())return;if(M.room)draw302(now,M);
+  var L=M.sc[M.i],v=view(),nmz=CAST[L.w]?nm(L.w)+(A[L.w]&&A[L.w].hide&&!M.room?"（門內）":""):L.w==="_"||L.w==="!"?"":L.w,big=L.w==="!",fs=big?25:18,w=Math.min(v.w-24,430),x=v.x+(v.w-w)/2,y=v.y+58,k=clamp(M.t*6,0,1);
+  cx.font="900 "+fs+"px 'Noto Sans TC',sans-serif";var ls=wrap(L.t,w-32),h=ls.length*(fs*1.4)+(nmz?22:0)+22;if(big&&!CALM){x+=Math.sin(now*50)*3*clamp(1-M.t*1.2,0,1);}
+  cx.globalAlpha=k;px(x,y,w,h,INK,4);px(x+3,y+3,w-6,h-6,big?"#ffd23d":L.w==="_"?"#222a4a":"#fff",3);cx.textAlign="center";cx.textBaseline="middle";
+  if(nmz){cx.font="700 14px 'Noto Sans TC',sans-serif";cx.fillStyle=CAST[L.w]?"#5a5f7d":"#1f7a66";cx.fillText(nmz,x+w/2,y+18);cx.font="900 "+fs+"px 'Noto Sans TC',sans-serif";}
+  cx.fillStyle=L.w==="_"?"#fff":INK;ls.forEach(function(s,i){cx.fillText(s,x+w/2,y+(nmz?30:11)+fs*.7+i*fs*1.4);});cx.globalAlpha=1;}
+/* 極光的光帶：天空和房間共用。p 是畫色塊的函式 */
+function auroraBands(now,x0,y0,w,h,al){for(var b=0;b<4;b++){var n=46;for(var i=0;i<n;i++){var u=i/n,yy=y0+h*(.16+b*.15)+Math.sin(u*5+now*.5+b*1.7)*h*.09+Math.sin(u*13-now*.8+b)*h*.03,hh=h*(.22+.1*Math.sin(u*9+now*.7+b*2));
+    var g=[["#5dffb0"],["#46e6c8"],["#9b7bff"],["#ff8fe0"]][b][0];cx.globalAlpha=al*(.1+.09*Math.sin(u*21+now*1.3+b));if(cx.globalAlpha<=0)continue;cx.fillStyle=g;cx.fillRect(x0+u*w,yy,w/n+1,hh);cx.globalAlpha*=.9;cx.fillRect(x0+u*w,yy+hh*.25,w/n+1,hh*.4);}}cx.globalAlpha=1;}
+function draw302(now,M){var k=clamp(M.room/1.6,0,1),v=view(),z=Math.min(v.w/150,v.h/150),cy=v.y+v.h*.7,cxm=v.x+v.w/2;function q(x,y,w,h,c){cx.fillStyle=c;cx.fillRect(cxm+x*z,cy+y*z,w*z+.5,h*z+.5);}
+  cx.globalAlpha=k;cx.fillStyle="#0b1030";cx.fillRect(0,0,VW,VH);auroraBands(now,0,v.y,VW,(cy-v.y)*.95,k*2.1);cx.globalAlpha=k;
+  q(-200,14,400,200,"#1b1a3c");q(-200,13,400,1,"#3a3a70");
+  /* 床、床頭燈、冷氣 */
+  q(-52,-6,104,22,INK);q(-51,-5,102,20,"#e35a86");q(-51,-5,102,6,"#ffd9e6");q(-56,-26,6,42,INK);q(-55,-25,4,40,"#8a5a3b");q(38,-72,34,10,INK);q(39,-71,32,8,"#dfe6f2");for(var i=0;i<4;i++)if((now*4+i|0)%3)q(41+i*7,-60+(now*7+i*3)%6,4,1,"rgba(200,230,255,.6)");
+  /* 兩個人的背影坐在床邊，慢慢靠近 */
+  blit.z=z;blit.X=function(x){return cxm+x*z;};blit.Y=function(y){return cy+y*z;};var near=M.heart?9:14;blit(man("diet","sit",0),-near,2,1);blit(man("it","sit",0),near,2,-1);cx.globalAlpha=1;blit.z=cam.z;blit.X=sx;blit.Y=sy;}
+
+/* ---------- 天空的極光（結局） ---------- */
+function drawAurora(now,v){var F=fesF();if(!F||!F.sky)return;var k=S.ev?S.ev.st==="show"?clamp(S.ev.t/3,0,1):.25:S.seen.f_aurora===S.day?.5:0;if(k>0)auroraBands(now,0,v.y-30,VW,v.h*.62,k*1.7);}
+
+/* ---------- 小黑屋與卡拉OK的室內 ---------- */
+Object.assign(PINFO,{ktv:{n:"卡拉OK",staff:[],d:"歌單很長，包廂很小，隔音很差。",act:[["sing","唱一首",1],["party","揪大家來唱（天意 2）",0]]},dark:{n:"小黑屋",staff:[],d:"空蕩蕩的房子，只有一個開關。",act:[["off","把燈關掉",0],["call","揪人過來（天意 2）",0]]}});
+GUEST.ktv=[];GUEST.dark=[];
+var _pb=placeBg;placeBg=function(id){if(PL.bg[id]||id!=="ktv"&&id!=="dark")return _pb(id);var c=mk(PW,PH),g=c.getContext("2d"),i;function r(x,y,w,h,k){g.fillStyle=k;g.fillRect(x,y,w,h);}function b(x,y,w,h,k){r(x-1,y-1,w+2,h+2,INK);r(x,y,w,h,k);}
+  if(id==="ktv"){r(0,0,PW,PH,"#3a2a5c");for(i=0;i<14;i++)r(i*12,0,1,PF,"#44326a");r(0,0,PW,8,"#2c2048");for(i=0;i<12;i++)r(4+i*14,3,8,3,["#ff5d85","#ffd23d","#58b9ea","#5fd08a"][i%4]);
+    b(48,16,72,42,"#14163a");r(51,19,66,36,"#2f6fb0");r(58,42,52,3,"#fff");r(66,35,36,3,"#ffd23d");b(26,24,13,34,"#22222e");b(129,24,13,34,"#22222e");[30,46].forEach(function(y){b(29,y,7,7,"#555568");b(132,y,7,7,"#555568");});
+    b(4,74,46,30,"#c0394b");r(4,74,46,12,"#de5a6a");b(116,74,46,30,"#c0394b");r(116,74,46,12,"#de5a6a");b(60,90,46,5,"#8a5a3b");r(66,95,3,11,INK);r(97,95,3,11,INK);b(70,81,6,9,"#ffb13d");b(82,83,6,7,"#8fd0c6");b(92,84,8,6,"#ffd95e");r(0,PF,PW,PH-PF,"#5b3f7a");}
+  else{r(0,0,PW,PH,"#a5a5b0");r(0,72,PW,34,"#92929e");for(i=0;i<9;i++)r(8+i*18,12+(i*23)%46,14,1,"#92929e");r(120,14,2,40,"#92929e");r(114,30,8,2,"#92929e");r(82,0,1,24,INK);b(79,24,7,9,"#fff3a0");b(146,46,9,14,"#fff");r(149,49,3,6,"#e2485b");b(8,84,20,20,"#c9a06a");r(8,93,20,2,"#a88050");r(0,PF,PW,PH-PF,"#6b6b78");}
+  r(0,PF,PW,1,"rgba(255,255,255,.4)");return PL.bg[id]=c;};
+/* 室內特效：小黑屋關燈、卡拉OK燈光 */
+function placeFx(p,now,z,ox,oy,who){
+  if(PL.id==="ktv"&&who.length){for(var i=0;i<7;i++){cx.globalAlpha=.16;p((i*31+now*22)%160,(i*19)%60,12,46,["#ff5d85","#ffd23d","#58b9ea","#5fd08a","#b48be8"][(i+(now*2|0))%5]);}cx.globalAlpha=1;
+    if(S.sing)who.forEach(function(w){if(w.id===S.sing.id)for(i=0;i<3;i++){var q=(now*.7+i*.33)%1;p(w.x+8+i*4+Math.sin(now*4+i)*3,PF-46-q*26,2,6,"#ffe27a");p(w.x+6+i*4+Math.sin(now*4+i)*3,PF-41-q*26,4,3,"#ffe27a");}});}
+  if(PL.id==="dark"&&S.dk>0&&!(S.myst&&S.myst.st<5)){cx.globalAlpha=.97;p(0,0,PW,PH,"#07070f");cx.globalAlpha=1;who.forEach(function(w,n){if((now*1.3+n*1.7)%3.2<.18)return;p(w.x-2,PF-30,3,4,"#fff");p(w.x+5,PF-30,3,4,"#fff");p(w.x-1,PF-28,1,2,"#07070f");p(w.x+6,PF-28,1,2,"#07070f");});}}
+function placeActs(I,ok){return I.act?'<div class="tk">'+I.act.map(function(a){var dis=a[2]?!ok||S.sing:a[0]==="off"?S.dk>0||S.myst:S.god<2;return'<button data-tw="'+a[0]+'"'+(dis?" disabled":"")+">"+(a[0]==="off"&&S.dk>0?"燈會自己亮":a[1])+"</button>";}).join("")+"</div>":"";}
+function placeAct(k){if(k==="sing")singOne(sel);if(k==="off")dkOff();
+  if(k==="party"||k==="call"){if(S.god<2)return;var L=groupGo(k==="party"?"ktv":"dkroom",k==="party"?"ktv":"dark",4);if(!L.length){toast("現在大家都走不開。");return;}S.god-=2;S.stat.god++;sfx("god");if(k==="call"){S.met.dko=1;S.met.dkm=0;}else S.met.kts=0;toast(L.map(nm).join("、")+"放下手邊的事，過來了。",L[0]);}
+  setTimeout(function(){placeUi(true);},60);}
+
+/* ---------- 極光櫃台：選兩個人 ---------- */
+function showMotel(){var pk2=[],M=S.mo;function body(){
+    var ok=pk2.length===2;modal('<div class="hd"><h2>極光汽車旅館</h2><p>'+(!MOTEL.on?"整修中。可以在院務設定重新開張。":M?"使用中。門外只聽得到聲音。":"一次限兩個人。用途不限，這裡什麼都有人做過。")+'</p></div>'+(MOTEL.on&&!M?'<p class="lt">幫哪兩個人訂房？</p><div class="bk2">'+IDS.map(function(i){var on=pk2.indexOf(i)>=0;return'<button data-mk="'+i+'" aria-pressed="'+on+'"'+(moWho(i)?"":" disabled")+'><img alt="" src="'+ASSETS.H[i]+'"><b>'+nm(i)+"</b></button>";}).join("")+'</div><button class="lk" id="mkGo"'+(ok&&S.god>=2?"":" disabled")+">"+(ok?isPair(pk2[0],pk2[1])?"幫這對情侶訂房（天意 2）":"幫這兩位同事訂房（天意 2）":"先選兩個人")+"</button>":"")+
+      (isPair("diet","it")&&S.seen.trip0?'<div class="ach"><b>大學長的存摺</b><span>極光旅費 '+Math.min(S.trip||0,TRIPGOAL)+" / "+TRIPGOAL+" 元</span></div>":"")+'<button class="big" id="cl">回到街上</button>');
+    $("cl").onclick=closeM;$("mo").querySelectorAll("[data-mk]").forEach(function(b){b.onclick=function(){var i=b.dataset.mk,n=pk2.indexOf(i);if(n>=0)pk2.splice(n,1);else{pk2.push(i);if(pk2.length>2)pk2.shift();}var s=$("mo").firstElementChild.scrollTop;body();$("mo").firstElementChild.scrollTop=s;};});
+    var g=$("mkGo");if(g)g.onclick=function(){if(pk2.length<2||S.god<2)return;var e=moStart(pk2[0],pk2[1],true);if(e){closeM();toast(e);return;}S.god-=2;S.stat.god++;sfx("god");closeM();locGo("motel");};}
+  body();}
+
 /* ---------- 綁定 ---------- */
 $("strip").onclick=function(e){var b=e.target.closest("[data-id]");if(b&&playing)tapAvatar(b.dataset.id);};
 $("card").addEventListener("click",function(e){if(e.target.id==="low"){layLow(sel);card(true);return;}var cf=e.target.closest("[data-cf]");if(cf){askLove(sel,cf.dataset.cf);return;}var b=e.target.closest("[data-tab]");if(b){tab=b.dataset.tab;document.body.classList.add("open");card(true);}});
@@ -2312,7 +2628,7 @@ $("cfX").onclick=function(){if(S.cf){say(nm(S.cf.a)+"把話吞了回去。");cfE
 $("aimX").onclick=function(){aim=null;$("aim").hidden=true;};
 $("spd").onclick=function(e){var b=e.target.closest("button");if(!b)return;var v=+b.dataset.v;paused=v===0;if(v)speed=v;this.querySelectorAll("button").forEach(function(q){q.setAttribute("aria-pressed",+q.dataset.v===v);});};
 $("auto").onclick=function(){this.classList.toggle("on");if(!this.classList.contains("on")){dirT=0;overview();}};
-$("alb").onclick=showAlbum;$("menu").onclick=showMenu;
+locBuild();$("alb").onclick=showAlbum;$("menu").onclick=showMenu;
 addEventListener("resize",resize);
 addEventListener("keydown",function(e){if(!playing||e.target.closest("button"))return;if(e.key===" "){e.preventDefault();$("spd").children[paused?speed===1?1:speed===2?2:3:0].click();}if(e.key==="Escape"){if(!$("mo").hidden&&!S.over)closeM();else if(PL.id)leavePlace();else select(null);}});
 document.addEventListener("visibilitychange",function(){if(document.hidden&&playing){if(!S.over)save();cloudSave(true);}last=performance.now();if(!document.hidden)autoLock();});

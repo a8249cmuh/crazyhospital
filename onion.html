@@ -1,259 +1,1188 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="zh-Hant">
 <head>
-<meta charset="utf-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-<meta name="color-scheme" content="light" />
-<link rel="icon" href="data:," />
-<title>遊戲登入與遊玩查詢</title>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="color-scheme" content="light">
+<link rel="icon" href="data:,">
+<title>靠北醫院-後台查詢</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&family=Noto+Serif+TC:wght@400;600&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&family=Noto+Sans+TC:wght@400;500;700;900&family=Noto+Serif+TC:wght@400;600&display=swap" rel="stylesheet">
 <style>
+  /* ==========================================================================
+     Design Tokens & Base Styles (保留原紙質暖色與深青綠配色系統)
+     ========================================================================== */
   :root{
-    --paper:#f6f3ec; --card:#fffdf8; --ink:#1d2b2a; --muted:#5d6d6a;
-    --teal:#0e6b62; --teal-dark:#0a4f47; --teal-soft:#e2efec;
-    --amber:#d98a1f; --amber-soft:#fbeed3; --line:#ddd5c4;
-    --red:#b3402e; --red-soft:#fbe7e1;
+    --paper:#f6f3ec;
+    --sidebar-bg:#f0ebe0;
+    --card:#fffdf8;
+    --ink:#1d2b2a;
+    --muted:#5d6d6a;
+    --teal:#0e6b62;
+    --teal-dark:#0a4f47;
+    --teal-soft:#e2efec;
+    --amber:#d98a1f;
+    --amber-soft:#fbeed3;
+    --line:#ddd5c4;
+    --line-soft:#eae2d1;
+    --red:#b3402e;
+    --red-soft:#fbe7e1;
     --radius:14px;
+    --radius-sm:10px;
+    --shadow-sm:0 1px 3px rgba(29,43,42,.06);
+    --shadow-md:0 8px 28px rgba(29,43,42,.14);
   }
   *{box-sizing:border-box}
   html{background:var(--paper)}
   body{
-    margin:0; background:var(--paper); color:var(--ink);
+    margin:0;
+    background:var(--paper);
+    color:var(--ink);
     font-family:"Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif;
-    line-height:1.55; font-size:16px;
-    padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));
+    line-height:1.55;
+    font-size:15px;
+    padding-bottom:env(safe-area-inset-bottom,0px);
   }
   button,input,select,textarea{font:inherit}
-  button{min-height:40px;cursor:pointer}
-  .wrap{max-width:1180px;margin:0 auto;padding:20px 16px 48px}
-  header.top{display:flex;flex-wrap:wrap;gap:14px;align-items:flex-end;justify-content:space-between;margin-bottom:6px}
-  h1{font-size:clamp(24px,4vw,34px);font-weight:900;margin:0;letter-spacing:.02em}
-  h1 .accent{color:var(--teal)}
-  .subtitle{color:var(--muted);margin:4px 0 0;max-width:44em}
-  .toolbar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:16px 0 6px}
-  .seg{display:inline-flex;background:#ece5d4;border:1px solid var(--line);border-radius:999px;padding:3px;gap:2px;flex-wrap:wrap}
-  .seg button{border:0;background:transparent;border-radius:999px;padding:6px 14px;font-weight:700;color:var(--muted);min-height:36px}
-  .seg button[aria-pressed="true"]{background:var(--teal);color:#fff}
-  .btn{border:1px solid var(--teal);background:var(--teal);color:#fff;border-radius:10px;padding:8px 16px;font-weight:700}
-  .btn:hover{background:var(--teal-dark)}
-  .btn.ghost{background:transparent;color:var(--teal)}
-  .btn.ghost:hover{background:var(--teal-soft)}
-  .btn.small{min-height:36px;padding:4px 12px;font-size:14px}
+  button{cursor:pointer}
+
+  /* 細緻捲軸樣式 */
+  ::-webkit-scrollbar{width:7px;height:7px}
+  ::-webkit-scrollbar-track{background:transparent}
+  ::-webkit-scrollbar-thumb{background:#cfc6b3;border-radius:999px}
+  ::-webkit-scrollbar-thumb:hover{background:#b5aa94}
+
+  /* ==========================================================================
+     App Shell: 桌機左右分欄固定 / 行動裝置上下流式
+     ========================================================================== */
+  .app-shell{
+    display:grid;
+    grid-template-columns:clamp(370px, 34vw, 450px) 1fr;
+    height:100vh;
+    height:100dvh;
+    overflow:hidden;
+    transition:grid-template-columns .22s ease;
+  }
+  .app-shell.sidebar-collapsed{
+    grid-template-columns:0px 1fr;
+  }
+
+  /* ==========================================================================
+     左側固定欄：主要資訊、篩選查詢、總覽數字、遊戲列表
+     ========================================================================== */
+  .sidebar{
+    display:flex;
+    flex-direction:column;
+    height:100%;
+    min-height:0;
+    min-width:0;
+    background:var(--sidebar-bg);
+    border-right:1px solid var(--line);
+    transition:opacity .18s ease;
+  }
+  .app-shell.sidebar-collapsed .sidebar{
+    border-right-width:0;
+    overflow:hidden;
+    opacity:0;
+    pointer-events:none;
+  }
+  .sidebar-top{
+    flex:0 0 auto;
+    padding:16px 16px 12px;
+    border-bottom:1px solid var(--line);
+    background:var(--sidebar-bg);
+  }
+  .brand-row{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:8px;
+  }
+  .brand-actions{
+    display:flex;
+    align-items:center;
+    gap:6px;
+    flex-shrink:0;
+  }
+  .icon-btn{
+    min-width:32px;
+    padding:4px 8px;
+  }
+
+  /* ==========================================================================
+     左側固定欄：主要資訊、篩選查詢、總覽數字、遊戲列表
+     ========================================================================== */
+  .sidebar{
+    display:flex;
+    flex-direction:column;
+    height:100%;
+    min-height:0;
+    background:var(--sidebar-bg);
+    border-right:1px solid var(--line);
+  }
+  .sidebar-top{
+    flex:0 0 auto;
+    padding:16px 16px 12px;
+    border-bottom:1px solid var(--line);
+    background:var(--sidebar-bg);
+  }
+  .brand-row{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:10px;
+  }
+  .brand-row h1{
+    font-size:21px;
+    font-weight:900;
+    margin:0;
+    letter-spacing:.02em;
+    line-height:1.2;
+  }
+  .brand-row h1 .accent{color:var(--teal)}
+
+  /* 按鈕樣式 */
+  .btn{
+    border:1px solid var(--teal);
+    background:var(--teal);
+    color:#fff;
+    border-radius:10px;
+    padding:7px 14px;
+    font-weight:700;
+    font-size:14px;
+    min-height:36px;
+    display:inline-flex;
+    align-items:center;
+    justify-content:center;
+    gap:6px;
+    transition:background .15s, border-color .15s, transform .08s;
+  }
+  .btn:hover{background:var(--teal-dark);border-color:var(--teal-dark)}
+  .btn:active{transform:translateY(1px)}
+  .btn.ghost{background:var(--card);color:var(--teal);border-color:var(--line)}
+  .btn.ghost:hover{background:var(--teal-soft);border-color:#bcd8d2}
+  .btn.small{min-height:32px;padding:4px 11px;font-size:13px}
   .btn:disabled{opacity:.55;cursor:wait}
-  .updated{color:var(--muted);font-size:14px}
-  .notice{border:1px solid #e8cf9a;background:var(--amber-soft);border-radius:var(--radius);padding:12px 16px;margin:14px 0}
-  .notice strong{color:#8a5a10}
-  .error{border:1px solid #e5b3a7;background:var(--red-soft);border-radius:var(--radius);padding:12px 16px;margin:14px 0;color:#7c2d1e;display:none}
-  .tstatus{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 0}
-  .tstatus span{font-size:13px;font-weight:700;border-radius:999px;padding:3px 12px;border:1px solid var(--line);background:var(--card);color:var(--muted)}
+
+  /* 日期篩選分段按鈕 */
+  .toolbar{
+    display:flex;
+    flex-wrap:wrap;
+    align-items:center;
+    justify-content:space-between;
+    gap:8px;
+    margin-top:12px;
+  }
+  .seg{
+    display:inline-flex;
+    background:#e5ddcb;
+    border:1px solid var(--line);
+    border-radius:999px;
+    padding:3px;
+    gap:2px;
+    width:100%;
+  }
+  .seg button{
+    flex:1;
+    border:0;
+    background:transparent;
+    border-radius:999px;
+    padding:5px 8px;
+    font-weight:700;
+    font-size:13px;
+    color:var(--muted);
+    min-height:32px;
+    transition:background .15s, color .15s;
+  }
+  .seg button[aria-pressed="true"]{
+    background:var(--teal);
+    color:#fff;
+    box-shadow:0 1px 2px rgba(10,79,71,.25);
+  }
+  .meta-line{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:8px;
+    margin-top:8px;
+    font-size:12px;
+    color:var(--muted);
+  }
+
+  /* 各表狀態膠囊 */
+  .tstatus{
+    display:flex;
+    flex-wrap:wrap;
+    gap:5px;
+    margin-top:8px;
+  }
+  .tstatus span{
+    font-size:11.5px;
+    font-weight:700;
+    border-radius:999px;
+    padding:2px 8px;
+    border:1px solid var(--line);
+    background:var(--card);
+    color:var(--muted);
+  }
   .tstatus span.ok{background:var(--teal-soft);color:var(--teal-dark);border-color:#bcd8d2}
   .tstatus span.bad{background:var(--red-soft);color:#7c2d1e;border-color:#e5b3a7}
   .tstatus span.wait{background:var(--amber-soft);color:#8a5a10;border-color:#e8cf9a}
-  .stats{display:grid;grid-template-columns:repeat(5,1fr);gap:12px;margin:16px 0}
-  .stat{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:14px 16px}
-  .stat .num{font-size:30px;font-weight:900;line-height:1.1;font-variant-numeric:tabular-nums}
-  .stat .lbl{color:var(--muted);font-size:13px;font-weight:700;margin-top:2px}
-  .stat.teal .num{color:var(--teal)} .stat.amber .num{color:var(--amber)}
-  h2{font-size:20px;font-weight:900;margin:28px 0 4px}
-  .h2note{color:var(--muted);font-size:14px;margin:0 0 12px}
-  .tablebox{overflow-x:auto;background:var(--card);border:1px solid var(--line);border-radius:var(--radius)}
-  table{border-collapse:collapse;width:100%;min-width:920px}
-  th,td{padding:11px 12px;text-align:right;vertical-align:top;border-bottom:1px solid #eee5d2;white-space:nowrap}
-  th{font-size:13px;color:var(--muted);background:#faf6ec;border-bottom:2px solid var(--line)}
-  th:first-child,td:first-child{text-align:left;white-space:normal;min-width:190px}
-  tbody tr{cursor:pointer}
-  tbody tr:hover{background:#f4efe1}
-  tbody tr.selected{background:var(--teal-soft)}
-  tbody tr:last-child td{border-bottom:0}
-  .gname{font-weight:900;font-size:17px}
-  .gid{font-family:"JetBrains Mono",monospace;font-size:12.5px;color:var(--muted)}
-  .tag{display:inline-block;font-size:11.5px;font-weight:700;border-radius:999px;padding:1px 8px;margin-left:6px;vertical-align:2px}
+
+  /* 錯誤與數字不一致提醒（收合友善設計，不佔過多垂直空間） */
+  .error{
+    border:1px solid #e5b3a7;
+    background:var(--red-soft);
+    border-radius:var(--radius-sm);
+    padding:9px 12px;
+    margin-top:10px;
+    color:#7c2d1e;
+    font-size:12.5px;
+    display:none;
+  }
+  .notice-details{
+    margin-top:10px;
+    border:1px solid #e8cf9a;
+    background:var(--amber-soft);
+    border-radius:var(--radius-sm);
+    font-size:12.5px;
+    display:none;
+  }
+  .notice-details summary{
+    padding:7px 10px;
+    cursor:pointer;
+    font-weight:700;
+    color:#8a5a10;
+    list-style:none;
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:6px;
+  }
+  .notice-details summary::-webkit-details-marker{display:none}
+  .notice-details summary::after{content:"▾";font-size:12px}
+  .notice-details[open] summary::after{content:"▴"}
+  .notice-body{
+    padding:0 10px 9px;
+    color:#5e4110;
+    line-height:1.5;
+  }
+
+  /* 緊湊型總覽統計卡（5 張卡片排成 2+3 或 3+2 網格） */
+  .stats{
+    display:grid;
+    grid-template-columns:repeat(6, 1fr);
+    gap:7px;
+    margin-top:10px;
+  }
+  .stat{
+    grid-column:span 2;
+    background:var(--card);
+    border:1px solid var(--line);
+    border-radius:10px;
+    padding:8px 10px;
+    box-shadow:var(--shadow-sm);
+  }
+  .stat:nth-child(4),
+  .stat:nth-child(5){
+    grid-column:span 3;
+  }
+  .stat .num{
+    font-size:21px;
+    font-weight:900;
+    line-height:1.1;
+    font-variant-numeric:tabular-nums;
+  }
+  .stat .lbl{
+    color:var(--muted);
+    font-size:11px;
+    font-weight:700;
+    margin-top:2px;
+    white-space:nowrap;
+    overflow:hidden;
+    text-overflow:ellipsis;
+  }
+  .stat.teal .num{color:var(--teal)}
+  .stat.amber .num{color:var(--amber)}
+
+  /* 左側遊戲列表區（獨立捲動） */
+  .sidebar-list-header{
+    flex:0 0 auto;
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    padding:10px 16px 6px;
+    font-size:12.5px;
+    font-weight:700;
+    color:var(--muted);
+  }
+  .sidebar-list{
+    flex:1 1 auto;
+    overflow-y:auto;
+    padding:4px 12px 16px;
+    display:flex;
+    flex-direction:column;
+    gap:8px;
+  }
+
+  /* 單一遊戲卡片 */
+  .game-card{
+    position:relative;
+    background:var(--card);
+    border:1px solid var(--line);
+    border-radius:12px;
+    padding:11px 13px;
+    cursor:pointer;
+    transition:background .15s, border-color .15s, box-shadow .15s, transform .1s;
+    text-align:left;
+    width:100%;
+  }
+  .game-card:hover{
+    background:#faf5e8;
+    border-color:#c9beaa;
+  }
+  .game-card.selected{
+    background:var(--teal-soft);
+    border-color:var(--teal);
+    box-shadow:0 2px 10px rgba(14,107,98,.14);
+  }
+  .game-card.selected::before{
+    content:"";
+    position:absolute;
+    left:0;top:10px;bottom:10px;
+    width:4px;
+    background:var(--teal);
+    border-radius:0 4px 4px 0;
+  }
+  .gc-head{
+    display:flex;
+    align-items:baseline;
+    justify-content:space-between;
+    gap:6px;
+  }
+  .gc-title-wrap{
+    min-width:0;
+  }
+  .gname{
+    font-weight:900;
+    font-size:15.5px;
+    color:var(--ink);
+    word-break:break-word;
+  }
+  .gid{
+    font-family:"JetBrains Mono",monospace;
+    font-size:11.5px;
+    color:var(--muted);
+    margin-top:1px;
+  }
+  .tag{
+    display:inline-block;
+    font-size:10.5px;
+    font-weight:700;
+    border-radius:999px;
+    padding:1px 7px;
+    margin-left:5px;
+    vertical-align:1px;
+    white-space:nowrap;
+  }
   .tag.local{background:var(--amber-soft);color:#8a5a10}
   .tag.db{background:var(--teal-soft);color:var(--teal-dark)}
+  .game-card.selected .tag.db{background:#cbe4de}
   .tag.none{background:#eee7d6;color:var(--muted)}
-  .bignum{font-size:22px;font-weight:900;font-variant-numeric:tabular-nums}
-  .bar{height:6px;background:#eee5d2;border-radius:99px;margin-top:5px;min-width:70px;overflow:hidden}
+
+  .gc-metrics{
+    display:grid;
+    grid-template-columns:repeat(3, 1fr);
+    gap:8px;
+    margin-top:9px;
+    padding-top:8px;
+    border-top:1px dashed var(--line-soft);
+  }
+  .gc-metric .m-lbl{
+    font-size:11px;
+    color:var(--muted);
+    font-weight:700;
+  }
+  .gc-metric .m-val{
+    font-size:17px;
+    font-weight:900;
+    line-height:1.15;
+    font-variant-numeric:tabular-nums;
+    margin-top:1px;
+  }
+  .gc-metric .m-val.teal{color:var(--teal)}
+  .gc-metric .m-val.amber{color:var(--amber)}
+  .gc-metric .m-sub{
+    font-size:11px;
+    color:var(--muted);
+  }
+  .bar{
+    height:5px;
+    background:#e6decb;
+    border-radius:99px;
+    margin-top:4px;
+    overflow:hidden;
+  }
   .bar i{display:block;height:100%;background:var(--teal);border-radius:99px}
   .bar.amber i{background:var(--amber)}
-  .cellsub{font-size:12.5px;color:var(--muted)}
-  .timecell{font-variant-numeric:tabular-nums;font-size:14px}
-  .detail{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:18px;margin-top:14px}
-  .detail-head{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between}
-  .detail-head h3{margin:0;font-size:20px;font-weight:900}
-  .tabs{display:inline-flex;gap:6px;flex-wrap:wrap}
-  .tabs button{border:1px solid var(--line);background:#faf6ec;border-radius:999px;padding:6px 16px;font-weight:700;color:var(--muted)}
-  .tabs button[aria-pressed="true"]{background:var(--teal);border-color:var(--teal);color:#fff}
-  .detail-tools{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:14px 0}
-  .search{flex:1 1 220px;display:flex;align-items:center;gap:8px;border:1px solid var(--line);border-radius:10px;background:#fff;padding:0 12px}
-  .search input{border:0;outline:0;flex:1;min-height:42px;background:transparent;min-width:0}
-  .record{border:1px solid #eee5d2;border-radius:12px;padding:13px 15px;margin-bottom:10px;background:#fffefb}
-  .record-top{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:baseline;justify-content:space-between}
+
+  .gc-foot{
+    display:flex;
+    flex-wrap:wrap;
+    justify-content:space-between;
+    gap:4px 10px;
+    margin-top:7px;
+    font-size:11.5px;
+    color:var(--muted);
+    font-variant-numeric:tabular-nums;
+  }
+
+  /* 左側底部工具列 */
+  .sidebar-footer{
+    flex:0 0 auto;
+    padding:10px 14px;
+    border-top:1px solid var(--line);
+    background:#ebe5d7;
+    display:flex;
+    gap:8px;
+    align-items:center;
+    justify-content:space-between;
+  }
+  .sidebar-footer .btn{
+    flex:1;
+    font-size:12.5px;
+    min-height:34px;
+    padding:5px 10px;
+  }
+
+  /* ==========================================================================
+     右側主工作區：固定表頭 + 獨立捲動明細清單
+     ========================================================================== */
+  .main-pane{
+    display:flex;
+    flex-direction:column;
+    height:100%;
+    min-height:0;
+    background:var(--paper);
+  }
+
+  /* 右側頂部固定區 */
+  .detail-header-bar{
+    flex:0 0 auto;
+    background:var(--card);
+    border-bottom:1px solid var(--line);
+    padding:16px 24px 14px;
+    box-shadow:0 2px 8px rgba(29,43,42,.04);
+    z-index:5;
+  }
+  .detail-head{
+    display:flex;
+    flex-wrap:wrap;
+    gap:10px 16px;
+    align-items:center;
+    justify-content:space-between;
+  }
+  .detail-title-group{
+    display:flex;
+    align-items:center;
+    gap:10px;
+    min-width:0;
+  }
+  .detail-head h2{
+    margin:0;
+    font-size:21px;
+    font-weight:900;
+    line-height:1.25;
+    word-break:break-word;
+  }
+  .mobile-back-btn{display:none}
+  .sidebar-expand-btn{display:none;flex-shrink:0}
+  .app-shell.sidebar-collapsed .sidebar-expand-btn{display:inline-flex}
+  .selected-kpi-strip{
+    display:flex;
+    flex-wrap:wrap;
+    gap:6px 14px;
+    margin-top:10px;
+    padding:8px 12px;
+    background:#faf6ec;
+    border:1px solid var(--line-soft);
+    border-radius:10px;
+    font-size:12.5px;
+    color:var(--muted);
+    font-variant-numeric:tabular-nums;
+  }
+  .selected-kpi-strip span b{
+    color:var(--ink);
+    font-weight:900;
+    margin-left:3px;
+  }
+  .selected-kpi-strip span.teal b{color:var(--teal)}
+  .selected-kpi-strip span.amber b{color:var(--amber)}
+
+  /* 分頁與搜尋列 */
+  .detail-controls{
+    display:flex;
+    flex-wrap:wrap;
+    gap:10px;
+    align-items:center;
+    justify-content:space-between;
+    margin-top:12px;
+  }
+  .tabs{
+    display:inline-flex;
+    gap:6px;
+    flex-wrap:wrap;
+  }
+  .tabs button{
+    border:1px solid var(--line);
+    background:#faf6ec;
+    border-radius:999px;
+    padding:6px 15px;
+    font-weight:700;
+    font-size:13.5px;
+    color:var(--muted);
+    min-height:36px;
+    transition:all .15s;
+  }
+  .tabs button:hover{background:#f1ead9}
+  .tabs button[aria-pressed="true"]{
+    background:var(--teal);
+    border-color:var(--teal);
+    color:#fff;
+  }
+  .search-wrap{
+    display:flex;
+    flex:1 1 240px;
+    max-width:460px;
+    gap:8px;
+    align-items:center;
+  }
+  .search{
+    flex:1;
+    display:flex;
+    align-items:center;
+    gap:7px;
+    border:1px solid var(--line);
+    border-radius:10px;
+    background:#fff;
+    padding:0 11px;
+    transition:border-color .15s, box-shadow .15s;
+  }
+  .search:focus-within{
+    border-color:var(--teal);
+    box-shadow:0 0 0 3px rgba(14,107,98,.12);
+  }
+  .search input{
+    border:0;
+    outline:0;
+    flex:1;
+    min-height:36px;
+    background:transparent;
+    min-width:0;
+    font-size:14px;
+  }
+  .detail-subbar{
+    display:flex;
+    flex-wrap:wrap;
+    align-items:center;
+    justify-content:space-between;
+    gap:8px;
+    margin-top:8px;
+  }
+  .hint{color:var(--muted);font-size:13px}
+
+  /* 可收合匯出面板 */
+  .export-drawer{
+    margin-top:12px;
+    padding:12px 14px;
+    background:#faf6ec;
+    border:1px dashed var(--line);
+    border-radius:12px;
+    display:none;
+  }
+  .export-drawer.open{display:block}
+  .export-actions{
+    display:flex;
+    flex-wrap:wrap;
+    gap:8px;
+    align-items:center;
+    margin-bottom:8px;
+  }
+  .export-drawer textarea,.sqlbox textarea{
+    width:100%;
+    min-height:110px;
+    border:1px solid var(--line);
+    border-radius:10px;
+    padding:10px 12px;
+    font-family:"JetBrains Mono",monospace;
+    font-size:12.5px;
+    background:#fff;
+    resize:vertical;
+  }
+  a.dl{
+    display:none;
+    background:var(--amber);
+    color:#fff;
+    font-weight:900;
+    border-radius:10px;
+    padding:6px 14px;
+    font-size:13.5px;
+    text-decoration:none;
+    min-height:34px;
+    align-items:center;
+  }
+  a.dl.show{display:inline-flex}
+
+  /* 右側獨立捲動明細內容區 */
+  .detail-scroll{
+    flex:1 1 auto;
+    overflow-y:auto;
+    padding:18px 24px 44px;
+  }
+  .detail-scroll-inner{
+    max-width:980px;
+    margin:0 auto;
+  }
+
+  /* 單筆明細卡片 */
+  .record{
+    border:1px solid var(--line);
+    border-radius:14px;
+    padding:14px 16px;
+    margin-bottom:12px;
+    background:var(--card);
+    box-shadow:var(--shadow-sm);
+  }
+  .record-top{
+    display:flex;
+    flex-wrap:wrap;
+    gap:6px 14px;
+    align-items:baseline;
+    justify-content:space-between;
+  }
   .player{font-weight:900;font-size:16.5px;word-break:break-all}
-  .rtime{color:var(--muted);font-size:13.5px;font-variant-numeric:tabular-nums}
-  .uuidline{margin-top:8px;font-size:12.5px;color:var(--muted);display:flex;flex-wrap:wrap;gap:4px 8px;align-items:center}
-  .uuidline code{font-family:"JetBrains Mono",monospace;font-size:12px;color:var(--teal-dark);word-break:break-all}
-  .minibtn{border:1px solid var(--line);background:#faf6ec;border-radius:999px;padding:2px 10px;font-size:12.5px;font-weight:700;color:var(--teal);min-height:28px}
-  .minibtn:hover{background:var(--teal-soft)}
+  .rtime{color:var(--muted);font-size:13px;font-variant-numeric:tabular-nums}
+  .uuidline{
+    margin-top:8px;
+    font-size:12.5px;
+    color:var(--muted);
+    display:flex;
+    flex-wrap:wrap;
+    gap:5px 8px;
+    align-items:center;
+  }
+  .uuidline code{
+    font-family:"JetBrains Mono",monospace;
+    font-size:12px;
+    color:var(--teal-dark);
+    word-break:break-all;
+    background:#f3efe4;
+    padding:1px 6px;
+    border-radius:6px;
+  }
+  .minibtn{
+    border:1px solid var(--line);
+    background:#faf6ec;
+    border-radius:999px;
+    padding:2px 10px;
+    font-size:12px;
+    font-weight:700;
+    color:var(--teal);
+    min-height:26px;
+  }
+  .minibtn:hover{background:var(--teal-soft);border-color:#bcd8d2}
   .chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
-  .chip{background:var(--teal-soft);color:var(--teal-dark);border-radius:999px;padding:2px 10px;font-size:13px;font-weight:500}
+  .chip{
+    background:var(--teal-soft);
+    color:var(--teal-dark);
+    border-radius:999px;
+    padding:2px 10px;
+    font-size:12.5px;
+    font-weight:500;
+  }
   .chip b{font-weight:900}
   .chip.amber{background:var(--amber-soft);color:#8a5a10}
-  .expandbtn{margin-top:10px}
-  .record-actions{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:12px}
-  .record-actions .expandbtn{margin-top:0}
-  .storybtn{border:1px solid #b96f0e;background:var(--amber);color:#fff;border-radius:10px;padding:8px 18px;font-weight:900;min-height:42px}
+  .record-actions{
+    display:flex;
+    flex-wrap:wrap;
+    gap:10px;
+    align-items:center;
+    margin-top:12px;
+  }
+  .storybtn{
+    border:1px solid #b96f0e;
+    background:var(--amber);
+    color:#fff;
+    border-radius:10px;
+    padding:6px 16px;
+    font-weight:900;
+    font-size:14px;
+    min-height:36px;
+  }
   .storybtn:hover{background:#bd7414}
-  .storybtn .count{font-weight:500;font-size:13px;opacity:.94;margin-left:7px}
-  .storybox{margin-top:12px;border:1px solid #ecd9ae;background:#fffaf0;border-radius:12px;padding:16px 20px 18px}
+  .storybtn .count{font-weight:500;font-size:12.5px;opacity:.94;margin-left:7px}
+  .storybox{
+    margin-top:12px;
+    border:1px solid #ecd9ae;
+    background:#fffaf0;
+    border-radius:12px;
+    padding:16px 20px 18px;
+  }
   .storybox[hidden]{display:none}
-  .storybox-head{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;justify-content:space-between;max-width:72ch;margin:0 auto 10px}
+  .storybox-head{
+    display:flex;
+    flex-wrap:wrap;
+    gap:8px 12px;
+    align-items:center;
+    justify-content:space-between;
+    max-width:72ch;
+    margin:0 auto 10px;
+  }
   .storybox-title{font-weight:900;color:#8a5a10}
-  .story-text{max-width:72ch;margin:0 auto;white-space:pre-wrap;word-break:break-word;font-family:"Noto Serif TC","Songti TC","PMingLiU",serif;font-size:16.5px;line-height:1.95;color:#2c2a24}
-  .story-copy-fallback{display:none;width:100%;max-width:72ch;min-height:130px;margin:12px auto 0;border:1px solid var(--line);border-radius:10px;padding:10px 12px;background:#fff;resize:vertical}
+  .story-text{
+    max-width:72ch;
+    margin:0 auto;
+    white-space:pre-wrap;
+    word-break:break-word;
+    font-family:"Noto Serif TC","Songti TC","PMingLiU",serif;
+    font-size:16px;
+    line-height:1.95;
+    color:#2c2a24;
+  }
+  .story-copy-fallback{
+    display:none;
+    width:100%;
+    max-width:72ch;
+    min-height:130px;
+    margin:12px auto 0;
+    border:1px solid var(--line);
+    border-radius:10px;
+    padding:10px 12px;
+    background:#fff;
+    resize:vertical;
+  }
   .story-copy-fallback.show{display:block}
-  .story-copy-hint{max-width:72ch;margin:8px auto 0;color:#8a5a10;font-size:13.5px}
-  .full{margin-top:12px;border-top:1px dashed var(--line);padding-top:12px;display:none}
+  .story-copy-hint{max-width:72ch;margin:8px auto 0;color:#8a5a10;font-size:13px}
+  .story-date-bar{
+    display:flex;
+    flex-wrap:wrap;
+    gap:6px;
+    align-items:center;
+    margin:0 0 14px;
+    padding:10px 12px;
+    background:#faf6ec;
+    border:1px solid var(--line-soft);
+    border-radius:12px;
+  }
+  .story-date-btn{
+    border:1px solid var(--line);
+    background:#fff;
+    color:var(--muted);
+    border-radius:999px;
+    padding:4px 12px;
+    font-size:13px;
+    font-weight:700;
+    min-height:30px;
+  }
+  .story-date-btn:hover{background:var(--teal-soft);color:var(--teal-dark);border-color:#bcd8d2}
+  .story-date-btn[aria-pressed="true"]{background:var(--teal);color:#fff;border-color:var(--teal)}
+  .story-entry-card{
+    border:1px solid #ecd9ae;
+    background:#fffaf0;
+    border-radius:12px;
+    padding:14px 18px 16px;
+    margin-bottom:12px;
+  }
+  .story-entry-head{
+    display:flex;
+    flex-wrap:wrap;
+    gap:6px 12px;
+    align-items:baseline;
+    justify-content:space-between;
+    margin-bottom:8px;
+    padding-bottom:8px;
+    border-bottom:1px dashed #e6d3a7;
+  }
+  .story-entry-title{font-weight:900;color:#8a5a10;font-size:15.5px}
+  .story-entry-meta{font-size:12.5px;color:var(--muted);font-variant-numeric:tabular-nums}
+
+  .full{
+    margin-top:12px;
+    border-top:1px dashed var(--line);
+    padding-top:12px;
+    display:none;
+  }
   .full.open{display:block}
-  .kv{display:grid;grid-template-columns:150px 1fr;gap:4px 14px;margin:0}
-  .kv dt{font-family:"JetBrains Mono",monospace;font-size:12.5px;color:var(--teal-dark);font-weight:600;word-break:break-all;padding-top:2px}
-  .kv dd{margin:0;word-break:break-word;min-width:0}
-  .story{background:#faf6ec;border:1px solid #eee5d2;border-radius:10px;padding:12px 14px;white-space:pre-wrap;word-break:break-word}
-  .sublist{margin:0;padding-left:20px}
-  .subcard{border:1px solid #eee5d2;border-radius:10px;padding:9px 12px;margin-bottom:8px;background:#fff}
-  pre.raw{background:#22312f;color:#e8f2ef;border-radius:10px;padding:14px;overflow-x:auto;font-family:"JetBrains Mono",monospace;font-size:12.5px;line-height:1.6;white-space:pre-wrap;word-break:break-all}
+  .kv{display:grid;grid-template-columns:140px 1fr;gap:4px 14px;margin:0}
+  .kv dt{
+    font-family:"JetBrains Mono",monospace;
+    font-size:12px;
+    color:var(--teal-dark);
+    font-weight:600;
+    word-break:break-all;
+    padding-top:2px;
+  }
+  .kv dd{margin:0;word-break:break-word;min-width:0;font-size:14px}
+  .story{
+    background:#faf6ec;
+    border:1px solid #eee5d2;
+    border-radius:10px;
+    padding:12px 14px;
+    white-space:pre-wrap;
+    word-break:break-word;
+  }
+  .subcard{
+    border:1px solid #eee5d2;
+    border-radius:10px;
+    padding:8px 11px;
+    margin-bottom:7px;
+    background:#fff;
+  }
+  pre.raw{
+    background:#22312f;
+    color:#e8f2ef;
+    border-radius:10px;
+    padding:14px;
+    overflow-x:auto;
+    font-family:"JetBrains Mono",monospace;
+    font-size:12px;
+    line-height:1.6;
+    white-space:pre-wrap;
+    word-break:break-all;
+  }
   details.rawbox{margin-top:12px}
-  details.rawbox summary{cursor:pointer;font-weight:700;color:var(--teal);min-height:36px;display:flex;align-items:center}
-  .empty{color:var(--muted);text-align:center;padding:28px 12px}
-  .loadmore{text-align:center;margin:14px 0 4px}
-  .exportbox{margin-top:16px;border-top:1px dashed var(--line);padding-top:14px}
-  .exportbox textarea,.sqlbox textarea{width:100%;min-height:110px;border:1px solid var(--line);border-radius:10px;padding:10px 12px;font-family:"JetBrains Mono",monospace;font-size:12.5px;background:#fff;resize:vertical}
-  .export-actions{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:10px}
-  a.dl{display:none;background:var(--amber);color:#fff;font-weight:900;border-radius:10px;padding:9px 16px;text-decoration:none;min-height:40px;align-items:center}
-  a.dl.show{display:inline-flex}
-  .panel{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:18px;margin-top:14px}
-  .rename-row{display:grid;grid-template-columns:130px 1fr;gap:10px;align-items:center;margin-bottom:10px}
-  .rename-row .gid{font-size:14px;color:var(--ink);font-weight:600}
-  .rename-row input{min-height:42px;border:1px solid var(--line);border-radius:10px;padding:6px 12px;background:#fff;width:100%}
-  .hint{color:var(--muted);font-size:13.5px}
-  footer{margin-top:34px;border-top:1px solid var(--line);padding-top:14px;color:var(--muted);font-size:13.5px}
-  footer .warn{color:#8a5a10;font-weight:700}
-  .loading{color:var(--muted);padding:26px;text-align:center}
-  @media (max-width:860px){
-    .stats{grid-template-columns:repeat(2,1fr)}
-    .stat:last-child{grid-column:span 2}
-    .kv{grid-template-columns:110px 1fr}
+  details.rawbox summary{
+    cursor:pointer;
+    font-weight:700;
+    color:var(--teal);
+    min-height:34px;
+    display:flex;
+    align-items:center;
+    font-size:14px;
+  }
+  .empty{
+    color:var(--muted);
+    text-align:center;
+    padding:36px 16px;
+    background:var(--card);
+    border:1px dashed var(--line);
+    border-radius:14px;
+  }
+  .loadmore{text-align:center;margin:16px 0 8px}
+
+  /* ==========================================================================
+     彈出視窗 Modal（遊戲名稱設定 & 資料來源說明）
+     ========================================================================== */
+  .modal-backdrop{
+    position:fixed;
+    inset:0;
+    background:rgba(29,43,42,.48);
+    backdrop-filter:blur(2px);
+    display:none;
+    align-items:center;
+    justify-content:center;
+    padding:16px;
+    z-index:100;
+  }
+  .modal-backdrop.open{display:flex}
+  .modal-box{
+    background:var(--card);
+    border:1px solid var(--line);
+    border-radius:16px;
+    box-shadow:var(--shadow-md);
+    width:100%;
+    max-width:680px;
+    max-height:88vh;
+    display:flex;
+    flex-direction:column;
+    overflow:hidden;
+  }
+  .modal-head{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    padding:14px 18px;
+    border-bottom:1px solid var(--line);
+    background:#faf6ec;
+  }
+  .modal-head h3{margin:0;font-size:18px;font-weight:900}
+  .modal-body{
+    padding:16px 18px 20px;
+    overflow-y:auto;
+  }
+  .rename-row{
+    display:grid;
+    grid-template-columns:130px 1fr;
+    gap:10px;
+    align-items:center;
+    margin-bottom:10px;
+  }
+  .rename-row .gid{font-size:13.5px;color:var(--ink);font-weight:700}
+  .rename-row input{
+    min-height:38px;
+    border:1px solid var(--line);
+    border-radius:10px;
+    padding:6px 12px;
+    background:#fff;
+    width:100%;
+  }
+  .warn-box{
+    margin-top:12px;
+    padding:10px 12px;
+    background:var(--amber-soft);
+    border:1px solid #e8cf9a;
+    border-radius:10px;
+    color:#8a5a10;
+    font-size:13px;
+    font-weight:700;
+  }
+
+  /* ==========================================================================
+     響應式斷點：平板與手機（< 1024px 恢復上下流式排版，避免左右擠壓）
+     ========================================================================== */
+  @media (max-width:1023px){
+    .app-shell{
+      display:block;
+      height:auto;
+      overflow:visible;
+    }
+    .sidebar,
+    .app-shell.sidebar-collapsed .sidebar{
+      height:auto;
+      border-right:0;
+      border-bottom:2px solid var(--line);
+      overflow:visible;
+      opacity:1;
+      pointer-events:auto;
+    }
+    .sidebar-collapse-btn,
+    .sidebar-expand-btn,
+    .app-shell.sidebar-collapsed .sidebar-expand-btn{
+      display:none !important;
+    }
+    .sidebar-list{
+      overflow-y:visible;
+      max-height:none;
+    }
+    .main-pane{
+      height:auto;
+      overflow:visible;
+    }
+    .detail-header-bar{
+      position:sticky;
+      top:0;
+      padding:14px 16px 12px;
+    }
+    .detail-scroll{
+      overflow-y:visible;
+      padding:14px 14px 40px;
+    }
+    .mobile-back-btn{display:inline-flex}
+    .kv{grid-template-columns:105px 1fr}
     .rename-row{grid-template-columns:1fr}
-    .storybox{padding:14px 15px 16px}
-    .story-text{font-size:16px;line-height:1.9}
-    .wrap{padding:16px 12px 44px}
+    .storybox{padding:14px 14px 16px}
+    .story-text{font-size:15.5px;line-height:1.9}
   }
 </style>
 </head>
 <body>
-<div class="wrap">
-  <header class="top">
-    <div>
-      <h1>遊戲登入與<span class="accent">遊玩查詢</span></h1>
-      <p class="subtitle">每一款遊戲有多少人登入、登入幾次、實際遊玩幾場，一眼看完；點任一列，下方就展開該遊戲的遊玩記錄與登入明細。</p>
-    </div>
-    <button class="btn" id="refreshBtn" type="button">↻ 重新整理</button>
-  </header>
 
-  <div class="toolbar">
-    <div class="seg" id="rangeSeg" role="group" aria-label="日期範圍">
-      <button type="button" data-range="all" aria-pressed="true">全部</button>
-      <button type="button" data-range="today" aria-pressed="false">今天</button>
-      <button type="button" data-range="7" aria-pressed="false">近 7 天</button>
-      <button type="button" data-range="30" aria-pressed="false">近 30 天</button>
+<div class="app-shell" id="appShell">
+  <!-- ================= 左側固定面板：主要資訊、查詢篩選、遊戲清單 ================= -->
+  <aside class="sidebar" id="sidebarSection" aria-label="主要資訊與遊戲列表">
+    <div class="sidebar-top">
+      <div class="brand-row">
+        <h1>靠北醫院系列<span class="accent">遊玩查詢</span></h1>
+        <div class="brand-actions">
+          <button class="btn small" id="refreshBtn" type="button">↻ 重新整理</button>
+          <button class="btn ghost small icon-btn sidebar-collapse-btn" id="collapseSidebarBtn" type="button" title="收合左側欄" aria-label="收合左側欄" aria-controls="sidebarSection" aria-expanded="true">◀</button>
+        </div>
+      </div>
+
+      <!-- 日期範圍篩選 -->
+      <div class="toolbar">
+        <div class="seg" id="rangeSeg" role="group" aria-label="日期範圍">
+          <button type="button" data-range="all" aria-pressed="true">全部</button>
+          <button type="button" data-range="today" aria-pressed="false">今天</button>
+          <button type="button" data-range="7" aria-pressed="false">近 7 天</button>
+          <button type="button" data-range="30" aria-pressed="false">近 30 天</button>
+        </div>
+      </div>
+
+      <div class="meta-line">
+        <span id="updatedAt">載入中…</span>
+        <span title="日期篩選以台北日期為準；gamecount 為歷來累計，不受日期篩選影響">台北時間 ⓘ</span>
+      </div>
+
+      <!-- 四表查詢狀態 -->
+      <div class="tstatus" id="tableStatus" aria-label="各表查詢狀態"></div>
+
+      <!-- 錯誤訊息 -->
+      <div class="error" id="errorBox"></div>
+
+      <!-- 登入數字差異提醒（預設收合，點開看完整說明，節省左側空間） -->
+      <details class="notice-details" id="mismatchNotice">
+        <summary id="mismatchSummary">⚠ 登入累計與明細筆數不同（點此看說明）</summary>
+        <div class="notice-body" id="mismatchBody"></div>
+      </details>
+
+      <!-- 總覽統計數據 -->
+      <section class="stats" id="stats" aria-label="總覽數字"></section>
     </div>
-    <span class="updated" id="updatedAt">尚未載入</span>
+
+    <!-- 各遊戲總覽列表（獨立捲動，點選切換右側明細） -->
+    <div class="sidebar-list-header">
+      <span>各遊戲總覽（點選看右側明細）</span>
+      <span id="gameListCount"></span>
+    </div>
+    <div class="sidebar-list" id="overviewBody" role="listbox" aria-label="遊戲清單">
+      <div class="empty">正在載入遊戲總覽…</div>
+    </div>
+
+    <!-- 左側底部工具列 -->
+    <div class="sidebar-footer">
+      <button type="button" class="btn ghost small" id="openRenameModalBtn">⚙ 遊戲名稱設定</button>
+      <button type="button" class="btn ghost small" id="openInfoModalBtn">ℹ 資料說明</button>
+    </div>
+  </aside>
+
+  <!-- ================= 右側主工作區：固定標題查詢列 + 獨立捲動明細 ================= -->
+  <main class="main-pane" id="detailSection" aria-label="遊戲明細">
+    <div class="detail-header-bar">
+      <div class="detail-head">
+        <div class="detail-title-group">
+          <button type="button" class="btn ghost small sidebar-expand-btn" id="expandSidebarBtn" title="展開左側欄" aria-label="展開左側欄" aria-controls="sidebarSection" aria-expanded="false">☰ 遊戲列表</button>
+          <button type="button" class="btn ghost small mobile-back-btn" id="mobileBackBtn">↑ 遊戲列表</button>
+          <h2 id="detailTitle">請從左側選擇一款遊戲</h2>
+        </div>
+        <div class="tabs" role="group" aria-label="明細種類">
+          <button type="button" id="tabPlay" aria-pressed="true">遊玩記錄（gamedata）</button>
+          <button type="button" id="tabLogin" aria-pressed="false">登入明細（gamelogin）</button>
+        </div>
+      </div>
+
+      <!-- 所選遊戲的詳細數據條 -->
+      <div class="selected-kpi-strip" id="selectedGameMeta" style="display:none"></div>
+
+      <!-- 搜尋與匯出操作列 -->
+      <div class="detail-controls">
+        <div class="search-wrap">
+          <label class="search">
+            <span aria-hidden="true">🔍</span>
+            <input id="searchInput" type="search" placeholder="搜尋玩家名稱、uuid（或摘要內容）…" aria-label="搜尋玩家名稱或 uuid">
+          </label>
+        </div>
+        <button type="button" class="btn ghost small" id="toggleExportBtn" aria-expanded="false">⬇ 匯出明細 ▾</button>
+      </div>
+
+      <div class="detail-subbar">
+        <span class="hint" id="detailCount"></span>
+      </div>
+
+      <!-- 可收合匯出面板 -->
+      <div class="export-drawer" id="exportDrawer">
+        <div class="export-actions">
+          <strong>匯出目前明細</strong>
+          <button class="btn ghost small" id="exportCsvBtn" type="button">產生 CSV</button>
+          <button class="btn ghost small" id="exportJsonBtn" type="button">產生 JSON</button>
+          <a class="dl" id="downloadLink" href="#" download="">⬇ 點我下載檔案</a>
+          <button class="btn ghost small" id="copyExportBtn" type="button" style="display:none">複製下方文字</button>
+        </div>
+        <p class="hint" id="exportHint" style="margin:0 0 8px">
+          匯出範圍＝目前選的遊戲＋目前分頁＋日期篩選＋搜尋條件下的全部筆數（按產生時會分頁抓完，不只畫面上已載入的）。
+        </p>
+        <textarea id="exportText" readonly placeholder="產生的 CSV / JSON 會出現在這裡，可全選複製。" style="display:none"></textarea>
+      </div>
+    </div>
+
+    <!-- 右側明細列表（獨立捲動區） -->
+    <div class="detail-scroll" id="detailScroll">
+      <div class="detail-scroll-inner">
+        <div id="recordList">
+          <div class="empty">先點左側任一款遊戲，這裡會顯示它的記錄（新到舊）。</div>
+        </div>
+        <div class="loadmore">
+          <button class="btn ghost" id="loadMoreBtn" type="button" style="display:none">載入更多</button>
+        </div>
+      </div>
+    </div>
+  </main>
+</div>
+
+<!-- ================= 彈窗 1：遊戲名稱設定與 SQL 產生 ================= -->
+<div class="modal-backdrop" id="renameModal" role="dialog" aria-modal="true" aria-labelledby="renameModalTitle">
+  <div class="modal-box">
+    <div class="modal-head">
+      <h3 id="renameModalTitle">遊戲名稱設定與 SQL</h3>
+      <button type="button" class="btn ghost small" data-close-modal="renameModal">✕ 關閉</button>
+    </div>
+    <div class="modal-body">
+      <p class="hint" id="nameNote" style="margin-top:0">
+        名稱優先讀 games 表的 gamename；沒有就顯示 gameid。你可以在這裡幫每款遊戲取本機名稱（只存在這台裝置的瀏覽器，不寫回資料庫），或產生 SQL 貼回 Supabase 補進 games 表。
+      </p>
+      <div id="renameList"></div>
+      <div class="export-actions" style="margin-top:10px">
+        <button class="btn small" id="saveNamesBtn" type="button">儲存本機名稱</button>
+        <button class="btn ghost small" id="clearNamesBtn" type="button">清除本機名稱</button>
+        <span class="hint" id="nameSavedHint"></span>
+      </div>
+      <div class="sqlbox" style="margin-top:18px;padding-top:14px;border-top:1px dashed var(--line)">
+        <div class="export-actions">
+          <strong>補 games 名稱的 SQL</strong>
+          <button class="btn ghost small" id="genSqlBtn" type="button">依上方名稱產生 SQL</button>
+          <button class="btn ghost small" id="copySqlBtn" type="button" style="display:none">複製 SQL</button>
+        </div>
+        <p class="hint" style="margin:0 0 8px">
+          貼到 Supabase 的 SQL Editor 執行即可：已有該 gameid 就更新名稱，沒有就新增，不會重複插入。只會處理上方有填名稱的遊戲。
+        </p>
+        <textarea id="sqlText" readonly placeholder="產生的 SQL 會出現在這裡。" style="display:none"></textarea>
+      </div>
+    </div>
   </div>
-  <p class="hint" style="margin:2px 0 0">日期篩選以台北日期為準，影響登入明細與遊玩記錄的統計；「累計登入（gamecount）」是歷來累計，不受日期篩選影響。時間皆為台北時間。</p>
+</div>
 
-  <div class="tstatus" id="tableStatus" aria-label="各表查詢狀態"></div>
-  <div class="error" id="errorBox"></div>
-  <div class="notice" id="mismatchNotice" style="display:none"></div>
-
-  <section class="stats" id="stats" aria-label="總覽數字"></section>
-
-  <h2>各遊戲總覽</h2>
-  <p class="h2note">點一列看該遊戲的明細。「累計登入」來自 gamecount 表的累計值，「登入明細」是 gamelogin 實際存下的每一筆，兩者分開列、不合併。登入歸屬以 gamelogin 的 gameid 欄位為準；同一次登入與遊玩的 uuid 相同，明細裡可互相跳轉查看。</p>
-  <div class="tablebox">
-    <table>
-      <thead>
-        <tr>
-          <th>遊戲</th>
-          <th>累計登入<br><span class="cellsub">gamecount</span></th>
-          <th>登入明細<br><span class="cellsub">gamelogin 筆數</span></th>
-          <th>登入玩家<br><span class="cellsub">不重複 playerid</span></th>
-          <th>登入裝置<br><span class="cellsub">不重複 deviceId</span></th>
-          <th>遊玩記錄<br><span class="cellsub">gamedata 筆數</span></th>
-          <th>遊玩玩家<br><span class="cellsub">不重複 playerid</span></th>
-          <th>最近登入</th>
-          <th>最近遊玩</th>
-          <th></th>
-        </tr>
-      </thead>
-      <tbody id="overviewBody">
-        <tr><td colspan="10" class="loading">載入中…</td></tr>
-      </tbody>
-    </table>
+<!-- ================= 彈窗 2：資料來源與注意事項 ================= -->
+<div class="modal-backdrop" id="infoModal" role="dialog" aria-modal="true" aria-labelledby="infoModalTitle">
+  <div class="modal-box">
+    <div class="modal-head">
+      <h3 id="infoModalTitle">資料來源與口徑說明</h3>
+      <button type="button" class="btn ghost small" data-close-modal="infoModal">✕ 關閉</button>
+    </div>
+    <div class="modal-body">
+      <p style="margin-top:0">
+        <strong>口徑說明：</strong>日期篩選以台北日期為準，影響登入明細（gamelogin）與遊玩記錄（gamedata）的統計；「累計登入（gamecount）」是歷來累計，不受日期篩選影響。頁面顯示時間皆為台北時間。
+      </p>
+      <p>
+        <strong>資料架構：</strong>資料來源為 Supabase 的 <code>games</code>、<code>gamecount</code>、<code>gamelogin</code>、<code>gamedata</code> 四張表，開啟頁面與按重新整理時即時唯讀查詢。總覽只抓輕量欄位、四表各自獨立（單表失敗其他照常顯示，含逾時重試），完整遊玩／登入記錄點進明細才分頁抓取。<code>gamelogin</code> 以頂層 <code>gameid</code> 欄位歸屬遊戲（<code>logindata.gameid</code> 只作舊資料備援），<code>gamelogin</code> 與 <code>gamedata</code> 以相同 <code>uuid</code> 串連同一次登入／遊玩。本頁不會寫入任何資料。
+      </p>
+      <div class="warn-box">
+        ⚠ 本頁內含 Supabase publishable key：拿到這個頁面的人，就能讀取目前 RLS 允許匿名讀取的資料（包含玩家名稱與遊玩記錄），請勿公開分享。
+      </div>
+    </div>
   </div>
+</div>
 
-  <section class="detail" id="detailSection" aria-label="遊戲明細">
-    <div class="detail-head">
-      <h3 id="detailTitle">明細</h3>
-      <div class="tabs" role="group" aria-label="明細種類">
-        <button type="button" id="tabPlay" aria-pressed="true">遊玩記錄（gamedata）</button>
-        <button type="button" id="tabLogin" aria-pressed="false">登入明細（gamelogin）</button>
+<!-- ================= 彈窗 3：故事閱讀備援視窗（瀏覽器阻擋新視窗時自動啟用） ================= -->
+<div class="modal-backdrop" id="storyModal" role="dialog" aria-modal="true" aria-labelledby="storyModalTitle">
+  <div class="modal-box" style="max-width:780px">
+    <div class="modal-head">
+      <h3 id="storyModalTitle">故事</h3>
+      <div style="display:flex;gap:8px;align-items:center">
+        <button type="button" class="btn ghost small" id="storyModalCopyBtn">複製故事</button>
+        <button type="button" class="btn ghost small" data-close-modal="storyModal">✕ 關閉</button>
       </div>
     </div>
-    <div class="detail-tools">
-      <label class="search">🔍 <input id="searchInput" type="search" placeholder="搜尋玩家名稱、uuid（或摘要內容）…" aria-label="搜尋玩家名稱或 uuid"></label>
-      <span class="hint" id="detailCount"></span>
-    </div>
-    <div id="recordList"><div class="empty">先點上方任一款遊戲，這裡會顯示它的記錄（新到舊）。</div></div>
-    <div class="loadmore"><button class="btn ghost" id="loadMoreBtn" type="button" style="display:none">載入更多</button></div>
-
-    <div class="exportbox">
-      <div class="export-actions">
-        <strong>匯出目前明細</strong>
-        <button class="btn ghost small" id="exportCsvBtn" type="button">產生 CSV</button>
-        <button class="btn ghost small" id="exportJsonBtn" type="button">產生 JSON</button>
-        <a class="dl" id="downloadLink" href="#" download>⬇ 點我下載檔案</a>
-        <button class="btn ghost small" id="copyExportBtn" type="button" style="display:none">複製下方文字</button>
+    <div class="modal-body" id="storyModalBody">
+      <p class="hint" id="storyModalMeta" style="margin:0 0 12px"></p>
+      <div class="story-date-bar" id="storyModalTabs" style="display:none"></div>
+      <div id="storyModalContent">
+        <div class="story-text" id="storyModalText"></div>
       </div>
-      <p class="hint" id="exportHint" style="margin:0 0 8px">匯出範圍＝目前選的遊戲＋目前分頁＋日期篩選＋搜尋條件下的全部筆數（按產生時會分頁抓完，不只畫面上已載入的）。按「產生」後會出現下載連結，請親手點它下載；若內嵌預覽擋下載，也可以複製下方文字框內容另存。</p>
-      <textarea id="exportText" readonly placeholder="產生的 CSV / JSON 會出現在這裡，可全選複製。" style="display:none"></textarea>
+      <p class="story-copy-hint" hidden>自動複製失敗，請全選下方文字框的內容手動複製。</p>
+      <textarea class="story-copy-fallback" readonly aria-label="手動複製故事全文"></textarea>
     </div>
-  </section>
-
-  <h2>遊戲名稱設定</h2>
-  <p class="h2note" id="nameNote">名稱優先讀 games 表的 gamename；沒有就顯示 gameid。你可以在這裡幫每款遊戲取本機名稱（只存在這台裝置的瀏覽器，不寫回資料庫），或產生 SQL 貼回 Supabase 補進 games 表。</p>
-  <section class="panel">
-    <div id="renameList"><div class="empty">載入後會列出所有 gameid。</div></div>
-    <div class="export-actions" style="margin-top:6px">
-      <button class="btn small" id="saveNamesBtn" type="button">儲存本機名稱</button>
-      <button class="btn ghost small" id="clearNamesBtn" type="button">清除本機名稱</button>
-      <span class="hint" id="nameSavedHint"></span>
-    </div>
-    <div class="sqlbox" style="margin-top:16px">
-      <div class="export-actions">
-        <strong>補 games 名稱的 SQL</strong>
-        <button class="btn ghost small" id="genSqlBtn" type="button">依上方名稱產生 SQL</button>
-        <button class="btn ghost small" id="copySqlBtn" type="button" style="display:none">複製 SQL</button>
-      </div>
-      <p class="hint" style="margin:0 0 8px">貼到 Supabase 的 SQL Editor 執行即可：已有該 gameid 就更新名稱，沒有就新增，不會重複插入。只會處理上方有填名稱的遊戲。</p>
-      <textarea id="sqlText" readonly placeholder="產生的 SQL 會出現在這裡。" style="display:none"></textarea>
-    </div>
-  </section>
-
-  <footer>
-    <p>資料來源：Supabase 的 games、gamecount、gamelogin、gamedata 四張表，開啟頁面與按重新整理時即時唯讀查詢：總覽只抓輕量欄位、四表各自獨立（單表失敗其他照常顯示，含逾時重試），完整遊玩／登入記錄點進明細才分頁抓取。gamelogin 以頂層 gameid 欄位歸屬遊戲（logindata.gameid 只作舊資料備援），gamelogin 與 gamedata 以相同 uuid 串連同一次登入／遊玩。本頁不會寫入任何資料。</p>
-    <p class="warn">⚠ 本頁內含 Supabase publishable key：拿到這個頁面的人，就能讀取目前 RLS 允許匿名讀取的資料（包含玩家名稱與遊玩記錄），請勿公開分享。</p>
-  </footer>
+  </div>
 </div>
 
 <script>
@@ -320,8 +1249,6 @@
 
   /* ---------- 資料抓取：各表獨立容錯、逾時＋重試、總覽只抓輕量欄位 ---------- */
   var TIMEOUT_MS = 12000, RETRIES = 2;
-  /* 總覽不需要完整 playerdata / logindata：只抓彙總要的欄位，
-     完整記錄等點進明細才分頁抓，避免一張表慢就拖垮整頁。 */
   var OVERVIEW_SELECT = {
     games: "id,created_at,gameid,gamename,notes",
     gamecount: "id,created_at,gameid,count",
@@ -390,7 +1317,7 @@
       var st = state.tableState[t];
       if(!st) return "<span>" + t + "：尚未查詢</span>";
       if(st.status === "wait") return '<span class="wait">' + t + "：查詢中…</span>";
-      if(st.status === "ok") return '<span class="ok">' + t + "：✓ " + st.count + " 筆</span>";
+      if(st.status === "ok") return '<span class="ok">' + t + "：✓ " + st.count + "</span>";
       return '<span class="bad">' + t + "：✗ 失敗</span>";
     }).join("");
   }
@@ -408,7 +1335,6 @@
     jobs.forEach(function(j){ state.tableState[j.table] = { status: "wait" }; });
     renderTableStatus();
     var settled = 0, failures = [];
-    /* 四表各自獨立：哪張先回來就先呈現，單表失敗不拖垮其他表 */
     jobs.forEach(function(job){
       fetchTable(job.table).then(function(rows){
         job.apply(rows);
@@ -424,21 +1350,19 @@
         if(settled === jobs.length){
           btn.disabled = false; btn.textContent = "↻ 重新整理";
           var now = new Date();
-          $("updatedAt").textContent = "最後更新：" +
+          $("updatedAt").textContent = "更新：" +
             now.toLocaleString("zh-TW", { hour12: false }) +
-            (failures.length ? "（有 " + failures.length + " 張表查詢失敗，其餘照常顯示）" : "");
+            (failures.length ? "（" + failures.length + " 表失敗）" : "");
           if(failures.length){
             var box = $("errorBox");
             box.style.display = "block";
             box.innerHTML = "<strong>部分資料查不到（其他表已照常顯示）：</strong><br>" +
               failures.map(esc).join("<br>") +
-              "<br>判讀方式：HTTP 401/403 是金鑰或 RLS 權限問題；逾時或「連不上」是網路不穩、" +
-              "或目前開啟頁面的環境擋了對外連線（與 RLS 無關）。可按「重新整理」重試，" +
-              "失敗的表會自動再試 " + RETRIES + " 次。";
+              "<br>判讀：HTTP 401/403 為金鑰或 RLS 問題；逾時或連不上為網路不穩或環境阻擋。可按「重新整理」重試。";
           }
           if(!state.loaded)
             $("overviewBody").innerHTML =
-              '<tr><td colspan="10" class="empty">四張表都連不上，請看上方錯誤訊息，按「重新整理」重試。</td></tr>';
+              '<div class="empty">四張表都連不上，請看上方錯誤訊息，按「重新整理」重試。</div>';
           else ensureDetail(false);
         }
       });
@@ -448,9 +1372,7 @@
   /* ---------- 明細懶載入：點進遊戲才抓完整 playerdata / logindata，分頁 ---------- */
   function detailKey(){ return state.selectedId + "|" + state.tab + "|" + state.uuidFilter; }
   function detailFilter(gameId){
-    /* uuid 是同一次登入／遊玩的唯一串連鍵，跳轉時直接以 uuid 查 */
     if(state.uuidFilter) return "uuid=eq." + encodeURIComponent(state.uuidFilter);
-    /* gamedata 與 gamelogin 都以頂層 gameid 欄位歸屬遊戲 */
     return gameId === NULL_ID ? "gameid=is.null" : "gameid=eq." + encodeURIComponent(gameId);
   }
   function fetchDetailPage(gameId, offset, limit){
@@ -474,8 +1396,7 @@
     d.loading = true; d.error = "";
     renderDetail(lastList);
     fetchDetailPage(gameId, d.offset, DETAIL_PAGE).then(function(rows){
-      if(state.detail !== d) return; /* 已切換遊戲/分頁，丟棄舊回應 */
-      /* 日期篩選在前端套用（總覽統計同口徑）；伺服器分頁以原始筆數推進 */
+      if(state.detail !== d) return;
       rows.forEach(function(r){ if(inRange(r.created_at)) d.rows.push(r); });
       d.offset += rows.length;
       d.hasMore = rows.length === DETAIL_PAGE;
@@ -508,7 +1429,6 @@
     return d.gameid ? String(d.gameid) : NULL_ID;
   }
   function playGameId(row){ return row.gameid ? String(row.gameid) : NULL_ID; }
-  /* 同 uuid 在另一張表有幾筆（登入↔遊玩串連，計全部期間） */
   function matchCount(uuid, rows){
     if(!uuid) return 0;
     var n = 0;
@@ -566,7 +1486,7 @@
     return Object.keys(s).length;
   }
 
-  /* ---------- 總覽 ---------- */
+  /* ---------- 左側總覽統計與提醒 ---------- */
   function renderStats(list){
     var cum = 0, hasCum = false, loginN = 0, playN = 0;
     list.forEach(function(m){
@@ -575,20 +1495,22 @@
     });
     var players = uniq(state.logins.filter(function(r){ return inRange(r.created_at); })
       .map(function(r){ return r.playerid; }));
-    var rangeLbl = state.range === "all" ? "全部期間" :
+    var rangeLbl = state.range === "all" ? "全部" :
       state.range === "today" ? "今天" : "近 " + state.range + " 天";
     $("stats").innerHTML =
-      stat(list.length, "遊戲款數（含未分類）", "") +
-      stat(hasCum ? cum : "—", "累計登入 gamecount（不受日期篩選）", "teal") +
-      stat(loginN, "登入明細筆數（" + rangeLbl + "）", "amber") +
-      stat(players, "登入玩家不重複人數（" + rangeLbl + "）", "") +
+      stat(list.length, "遊戲款數", "") +
+      stat(hasCum ? cum : "—", "累計登入", "teal") +
+      stat(loginN, "登入明細（" + rangeLbl + "）", "amber") +
+      stat(players, "不重複登入玩家（" + rangeLbl + "）", "") +
       stat(playN, "遊玩記錄筆數（" + rangeLbl + "）", "teal");
 
     var totalLoginAll = state.logins.length;
     var notice = $("mismatchNotice");
     if(hasCum && cum !== totalLoginAll){
       notice.style.display = "block";
-      notice.innerHTML = "<strong>兩個登入數字目前對不起來，請分開看：</strong>" +
+      $("mismatchSummary").textContent = "⚠ 累計登入 (" + cum + ") ≠ 明細筆數 (" + totalLoginAll + ")，點此看說明";
+      $("mismatchBody").innerHTML =
+        "<strong>兩個登入數字目前對不起來，請分開看：</strong>" +
         "gamecount 累計共 <b>" + cum + " 次</b>，gamelogin 明細只有 <b>" + totalLoginAll + " 筆</b>。" +
         "這通常表示早期登入只累計次數、沒有寫明細（或兩邊寫入時機不同）。本頁把兩者並列呈現，不會自行合併成一個數字；" +
         "要看「實際誰在什麼時候登入」請以 gamelogin 明細為準。";
@@ -597,48 +1519,67 @@
     }
   }
   function stat(num, lbl, cls){
-    return '<div class="stat ' + cls + '"><div class="num">' + esc(num) + '</div><div class="lbl">' + esc(lbl) + "</div></div>";
+    return '<div class="stat ' + cls + '" title="' + esc(lbl) + '"><div class="num">' + esc(num) + '</div><div class="lbl">' + esc(lbl) + "</div></div>";
   }
 
+  /* ---------- 左側遊戲列表卡片 ---------- */
   function renderOverview(list){
     var maxCum = 1, maxLogin = 1;
     list.forEach(function(m){
       if(m.cumulative > maxCum) maxCum = m.cumulative;
       if(m.loginRows.length > maxLogin) maxLogin = m.loginRows.length;
     });
+    $("gameListCount").textContent = list.length ? ("共 " + list.length + " 款") : "";
     if(!list.length){
-      $("overviewBody").innerHTML = '<tr><td colspan="10" class="empty">目前四張表都沒有資料。</td></tr>';
+      $("overviewBody").innerHTML = '<div class="empty">目前四張表都沒有資料。</div>';
       return;
     }
     $("overviewBody").innerHTML = list.map(function(m){
-      var tag = m.id === NULL_ID ? '<span class="tag none">gameid 為 NULL</span>' :
+      var tag = m.id === NULL_ID ? '<span class="tag none">NULL</span>' :
         m.nameSource === "local" ? '<span class="tag local">本機名稱</span>' :
-        m.nameSource === "db" ? '<span class="tag db">games 表名稱</span>' :
-        '<span class="tag none">尚未命名</span>';
-      var sub = m.id === NULL_ID ? "gamedata / gamelogin 裡 gameid 是空的記錄" :
+        m.nameSource === "db" ? '<span class="tag db">games 表</span>' :
+        '<span class="tag none">未命名</span>';
+      var sub = m.id === NULL_ID ? "gameid 為空的記錄" :
         esc(m.id) + (m.notes ? "・" + esc(m.notes) : "");
-      var cumCell = m.cumulative == null
-        ? '<span class="cellsub">無累計列</span>'
-        : '<span class="bignum">' + m.cumulative + '</span><div class="bar"><i style="width:' +
-          Math.max(4, Math.round(m.cumulative / maxCum * 100)) + '%"></i></div>';
-      var loginCell = '<span class="bignum">' + m.loginRows.length + '</span>' +
-        '<div class="bar amber"><i style="width:' + Math.max(4, Math.round(m.loginRows.length / maxLogin * 100)) + '%"></i></div>';
-      return '<tr data-game="' + esc(m.id) + '"' + (state.selectedId === m.id ? ' class="selected"' : "") + ">" +
-        '<td><span class="gname">' + esc(m.displayName) + "</span>" + tag +
-          '<div class="gid">' + sub + "</div></td>" +
-        "<td>" + cumCell + "</td>" +
-        "<td>" + loginCell + "</td>" +
-        "<td>" + m.loginPlayers + "</td>" +
-        "<td>" + m.loginDevices + "</td>" +
-        "<td>" + m.playRows.length + "</td>" +
-        "<td>" + m.playPlayers + "</td>" +
-        '<td class="timecell">' + fmtTime(m.lastLogin) + "</td>" +
-        '<td class="timecell">' + fmtTime(m.lastPlay) + "</td>" +
-        '<td><button type="button" class="btn ghost small" data-view="' + esc(m.id) + '">看明細</button></td>' +
-        "</tr>";
+      var cumVal = m.cumulative == null ? "—" : m.cumulative;
+      var cumPct = m.cumulative == null ? 0 : Math.max(4, Math.round(m.cumulative / maxCum * 100));
+      var loginPct = Math.max(4, Math.round(m.loginRows.length / maxLogin * 100));
+      var isSel = state.selectedId === m.id;
+      return '<button type="button" class="game-card' + (isSel ? " selected" : "") + '" data-game="' + esc(m.id) + '" role="option" aria-selected="' + (isSel ? "true" : "false") + '">' +
+        '<div class="gc-head">' +
+          '<div class="gc-title-wrap">' +
+            '<span class="gname">' + esc(m.displayName) + "</span>" + tag +
+            '<div class="gid">' + sub + "</div>" +
+          "</div>" +
+        "</div>" +
+        '<div class="gc-metrics">' +
+          '<div class="gc-metric">' +
+            '<div class="m-lbl">累計登入</div>' +
+            '<div class="m-val teal">' + cumVal + "</div>" +
+            (m.cumulative != null ? '<div class="bar"><i style="width:' + cumPct + '%"></i></div>' : '<div class="m-sub">無累計列</div>') +
+          "</div>" +
+          '<div class="gc-metric">' +
+            '<div class="m-lbl">登入明細</div>' +
+            '<div class="m-val amber">' + m.loginRows.length + ' <span class="m-sub">(' + m.loginPlayers + '人)</span></div>' +
+            '<div class="bar amber"><i style="width:' + loginPct + '%"></i></div>' +
+          "</div>" +
+          '<div class="gc-metric">' +
+            '<div class="m-lbl">遊玩記錄</div>' +
+            '<div class="m-val">' + m.playRows.length + ' <span class="m-sub">(' + m.playPlayers + '人)</span></div>' +
+            '<div class="m-sub">裝置 ' + m.loginDevices + " 台</div>" +
+          "</div>" +
+        "</div>" +
+        '<div class="gc-foot">' +
+          "<span>最近登入：" + fmtTime(m.lastLogin) + "</span>" +
+          "<span>最近遊玩：" + fmtTime(m.lastPlay) + "</span>" +
+        "</div>" +
+      "</button>";
     }).join("");
-    Array.prototype.forEach.call($("overviewBody").querySelectorAll("tr[data-game]"), function(tr){
-      tr.addEventListener("click", function(){ selectGame(tr.getAttribute("data-game"), true); });
+
+    Array.prototype.forEach.call($("overviewBody").querySelectorAll("[data-game]"), function(card){
+      card.addEventListener("click", function(){
+        selectGame(card.getAttribute("data-game"), true);
+      });
     });
   }
 
@@ -674,11 +1615,324 @@
     add("版本", pd.version);
     return chips;
   }
-  /* gamedata.playerdata.story：非空字串才算有故事，卡片外層單獨給「看故事」按鈕 */
-  function storyOf(row){
-    if(state.tab !== "play" || !isObj(row.playerdata)) return "";
+  /* ---------- 故事解析：支援 G001 字串、G002 story.text 物件、G004 story 陣列（含日期分組） ---------- */
+  function extractDateLabel(raw, fallbackText, idx){
+    if(raw != null && raw !== ""){
+      if(typeof raw === "number") return "第 " + raw + " 天";
+      var str = String(raw).trim();
+      var w = wallParts(str);
+      if(w) return w.date.replace(/-/g, "/");
+      var m1 = str.match(/(\d{4})[-\/年](\d{1,2})[-\/月](\d{1,2})/);
+      if(m1) return m1[1] + "/" + String(m1[2]).padStart(2,"0") + "/" + String(m1[3]).padStart(2,"0");
+      return str;
+    }
+    if(fallbackText){
+      var head = String(fallbackText).slice(0, 140);
+      var m2 = head.match(/(\d{4})\s*[-\/年]\s*(\d{1,2})\s*[-\/月]\s*(\d{1,2})/);
+      if(m2) return m2[1] + "/" + String(m2[2]).padStart(2,"0") + "/" + String(m2[3]).padStart(2,"0");
+    }
+    return "第 " + (idx + 1) + " 筆";
+  }
+  function extractEntryText(item){
+    if(typeof item === "string") return item.trim() ? item : "";
+    if(!isObj(item)) return "";
+    var keys = ["text", "story", "content", "body", "narrative", "summary"];
+    for(var i=0;i<keys.length;i++){
+      var v = item[keys[i]];
+      if(typeof v === "string" && v.trim()) return v;
+      if(Array.isArray(v) && v.length){
+        var joined = v.map(function(x){ return typeof x === "string" ? x : JSON.stringify(x); }).join("\n").trim();
+        if(joined) return joined;
+      }
+    }
+    if(Array.isArray(item.paragraphs) && item.paragraphs.length)
+      return item.paragraphs.join("\n\n");
+    if(Array.isArray(item.lines) && item.lines.length)
+      return item.lines.join("\n");
+    return "";
+  }
+  function storyEntriesOf(row){
+    if(state.tab !== "play" || !isObj(row.playerdata)) return [];
     var s = row.playerdata.story;
-    return (typeof s === "string" && s.trim()) ? s : "";
+    if(typeof s === "string" && s.trim()){
+      return [{
+        dateLabel: "",
+        timeText: fmtTime(row.created_at),
+        title: typeof row.playerdata.title === "string" ? row.playerdata.title.trim() : "",
+        text: s
+      }];
+    }
+    if(isObj(s)){
+      var t = extractEntryText(s);
+      if(!t) return [];
+      var objDate = s.date || s.dateStr || s.created_at || s.createdAt || s.savedAt || s.time || s.timestamp || s.at || s.dayLabel || s.day;
+      return [{
+        dateLabel: objDate != null ? extractDateLabel(objDate, t, 0) : "",
+        timeText: fmtTime(s.created_at || s.createdAt || s.savedAt || s.time || row.created_at),
+        title: (typeof s.title === "string" && s.title.trim()) ? s.title.trim()
+          : (typeof row.playerdata.title === "string" ? row.playerdata.title.trim() : ""),
+        text: t
+      }];
+    }
+    if(Array.isArray(s)){
+      var entries = [];
+      s.forEach(function(item, idx){
+        var text = extractEntryText(item);
+        if(!text) return;
+        var rawDate = null, rawTime = null, title = "", sub = "";
+        if(isObj(item)){
+          rawDate = item.date != null ? item.date
+            : (item.dateStr != null ? item.dateStr
+            : (item.created_at != null ? item.created_at
+            : (item.createdAt != null ? item.createdAt
+            : (item.savedAt != null ? item.savedAt
+            : (item.time != null ? item.time
+            : (item.timestamp != null ? item.timestamp
+            : (item.at != null ? item.at
+            : (item.dayLabel != null ? item.dayLabel
+            : (item.day != null ? item.day : item.shift)))))))));
+          rawTime = item.created_at || item.createdAt || item.savedAt || item.time || item.timestamp || item.at || "";
+          title = (typeof item.title === "string" && item.title.trim()) ? item.title.trim()
+            : (typeof item.name === "string" && item.name.trim()) ? item.name.trim()
+            : (typeof item.chapter === "string" && item.chapter.trim()) ? item.chapter.trim() : "";
+          if(item.day != null && rawDate !== item.day) sub = "第 " + item.day + " 天";
+          else if(item.shift && rawDate !== item.shift) sub = String(item.shift);
+        }
+        var wTime = wallParts(rawTime);
+        entries.push({
+          dateLabel: extractDateLabel(rawDate, text, entries.length),
+          timeText: wTime ? wTime.text : (rawTime ? String(rawTime) : ""),
+          title: title,
+          sub: sub,
+          text: text
+        });
+      });
+      return entries;
+    }
+    return [];
+  }
+  function groupStoriesByDate(entries){
+    var groups = [], byKey = {};
+    entries.forEach(function(entry, i){
+      var key = entry.dateLabel || ("第 " + (i + 1) + " 筆");
+      if(!byKey[key]){
+        byKey[key] = { date: key, items: [] };
+        groups.push(byKey[key]);
+      }
+      byKey[key].items.push(entry);
+    });
+    return groups;
+  }
+  function storySummaryOf(row){
+    var entries = storyEntriesOf(row);
+    if(!entries.length) return null;
+    var totalChars = 0;
+    entries.forEach(function(e){ totalChars += charCount(e.text); });
+    var isArray = isObj(row.playerdata) && Array.isArray(row.playerdata.story);
+    var groups = isArray ? groupStoriesByDate(entries) : null;
+    return { entries: entries, totalChars: totalChars, isArray: isArray, groups: groups };
+  }
+  function safeJsonForScript(obj){
+    return JSON.stringify(obj)
+      .replace(/</g, "\\u003c").replace(/>/g, "\\u003e")
+      .replace(/&/g, "\\u0026").replace(/\u2028/g, "\\u2028").replace(/\u2029/g, "\\u2029");
+  }
+  /* 以新視窗開啟故事閱讀頁（陣列型態支援分日期逐一查看）；若被阻擋彈窗則改用頁內 Modal */
+  function openStoryWindow(row, info){
+    var m = currentMeta(lastList);
+    var gameName = m ? m.displayName : (row.gameid || "");
+    var player = row.playerid || "（未具名）";
+    var timeStr = fmtTime(row.created_at);
+    var isMulti = info.isArray && (info.entries.length > 1 || (info.groups && info.groups.length > 1));
+    var customTitle = (!isMulti && info.entries[0].title) ? info.entries[0].title
+      : (isObj(row.playerdata) && typeof row.playerdata.title === "string" && row.playerdata.title.trim())
+        ? row.playerdata.title.trim() : "遊玩故事";
+    var pageTitle = (customTitle ? customTitle + "｜" : "") + player;
+    var countText = info.isArray
+      ? info.groups.length + " 個日期（共 " + info.entries.length + " 筆，" + info.totalChars.toLocaleString("zh-TW") + " 字）"
+      : info.totalChars.toLocaleString("zh-TW") + " 字";
+    var metaLine = (gameName ? gameName + "・" : "") + player + "・" + timeStr + "・#" + row.id + "・" + countText;
+    var groups = info.groups || [{ date: info.entries[0].dateLabel || "故事全文", items: info.entries }];
+
+    var win = null;
+    try{ win = window.open("", "_blank"); }catch(e){ win = null; }
+
+    if(win && win.document){
+      var payloadJson = safeJsonForScript({
+        isMulti: isMulti,
+        groups: groups
+      });
+      var html = '<!DOCTYPE html><html lang="zh-Hant"><head><meta charset="UTF-8">' +
+        '<meta name="viewport" content="width=device-width,initial-scale=1">' +
+        '<title>' + esc(pageTitle) + '</title>' +
+        '<link rel="preconnect" href="https://fonts.googleapis.com">' +
+        '<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>' +
+        '<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;700;900&family=Noto+Serif+TC:wght@400;600&display=swap" rel="stylesheet">' +
+        '<style>' +
+          '*{box-sizing:border-box}' +
+          'body{margin:0;background:#f6f3ec;color:#1d2b2a;font-family:"Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif;line-height:1.6;padding:24px 16px 56px}' +
+          '.wrap{max-width:820px;margin:0 auto;background:#fffdf8;border:1px solid #ddd5c4;border-radius:16px;padding:24px 28px 32px;box-shadow:0 4px 20px rgba(29,43,42,.06)}' +
+          '.head{display:flex;flex-wrap:wrap;gap:12px;align-items:flex-start;justify-content:space-between;padding-bottom:16px;margin-bottom:18px;border-bottom:1px solid #eae2d1}' +
+          'h1{margin:0;font-size:22px;font-weight:900;color:#8a5a10;line-height:1.3}' +
+          '.meta{margin:6px 0 0;font-size:13.5px;color:#5d6d6a;font-variant-numeric:tabular-nums}' +
+          '.actions{display:flex;flex-wrap:wrap;gap:8px;flex-shrink:0}' +
+          '.btn{border:1px solid #0e6b62;background:#0e6b62;color:#fff;border-radius:10px;padding:7px 14px;font-weight:700;font-size:14px;cursor:pointer;font-family:inherit}' +
+          '.btn:hover{background:#0a4f47}' +
+          '.btn.ghost{background:#faf6ec;color:#0e6b62;border-color:#ddd5c4}' +
+          '.btn.ghost:hover{background:#e2efec}' +
+          '.btn:disabled{opacity:.45;cursor:not-allowed}' +
+          '.date-bar{position:sticky;top:10px;z-index:5;background:#faf6ec;border:1px solid #ddd5c4;border-radius:12px;padding:10px 12px;margin-bottom:18px;box-shadow:0 2px 10px rgba(29,43,42,.05)}' +
+          '.date-nav{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;margin-bottom:8px}' +
+          '.date-status{font-size:13px;font-weight:700;color:#5d6d6a}' +
+          '.date-tabs{display:flex;flex-wrap:wrap;gap:6px}' +
+          '.date-tab{border:1px solid #ddd5c4;background:#fff;color:#5d6d6a;border-radius:999px;padding:5px 12px;font-size:13px;font-weight:700;cursor:pointer;font-family:inherit}' +
+          '.date-tab:hover{background:#e2efec;color:#0a4f47;border-color:#bcd8d2}' +
+          '.date-tab[aria-pressed="true"]{background:#0e6b62;color:#fff;border-color:#0e6b62}' +
+          '.date-tab .badge{font-size:11.5px;opacity:.85;margin-left:4px}' +
+          '.entry{border:1px solid #ecd9ae;background:#fffaf0;border-radius:12px;padding:18px 22px 22px;margin-bottom:14px}' +
+          '.entry-head{display:flex;flex-wrap:wrap;gap:6px 12px;align-items:baseline;justify-content:space-between;margin-bottom:12px;padding-bottom:10px;border-bottom:1px dashed #e6d3a7}' +
+          '.entry-title{font-weight:900;color:#8a5a10;font-size:17px}' +
+          '.entry-meta{font-size:13px;color:#5d6d6a;font-variant-numeric:tabular-nums}' +
+          '.story-text{white-space:pre-wrap;word-break:break-word;font-family:"Noto Serif TC","Songti TC","PMingLiU",serif;font-size:17px;line-height:2;color:#2c2a24}' +
+          '@media(max-width:640px){body{padding:12px 10px 40px}.wrap{padding:18px 14px 24px}.entry{padding:14px 14px 18px}.story-text{font-size:16px;line-height:1.9}}' +
+        '</style></head><body>' +
+        '<div class="wrap">' +
+          '<div class="head">' +
+            '<div><h1>' + esc(customTitle) + '</h1><p class="meta">' + esc(metaLine) + '</p></div>' +
+            '<div class="actions">' +
+              '<button type="button" class="btn" id="copyBtn">' + (isMulti ? "複製目前畫面" : "複製故事") + '</button>' +
+              '<button type="button" class="btn ghost" onclick="window.close()">關閉視窗</button>' +
+            '</div>' +
+          '</div>' +
+          '<div class="date-bar" id="dateBar" style="display:none"></div>' +
+          '<div id="storyContent"></div>' +
+        '</div>' +
+        '<script>' +
+          'var DATA=' + payloadJson + ';' +
+          'var activeIdx=0;' +
+          'function esc(s){return String(s==null?"":s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");}' +
+          'function render(){' +
+            'var bar=document.getElementById("dateBar"), box=document.getElementById("storyContent");' +
+            'var gs=DATA.groups;' +
+            'if(DATA.isMulti){' +
+              'bar.style.display="block";' +
+              'var isAll=activeIdx===-1;' +
+              'var statusTxt=isAll?("顯示全部（"+gs.length+" 個日期）"):("目前檢視："+gs[activeIdx].date+"（第 "+(activeIdx+1)+" / "+gs.length+" 個日期）");' +
+              'var navHtml="<div class=\\"date-nav\\">" +' +
+                '"<span class=\\"date-status\\">"+esc(statusTxt)+"</span>" +' +
+                '"<div class=\\"actions\\">" +' +
+                  '"<button type=\\"button\\" class=\\"btn ghost\\" id=\\"prevBtn\\" "+(isAll||activeIdx<=0?"disabled":"")+">← 上一個日期</button>" +' +
+                  '"<button type=\\"button\\" class=\\"btn ghost\\" id=\\"nextBtn\\" "+(isAll||activeIdx>=gs.length-1?"disabled":"")+">下一個日期 →</button>" +' +
+                '"</div></div>";' +
+              'var tabsHtml="<div class=\\"date-tabs\\">" + gs.map(function(g,i){' +
+                'var b=g.items.length>1?"<span class=\\"badge\\">("+g.items.length+")</span>":"";' +
+                'return "<button type=\\"button\\" class=\\"date-tab\\" data-idx=\\""+i+"\\" aria-pressed=\\""+(activeIdx===i?"true":"false")+"\\">"+esc(g.date)+b+"</button>";' +
+              '}).join("") + "<button type=\\"button\\" class=\\"date-tab\\" data-idx=\\"-1\\" aria-pressed=\\""+(isAll?"true":"false")+"\\">全部日期</button></div>";' +
+              'bar.innerHTML=navHtml+tabsHtml;' +
+              'Array.prototype.forEach.call(bar.querySelectorAll("[data-idx]"),function(btn){' +
+                'btn.addEventListener("click",function(){activeIdx=Number(btn.getAttribute("data-idx"));render();window.scrollTo({top:0,behavior:"smooth"});});' +
+              '});' +
+              'var pb=document.getElementById("prevBtn"), nb=document.getElementById("nextBtn");' +
+              'if(pb) pb.addEventListener("click",function(){if(activeIdx>0){activeIdx--;render();window.scrollTo({top:0,behavior:"smooth"});}});' +
+              'if(nb) nb.addEventListener("click",function(){if(activeIdx<gs.length-1){activeIdx++;render();window.scrollTo({top:0,behavior:"smooth"});}});' +
+            '} else { bar.style.display="none"; }' +
+            'var targetGroups=(activeIdx===-1)?gs:[gs[activeIdx]];' +
+            'if(!DATA.isMulti && targetGroups[0].items.length===1){' +
+              'box.innerHTML="<div class=\\"story-text\\">"+esc(targetGroups[0].items[0].text)+"</div>";' +
+            '} else {' +
+              'box.innerHTML=targetGroups.map(function(g){' +
+                'return g.items.map(function(item,idx){' +
+                  'var t=item.title||(g.date+(g.items.length>1?" #"+(idx+1):""));' +
+                  'var meta=[g.date,item.sub,item.timeText,Array.from(item.text).length.toLocaleString("zh-TW")+" 字"].filter(Boolean).join("・");' +
+                  'return "<article class=\\"entry\\"><div class=\\"entry-head\\"><span class=\\"entry-title\\">"+esc(t)+"</span><span class=\\"entry-meta\\">"+esc(meta)+"</span></div><div class=\\"story-text\\">"+esc(item.text)+"</div></article>";' +
+                '}).join("");' +
+              '}).join("");' +
+            '}' +
+          '}' +
+          'function currentPlainText(){' +
+            'var gs=(activeIdx===-1)?DATA.groups:[DATA.groups[activeIdx]];' +
+            'if(!DATA.isMulti && gs[0].items.length===1) return gs[0].items[0].text;' +
+            'return gs.map(function(g){' +
+              'return g.items.map(function(item){' +
+                'var h="【"+g.date+(item.title?"｜"+item.title:"")+"】";' +
+                'return h+"\\n"+item.text;' +
+              '}).join("\\n\\n");' +
+            '}).join("\\n\\n====================\\n\\n");' +
+          '}' +
+          'document.getElementById("copyBtn").addEventListener("click",function(){' +
+            'var btn=this,old=btn.textContent,txt=currentPlainText();' +
+            'function ok(){btn.textContent="已複製 ✓";setTimeout(function(){btn.textContent=old;},1800);}' +
+            'var ta=document.createElement("textarea");ta.value=txt;ta.style.position="fixed";ta.style.opacity="0";' +
+            'document.body.appendChild(ta);ta.select();var copied=false;' +
+            'try{copied=document.execCommand("copy");}catch(e){copied=false;}' +
+            'document.body.removeChild(ta);' +
+            'if(copied){ok();return;}' +
+            'if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(txt).then(ok);}' +
+          '});' +
+          'document.addEventListener("keydown",function(e){' +
+            'if(!DATA.isMulti || activeIdx===-1) return;' +
+            'if(e.key==="ArrowLeft" && activeIdx>0){activeIdx--;render();window.scrollTo({top:0,behavior:"smooth"});}' +
+            'if(e.key==="ArrowRight" && activeIdx<DATA.groups.length-1){activeIdx++;render();window.scrollTo({top:0,behavior:"smooth"});}' +
+          '});' +
+          'render();' +
+        '<\/script></body></html>';
+      win.document.open();
+      win.document.write(html);
+      win.document.close();
+      return;
+    }
+
+    /* 若瀏覽器或內嵌預覽阻擋 window.open，改以頁內彈窗開啟（同樣支援分日期查看） */
+    $("storyModalTitle").textContent = customTitle;
+    $("storyModalMeta").textContent = metaLine + "（瀏覽器阻擋新視窗，已改為頁內彈窗顯示）";
+    var modalBody = $("storyModalBody");
+    var modalTabs = $("storyModalTabs");
+    var modalContent = $("storyModalContent");
+    modalBody.querySelector(".story-copy-hint").hidden = true;
+    modalBody.querySelector(".story-copy-fallback").classList.remove("show");
+
+    var mIdx = 0;
+    function renderModalStory(){
+      if(isMulti){
+        modalTabs.style.display = "flex";
+        var isAll = mIdx === -1;
+        modalTabs.innerHTML = groups.map(function(g, i){
+          var b = g.items.length > 1 ? " (" + g.items.length + ")" : "";
+          return '<button type="button" class="story-date-btn" data-midx="' + i + '" aria-pressed="' + (mIdx === i ? "true" : "false") + '">' + esc(g.date + b) + "</button>";
+        }).join("") + '<button type="button" class="story-date-btn" data-midx="-1" aria-pressed="' + (isAll ? "true" : "false") + '">全部日期</button>';
+        Array.prototype.forEach.call(modalTabs.querySelectorAll("[data-midx]"), function(b){
+          b.addEventListener("click", function(){ mIdx = Number(b.getAttribute("data-midx")); renderModalStory(); });
+        });
+      } else {
+        modalTabs.style.display = "none";
+      }
+      var target = mIdx === -1 ? groups : [groups[mIdx]];
+      if(!isMulti && target[0].items.length === 1){
+        modalContent.innerHTML = '<div class="story-text">' + esc(target[0].items[0].text) + "</div>";
+      } else {
+        modalContent.innerHTML = target.map(function(g){
+          return g.items.map(function(item, idx){
+            var t = item.title || (g.date + (g.items.length > 1 ? " #" + (idx + 1) : ""));
+            var meta = [g.date, item.sub, item.timeText, charCount(item.text).toLocaleString("zh-TW") + " 字"].filter(Boolean).join("・");
+            return '<article class="story-entry-card"><div class="story-entry-head"><span class="story-entry-title">' + esc(t) +
+              '</span><span class="story-entry-meta">' + esc(meta) + '</span></div><div class="story-text">' + esc(item.text) + "</div></article>";
+          }).join("");
+        }).join("");
+      }
+    }
+    $("storyModalCopyBtn").onclick = function(){
+      var target = mIdx === -1 ? groups : [groups[mIdx]];
+      var plain = (!isMulti && target[0].items.length === 1)
+        ? target[0].items[0].text
+        : target.map(function(g){
+            return g.items.map(function(item){
+              return "【" + g.date + (item.title ? "｜" + item.title : "") + "】\n" + item.text;
+            }).join("\n\n");
+          }).join("\n\n====================\n\n");
+      copyStory(plain, this, modalBody);
+    };
+    renderModalStory();
+    openModal("storyModal");
   }
   function charCount(s){ return Array.from(s).length; }
   function loginChips(row){
@@ -736,7 +1990,7 @@
     return esc(v);
   }
 
-  /* ---------- 明細列表 ---------- */
+  /* ---------- 右側明細列表 ---------- */
   function currentMeta(list){
     for(var i=0;i<list.length;i++) if(list[i].id === state.selectedId) return list[i];
     return null;
@@ -758,23 +2012,40 @@
     var m = currentMeta(list);
     $("tabPlay").setAttribute("aria-pressed", state.tab === "play" ? "true" : "false");
     $("tabLogin").setAttribute("aria-pressed", state.tab === "login" ? "true" : "false");
+    var kpiStrip = $("selectedGameMeta");
     if(!m){
-      $("detailTitle").textContent = "明細";
+      $("detailTitle").textContent = "請從左側選擇一款遊戲";
       $("detailCount").textContent = "";
-      $("recordList").innerHTML = '<div class="empty">先點上方任一款遊戲，這裡會顯示它的記錄（新到舊）。</div>';
+      kpiStrip.style.display = "none";
+      $("recordList").innerHTML = '<div class="empty">先點左側任一款遊戲，這裡會顯示它的記錄（新到舊）。</div>';
       $("loadMoreBtn").style.display = "none";
       return;
     }
+
     $("detailTitle").textContent = m.displayName +
-      (m.id === NULL_ID ? "（gameid 為 NULL）" : "（" + m.id + "）") + " 的" +
-      (state.tab === "play" ? "遊玩記錄" : "登入明細");
+      (m.id === NULL_ID ? "（gameid 為 NULL）" : "（" + m.id + "）");
+
+    /* 呈現所選遊戲完整 8 項摘要指標 */
+    kpiStrip.style.display = "flex";
+    kpiStrip.innerHTML =
+      '<span class="teal">累計登入<b>' + (m.cumulative == null ? "無" : m.cumulative) + "</b></span>" +
+      '<span class="amber">登入明細<b>' + m.loginRows.length + " 筆</b></span>" +
+      "<span>登入玩家<b>" + m.loginPlayers + " 人</b></span>" +
+      "<span>登入裝置<b>" + m.loginDevices + " 台</b></span>" +
+      '<span class="teal">遊玩記錄<b>' + m.playRows.length + " 筆</b></span>" +
+      "<span>遊玩玩家<b>" + m.playPlayers + " 人</b></span>" +
+      "<span>最近登入<b>" + fmtTime(m.lastLogin) + "</b></span>" +
+      "<span>最近遊玩<b>" + fmtTime(m.lastPlay) + "</b></span>";
+
     var rows = filteredRows(m);
     var d = state.detail;
     var total = state.tab === "play" ? m.playRows.length : m.loginRows.length;
     $("detailCount").textContent = state.uuidFilter
       ? "以 uuid 篩選中：已載入 " + d.rows.length + " 筆（清除搜尋框可看這款遊戲的全部記錄）"
-      : "已載入 " + d.rows.length + " / 共 " + total + " 筆" +
+      : "目前顯示" + (state.tab === "play" ? "遊玩記錄" : "登入明細") +
+        "：已載入 " + d.rows.length + " / 共 " + total + " 筆" +
         (state.search.trim() ? "，符合搜尋 " + rows.length + " 筆（搜尋只找已載入的，載入更多可找更多）" : "");
+
     if(d.error && !d.rows.length){
       $("recordList").innerHTML = '<div class="empty">明細查詢失敗：' + esc(d.error) +
         '<br><button type="button" class="btn ghost small" id="detailRetryBtn" style="margin-top:10px">重試載入明細</button></div>';
@@ -811,21 +2082,16 @@
             : "<span>" + matchLbl + " 0 筆</span>") +
           "</div>"
         : '<div class="uuidline"><span>uuid：（空）</span></div>';
-      var story = storyOf(row);
-      var storyBtn = story
-        ? '<button type="button" class="storybtn" data-story="' + idx +
-          '" aria-expanded="false" aria-controls="story-' + idx + '">' +
-          '<span data-story-label>看故事 ▾</span>' +
-          '<span class="count">' + charCount(story).toLocaleString("zh-TW") + " 字</span></button>"
+      var storyInfo = storySummaryOf(row);
+      var storyCountLbl = storyInfo
+        ? (storyInfo.isArray
+            ? storyInfo.groups.length + " 個日期・" + storyInfo.totalChars.toLocaleString("zh-TW") + " 字"
+            : storyInfo.totalChars.toLocaleString("zh-TW") + " 字")
         : "";
-      var storyBox = story
-        ? '<div class="storybox" id="story-' + idx + '" hidden>' +
-            '<div class="storybox-head"><span class="storybox-title">故事</span>' +
-            '<button type="button" class="minibtn" data-copy-story="' + idx + '">複製故事</button></div>' +
-            '<div class="story-text">' + esc(story) + "</div>" +
-            '<p class="story-copy-hint" hidden>自動複製失敗，請全選下方文字框的內容手動複製。</p>' +
-            '<textarea class="story-copy-fallback" readonly aria-label="手動複製故事全文"></textarea>' +
-          "</div>"
+      var storyBtn = storyInfo
+        ? '<button type="button" class="storybtn" data-story="' + idx + '">' +
+          '<span data-story-label>看故事 ↗</span>' +
+          '<span class="count">' + storyCountLbl + "</span></button>"
         : "";
       return '<article class="record">' +
         '<div class="record-top"><span class="player">' + esc(row.playerid || "（未具名）") + "</span>" +
@@ -834,10 +2100,10 @@
         '<div class="record-actions">' + storyBtn +
         '<button type="button" class="btn ghost small expandbtn" data-expand="' + idx +
         '" aria-expanded="false" aria-controls="full-' + idx + '">展開完整記錄 ▾</button></div>' +
-        storyBox +
         '<div class="full" id="full-' + idx + '"></div>' +
         "</article>";
     }).join("");
+
     Array.prototype.forEach.call($("recordList").querySelectorAll("[data-expand]"), function(btn){
       btn.addEventListener("click", function(){
         var idx = Number(btn.getAttribute("data-expand"));
@@ -849,17 +2115,30 @@
         if(!box.innerHTML){
           var payload = state.tab === "play" ? row.playerdata : row.logindata;
           var payloadName = state.tab === "play" ? "playerdata" : "logindata";
-          /* story 已由卡片上的「看故事」單獨呈現，結構化細節不再重複一遍（原始 JSON 仍保留） */
-          var story = storyOf(row), displayPayload = payload;
-          if(story && isObj(payload)){
+          var storyInfo = storySummaryOf(row), displayPayload = payload;
+          if(storyInfo && isObj(payload)){
             displayPayload = {};
             Object.keys(payload).forEach(function(k){
-              if(k !== "story") displayPayload[k] = payload[k];
+              if(k !== "story"){
+                displayPayload[k] = payload[k];
+              } else if(isObj(payload.story)){
+                /* 若 story 為物件（如 G002 的 { text, ... }），保留除 text 以外的欄位 */
+                var restStory = {};
+                Object.keys(payload.story).forEach(function(sk){
+                  if(sk !== "text") restStory[sk] = payload.story[sk];
+                });
+                if(Object.keys(restStory).length) displayPayload.story = restStory;
+              }
             });
           }
-          var payloadHtml = (story && isObj(displayPayload) && !Object.keys(displayPayload).length)
+          var payloadHtml = (storyInfo && isObj(displayPayload) && !Object.keys(displayPayload).length)
             ? '<span class="hint">（除 story 外無其他欄位）</span>'
             : renderValue(displayPayload, payloadName);
+          var storyHint = storyInfo
+            ? '<dt>story</dt><dd class="hint">已由上方「看故事 ↗」按鈕另開新視窗呈現' +
+              (storyInfo.isArray ? "（共 " + storyInfo.entries.length + " 筆／" + storyInfo.groups.length + " 個日期）" : "") +
+              "，原始 JSON 仍保留完整內容。</dd>"
+            : "";
           box.innerHTML =
             '<dl class="kv">' +
               "<dt>id</dt><dd>" + esc(row.id) + "</dd>" +
@@ -868,7 +2147,7 @@
               "<dt>gameid</dt><dd>" + esc(row.gameid || "（NULL）") + "</dd>" +
               "<dt>uuid</dt><dd>" + esc(row.uuid || "（空）") + "</dd>" +
               "<dt>" + payloadName + "</dt><dd>" + payloadHtml + "</dd>" +
-              (story ? '<dt>story</dt><dd class="hint">已由上方「看故事」按鈕單獨呈現，原始 JSON 仍保留完整內容。</dd>' : "") +
+              storyHint +
             "</dl>" +
             '<details class="rawbox"><summary>原始 JSON</summary><pre class="raw">' +
               esc(JSON.stringify(row, null, 2)) + "</pre></details>";
@@ -879,18 +2158,10 @@
     });
     Array.prototype.forEach.call($("recordList").querySelectorAll("[data-story]"), function(btn){
       btn.addEventListener("click", function(){
-        var box = $("story-" + btn.getAttribute("data-story"));
-        var label = btn.querySelector("[data-story-label]");
-        var opening = box.hidden;
-        box.hidden = !opening;
-        btn.setAttribute("aria-expanded", opening ? "true" : "false");
-        if(label) label.textContent = opening ? "收合故事 ▴" : "看故事 ▾";
-      });
-    });
-    Array.prototype.forEach.call($("recordList").querySelectorAll("[data-copy-story]"), function(btn){
-      btn.addEventListener("click", function(){
-        var idx = Number(btn.getAttribute("data-copy-story"));
-        copyStory(storyOf(visible[idx]), btn, $("story-" + idx));
+        var idx = Number(btn.getAttribute("data-story"));
+        var row = visible[idx];
+        var storyInfo = storySummaryOf(row);
+        if(storyInfo) openStoryWindow(row, storyInfo);
       });
     });
     Array.prototype.forEach.call($("recordList").querySelectorAll("[data-copy-uuid]"), function(btn){
@@ -918,6 +2189,13 @@
   function clearUuidSearch(){
     state.uuidFilter = ""; state.search = ""; $("searchInput").value = "";
   }
+  function scrollDetailToTop(){
+    if(window.innerWidth >= 1024){
+      $("detailScroll").scrollTo({ top: 0, behavior: "smooth" });
+    } else {
+      $("detailSection").scrollIntoView({ behavior: "smooth", block: "start" });
+    }
+  }
   function jumpToUuid(uuid, targetTab){
     var rows = targetTab === "play" ? state.plays : state.logins, found = null;
     rows.forEach(function(r){ if(r.uuid && String(r.uuid) === String(uuid)) found = r; });
@@ -926,7 +2204,6 @@
     state.search = String(uuid); $("searchInput").value = String(uuid);
     state.shown = SHOW_STEP;
     if(!currentMeta(lastList)){
-      /* 對應遊戲不在目前日期範圍的總覽裡時，放寬到全部期間再顯示 */
       state.range = "all";
       Array.prototype.forEach.call($("rangeSeg").querySelectorAll("button"), function(b){
         b.setAttribute("aria-pressed", b.getAttribute("data-range") === "all" ? "true" : "false");
@@ -934,12 +2211,12 @@
       renderAll();
     }
     renderOverview(lastList); ensureDetail(false); resetExport();
-    $("detailSection").scrollIntoView({ behavior:"smooth", block:"start" });
+    scrollDetailToTop();
   }
   function selectGame(id, scroll){
     state.selectedId = id; state.shown = SHOW_STEP; clearUuidSearch();
     renderOverview(lastList); ensureDetail(false); resetExport();
-    if(scroll) $("detailSection").scrollIntoView({ behavior:"smooth", block:"start" });
+    if(scroll) scrollDetailToTop();
   }
 
   /* ---------- 名稱設定 ---------- */
@@ -989,7 +2266,7 @@
   }
   function doExport(kind){
     var m = currentMeta(lastList);
-    if(!m){ $("exportHint").textContent = "請先點上方任一款遊戲，再匯出它的明細。"; return; }
+    if(!m){ $("exportHint").textContent = "請先點左側任一款遊戲，再匯出它的明細。"; return; }
     $("exportHint").textContent = "正在抓取這款遊戲的全部明細（分頁抓取，含逾時重試）…";
     fetchAllDetail(m.id).then(function(allRows){
       var q = state.search.trim().toLowerCase();
@@ -1036,21 +2313,22 @@
     $("copyExportBtn").style.display = "";
     $("exportHint").textContent = "已產生 " + rows.length + " 筆（目前遊戲＋分頁＋日期＋搜尋條件）。點橘色連結親手下載；若內嵌預覽擋下載，請複製下方文字框另存。";
   }
-  /* 複製故事：失敗時在故事區展開可手動全選複製的文字框，不假裝成功 */
+
+  /* 剪貼簿複製（優先使用 execCommand 確保在 iframe 內也能穩定執行） */
+  function execCopy(text){
+    var ta = document.createElement("textarea");
+    ta.value = text; ta.style.position = "fixed"; ta.style.opacity = "0";
+    document.body.appendChild(ta); ta.select();
+    var ok = false;
+    try{ ok = document.execCommand("copy"); }catch(e){ ok = false; }
+    document.body.removeChild(ta);
+    return ok;
+  }
   function copyStory(text, btn, box){
     var old = btn.textContent;
     function done(){
       btn.textContent = "已複製 ✓";
       setTimeout(function(){ btn.textContent = old; }, 1800);
-    }
-    function fallback(){
-      var ta = document.createElement("textarea");
-      ta.value = text; ta.style.position = "fixed"; ta.style.opacity = "0";
-      document.body.appendChild(ta); ta.select();
-      var ok = false;
-      try{ ok = document.execCommand("copy"); }catch(e){ ok = false; }
-      document.body.removeChild(ta);
-      return ok;
     }
     function fail(){
       btn.textContent = "複製失敗";
@@ -1064,26 +2342,18 @@
         ta.focus(); ta.select();
       }
     }
+    if(execCopy(text)){ done(); return; }
     if(navigator.clipboard && navigator.clipboard.writeText){
-      navigator.clipboard.writeText(text).then(done, function(){
-        if(fallback()) done(); else fail();
-      });
-    } else if(fallback()) done();
-    else fail();
+      navigator.clipboard.writeText(text).then(done, fail);
+    } else fail();
   }
   function copyText(text, btn, doneLabel){
-    function fallback(){
-      var ta = document.createElement("textarea");
-      ta.value = text; ta.style.position = "fixed"; ta.style.opacity = "0";
-      document.body.appendChild(ta); ta.select();
-      try{ document.execCommand("copy"); }catch(e){}
-      document.body.removeChild(ta);
-    }
     var old = btn.textContent;
     function done(){ btn.textContent = doneLabel; setTimeout(function(){ btn.textContent = old; }, 1800); }
+    if(execCopy(text)){ done(); return; }
     if(navigator.clipboard && navigator.clipboard.writeText){
-      navigator.clipboard.writeText(text).then(done, function(){ fallback(); done(); });
-    } else { fallback(); done(); }
+      navigator.clipboard.writeText(text).then(done, done);
+    } else done();
   }
 
   /* ---------- SQL 產生 ---------- */
@@ -1108,7 +2378,52 @@
     $("copySqlBtn").style.display = "";
   }
 
-  /* ---------- 組裝 ---------- */
+  /* ---------- Modal 控制 ---------- */
+  function openModal(id){ $(id).classList.add("open"); }
+  function closeModal(id){ $(id).classList.remove("open"); }
+  $("openRenameModalBtn").addEventListener("click", function(){ openModal("renameModal"); });
+  $("openInfoModalBtn").addEventListener("click", function(){ openModal("infoModal"); });
+  Array.prototype.forEach.call(document.querySelectorAll("[data-close-modal]"), function(btn){
+    btn.addEventListener("click", function(){ closeModal(btn.getAttribute("data-close-modal")); });
+  });
+  Array.prototype.forEach.call(document.querySelectorAll(".modal-backdrop"), function(bd){
+    bd.addEventListener("click", function(e){ if(e.target === bd) bd.classList.remove("open"); });
+  });
+  document.addEventListener("keydown", function(e){
+    if(e.key === "Escape"){
+      Array.prototype.forEach.call(document.querySelectorAll(".modal-backdrop.open"), function(bd){
+        bd.classList.remove("open");
+      });
+    }
+  });
+
+  /* ---------- 匯出抽屜開關與行動版返回 ---------- */
+  $("toggleExportBtn").addEventListener("click", function(){
+    var drawer = $("exportDrawer");
+    var opening = !drawer.classList.contains("open");
+    drawer.classList.toggle("open", opening);
+    this.setAttribute("aria-expanded", opening ? "true" : "false");
+    this.textContent = opening ? "⬇ 收合匯出 ▴" : "⬇ 匯出明細 ▾";
+  });
+  $("mobileBackBtn").addEventListener("click", function(){
+    $("sidebarSection").scrollIntoView({ behavior: "smooth", block: "start" });
+  });
+
+  /* ---------- 左側面板收合 / 展開控制（記住偏好） ---------- */
+  function setSidebarCollapsed(collapsed){
+    var shell = $("appShell");
+    shell.classList.toggle("sidebar-collapsed", collapsed);
+    $("collapseSidebarBtn").setAttribute("aria-expanded", collapsed ? "false" : "true");
+    $("expandSidebarBtn").setAttribute("aria-expanded", collapsed ? "false" : "true");
+    try{ localStorage.setItem("sidebarCollapsed", collapsed ? "1" : "0"); }catch(e){}
+  }
+  $("collapseSidebarBtn").addEventListener("click", function(){ setSidebarCollapsed(true); });
+  $("expandSidebarBtn").addEventListener("click", function(){ setSidebarCollapsed(false); });
+  try{
+    if(localStorage.getItem("sidebarCollapsed") === "1") setSidebarCollapsed(true);
+  }catch(e){}
+
+  /* ---------- 組裝與事件綁定 ---------- */
   function renderAll(){
     lastList = gameMeta();
     if(state.selectedId && !currentMeta(lastList)) state.selectedId = null;
@@ -1131,9 +2446,11 @@
   });
   $("tabPlay").addEventListener("click", function(){
     state.tab = "play"; state.shown = SHOW_STEP; clearUuidSearch(); ensureDetail(false); resetExport();
+    if(window.innerWidth >= 1024) $("detailScroll").scrollTo({ top: 0 });
   });
   $("tabLogin").addEventListener("click", function(){
     state.tab = "login"; state.shown = SHOW_STEP; clearUuidSearch(); ensureDetail(false); resetExport();
+    if(window.innerWidth >= 1024) $("detailScroll").scrollTo({ top: 0 });
   });
   $("searchInput").addEventListener("input", function(e){
     var wasUuid = state.uuidFilter && e.target.value.trim() !== state.uuidFilter;

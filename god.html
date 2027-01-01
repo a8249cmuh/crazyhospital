@@ -541,7 +541,7 @@ tool:function(r,b){for(var i=0;i<3;i++){r(8+i*9,2,2,34,"#c08a50");r(5+i*9,1,8,6,
 </script>
 <script>
 /* ===== 模擬核心：不串 AI，全部是「需求 × 個性 × 關係 × 記憶」算出來的 ===== */
-var VER="ver.20270101.E",KEY="kaobeiGod";
+var VER="ver.20270101.F",KEY="kaobeiGod";
 var DAY0=480,DAY1=1320,MPS=4.2; /* 08:00–22:00，每秒 4.2 遊戲分鐘 */
 var S=null,A={},rnd=Math.random;
 function pick(a){return a[rnd()*a.length|0];}
@@ -558,7 +558,7 @@ function addAff(a,b,v){like(a,b,v*(.7+rnd()*.6));like(b,a,v*(.7+rnd()*.6));}
 function clock(m){m=m|0;return("0"+(m/60|0)%24).slice(-2)+":"+("0"+(m%60)).slice(-2);}
 
 function newGame(){
-  S={v:2,d0:dstr(new Date()),ctm:0,ctn:0,cyc:{},test:{},fesDone:"",prac:{},champ:null,qian:0,sung:{},trip:0,sign:0,mark:0,moY:null,heard:{},ach:{},anger:0,solved:0,sec:{},sus:{},ttl:{},low:{},scn:{},duel:null,love:{},since:{},knows:{},rej:{},loveT:0,seed:rnd()*1e6|0,day:1,min:DAY0,aff:{},grud:{},owe:{},seen:{},said:{},log:[],stat:null,snack:3,quiet:0,nextQuiet:7,book:[]};
+  S={v:2,wn:null,d0:dstr(new Date()),ctm:0,ctn:0,cyc:{},test:{},fesDone:"",prac:{},champ:null,qian:0,sung:{},trip:0,sign:0,mark:0,moY:null,heard:{},ach:{},anger:0,solved:0,sec:{},sus:{},ttl:{},low:{},scn:{},duel:null,love:{},since:{},knows:{},rej:{},loveT:0,seed:rnd()*1e6|0,day:1,min:DAY0,aff:{},grud:{},owe:{},seen:{},said:{},log:[],stat:null,snack:3,quiet:0,nextQuiet:7,book:[]};
   ALL.forEach(function(a){ALL.forEach(function(b){if(a!==b)S.aff[a+">"+b]=clamp((AFF1[a+">"+b]||AFF0[pk(a,b)]||17)+(rnd()*13-6),6,80);});});
   A={};IDS.forEach(function(id){A[id]={id:id,food:72,energy:88,social:62,sanity:86,pride:50,lv:1,xp:0,tr:Object.assign({},CAST[id].tr),mem:[],cash:120};});makeNpc();
   startDay();
@@ -915,12 +915,12 @@ function endDay(){
 }
 function nextDay(){startDay();if(S.snack<=0){spawnFoe("crash","it");S.snack=3;log("機台上的綠色零食過期了，主機當場罷工。",5,["it"]);}save();}
 /* 存檔：只留需要的欄位 */
-function pack(){var o={app:"kaobei-god",v:2,d0:S.d0,ctm:S.ctm,ctn:S.ctn,ver:VER,seed:S.seed,day:S.day,over:S.over,min:S.min,god:S.god,aff:S.aff,grud:S.grud,owe:S.owe,seen:S.seen,prac:S.prac,champ:S.champ,qian:S.qian,sung:S.sung,trip:S.trip,sign:S.sign,mark:S.mark,moY:S.moY,heard:S.heard,ach:S.ach,anger:S.anger,solved:S.solved,cyc:S.cyc,fesDone:S.fesDone,sec:S.sec,sus:S.sus,ttl:S.ttl,low:S.low,scn:S.scn,duel:S.duel,love:S.love,since:S.since,knows:S.knows,rej:S.rej,loveT:S.loveT,snack:S.snack,quiet:S.quiet,nextQuiet:S.nextQuiet,wasQuiet:S.wasQuiet,book:S.book,tale:S.tale,ag:{}};
+function pack(){var o={app:"kaobei-god",v:2,wn:S.wn,d0:S.d0,ctm:S.ctm,ctn:S.ctn,ver:VER,seed:S.seed,day:S.day,over:S.over,min:S.min,god:S.god,aff:S.aff,grud:S.grud,owe:S.owe,seen:S.seen,prac:S.prac,champ:S.champ,qian:S.qian,sung:S.sung,trip:S.trip,sign:S.sign,mark:S.mark,moY:S.moY,heard:S.heard,ach:S.ach,anger:S.anger,solved:S.solved,cyc:S.cyc,fesDone:S.fesDone,sec:S.sec,sus:S.sus,ttl:S.ttl,low:S.low,scn:S.scn,duel:S.duel,love:S.love,since:S.since,knows:S.knows,rej:S.rej,loveT:S.loveT,snack:S.snack,quiet:S.quiet,nextQuiet:S.nextQuiet,wasQuiet:S.wasQuiet,book:S.book,tale:S.tale,ag:{}};
   IDS.forEach(function(i){var a=A[i];o.ag[i]={food:a.food,energy:a.energy,social:a.social,sanity:a.sanity,pride:a.pride,lv:a.lv,xp:a.xp,tr:a.tr,mem:a.mem,cash:a.cash};});return o;}
 /* 空間不夠時，從最舊的一天開始只留標題 */
 function save(){for(var n=0;n<100;n++){try{localStorage.setItem(KEY,JSON.stringify(pack()));return;}catch(e){var o=S.book.filter(function(b){return b.s;})[0];if(!o)return;delete o.s;}}}
 function loadSave(o){if(!o||!(o.v===1||o.v===2)||!o.ag||!o.aff)return false;newGame();
-  ["d0","ctm","ctn","seed","day","god","grud","owe","seen","snack","quiet","nextQuiet","wasQuiet","book","love","since","knows","rej","loveT","prac","champ","qian","sung","trip","sign","mark","moY","heard","ach","anger","solved","cyc","fesDone","sec","sus","ttl","low","scn","duel"].forEach(function(k){if(o[k]!==undefined)S[k]=o[k];});
+  ["wn","d0","ctm","ctn","seed","day","god","grud","owe","seen","snack","quiet","nextQuiet","wasQuiet","book","love","since","knows","rej","loveT","prac","champ","qian","sung","trip","sign","mark","moY","heard","ach","anger","solved","cyc","fesDone","sec","sus","ttl","low","scn","duel"].forEach(function(k){if(o[k]!==undefined)S[k]=o[k];});
   /* 舊存檔沒有日期：把存檔那一天當成今天 */
   if(!o.d0)S.d0=dstr(dayAdd(new Date(),1-S.day));
   /* J 版的代號和特別日重複，改名 */
@@ -2027,7 +2027,7 @@ function winStep(rt){var W=S.win,d=A.diet,t=A.it;
     if(S.met.win||!isPair("diet","it")||S.quiet||S.ev||S.cf||S.duel||S.myst||S.dark||S.over||S.rage||S.party>0)return;
     if(roomIdOf(d)!=="diet"||roomIdOf(t)!=="diet"||cfBusy(d)||cfBusy(t)||d.path.length||t.path.length)return;
     /* 第一次一定發生；之後每天最多一次，不一定每天都有 */
-    if(S.seen.win&&rnd()>.5){S.met.win=1;return;}
+    if(S.seen.win&&!(S.wn&&S.wn.d===S.day&&S.wn.n)&&rnd()>.5){S.met.win=1;return;}
     S.win={st:0,t:0};focusOn("diet",16);
     startConv("it","diet",WINT,{title:"擦窗戶",love:1,end:function(){if(S.win){S.win.st=1;S.win.t=0;}}});return;}
   W.t+=rt;focusOn("diet",3);if(W.st===0)return;
@@ -2483,6 +2483,88 @@ function disband(r){
   return L.length+" 個人回去上班了。"+(w?"還在說話的，講完就走。":"");}
 </script>
 <script>
+/* ===== 一天擦兩次以上的窗戶 =====
+   第二次之後：學長去跟藥師要藥酒 → 同事虧他看起來很累 → 營養師在場時大家笑著離開。
+   S.wn 是當天的紀錄：n 擦了幾次、more 今天還會不會再擦、med 藥酒、wq 名場面、tz 被虧過的人 */
+WINT2="diet:要不要配辣椒炒海瓜子？|it:（用力點頭）|diet:我覺得，隔壁的「褲房」也該打掃了。|it:（立刻抓緊褲頭）|diet:你抓褲子做什麼？|it:……我怕它掉下去。";
+WINSC[0][4]=WINT+"|"+WINT2;
+/* 第二次、第三次的開場和收尾，台詞不一樣 */
+var WINA=[["it:學姐，窗戶好像又髒了。|diet:剛剛不是才擦過嗎？|it:……灰塵很努力。|diet:（把抹布遞給他）討厭。","diet:隔壁的「褲房」，我看也要順便打掃。|it:（雙手抓緊褲頭）|diet:這次反應很快。|it:我今天繫了兩條皮帶。"],
+["diet:你看，那邊還有一塊沒擦到。|it:……學姐，我的腿在抖。|diet:那是窗戶在抖。","diet:「褲房」明天再打掃好了。|it:（鬆了一口氣，手還是抓著褲頭）|diet:手可以放開了。|it:我再抓一下，比較安心。"]],
+MEDT=["it:那個……你這邊，有沒有藥酒？|cup:有。你要做什麼用的？|it:擦窗戶。|cup:……擦窗戶？|it:營養師那邊的窗戶有髒污，要用藥酒才能擦乾淨。|cup:我當藥師這麼久，第一次幫窗戶領藥。|it:一天可以用幾次？|cup:外用，一天不要超過兩次。|it:你是說藥酒，還是擦窗戶？|cup:都是。",
+"it:藥酒還有嗎？|cup:窗戶又髒了？|it:……這次的髒污比較頑固。|cup:我已經幫那扇窗戶建了病歷。|it:上面寫什麼？|cup:反覆發作，建議休息。",
+"it:我來拿藥酒。|cup:窗戶哪裡不舒服？|it:……腰。|cup:窗戶有腰？|it:營養師那邊的有。"],
+/* 每個人虧他的方式：x 是同事 */
+WZ={rock:["x:（看著他的腿）……|it:沒事，我很好。|x:（默默推來一張輪椅）|it:真的不用。|x:……有煞車。"],yellow:["x:你看起來沒電了，要不要幫你充一下？|it:不用，謝謝。|x:只要三秒！|it:我說不用！"],aunt:["x:少年仔，院內的窗戶都是我在擦的，你是在擦哪一扇？|it:……營養室那扇。|x:擦到黑眼圈都出來，那大廳的也交給你。"],nurse:["x:你今天的心跳怎麼這麼快？|it:我剛爬樓梯。|x:你是搭電梯上來的，我有看到。"],psy:["x:你想聊聊嗎？|it:我只是腿有點痠。|x:好，那我們就從腿開始聊。|it:……我先走了。|x:你走得動嗎？"],doc:["x:我值了三天班，你的黑眼圈比我還深。|it:……是你贏了。|x:不，這次是你贏。"],purple:["x:上來，我推你。|it:我自己走得動。|x:你從剛剛到現在，只走了三公尺。"],cup:["x:窗戶好一點了嗎？|it:……窗戶很好。|x:那你呢？|it:我需要坐一下。"],sw:["x:你這個狀況，可以申請補助。|it:什麼補助？|x:過勞。|it:……原因欄可以不寫嗎？"],ice:["x:你臉色好差，要不要抽個血？|it:不用，我睡一覺就好。|x:我姊知道你這麼累嗎？|it:……她最清楚。"],pink:["x:學長，你怎麼扶著牆走路？|it:我在檢查網路線。|x:那面牆沒有網路線耶。|it:所以才要檢查。"]},
+WZA=["x:你今天看起來特別累。|it:昨晚系統更新。|x:昨天沒有更新啊。|it:……是我自己在更新。","x:你的腳怎麼在抖？|it:地震。|x:只有你在震。","x:你的黑眼圈好深。|it:這是陰影。|x:燈就在你正上方。","x:你蹲下去撿筆，已經三分鐘了。|it:我在思考人生。|x:要不要扶你？|it:……要。","x:你手上怎麼有抹布的味道？|it:我擦了窗戶。|x:擦到腿軟？|it:營養室的窗戶很大。"],
+/* 名場面：營養師就在旁邊。前半段大家虧他，後半段只剩兩個人 */
+WQ1=["x:學長，你今天看起來特別累耶。|it:有嗎？|y:腳軟軟的，黑眼圈還這麼深。|it:我……昨晚在更新系統。|diet:你們在聊什麼？|x:（看看營養師，又看看資訊大學長）|y:（跟著看了一遍）|x:沒事沒事，我們知道原因了。","x:學長，你連鍵盤都按不動了？|it:它今天比較重。|y:鍵盤不會變重，是你變輕了。|diet:誰變輕了？我看看。|x:（笑了一下）沒有，我們先去忙。|y:對，原因我們都知道了。"],
+WQ2=["diet:……你剛才到底說了什麼？|it:我什麼都沒說！|diet:那他們為什麼都在笑？|it:可能是……窗戶太乾淨了？|diet:你跟他們說窗戶的事？！|it:我只跟藥師說窗戶有髒污！|diet:（拿起湯勺）","diet:你剛才又說了什麼？|it:我只說鍵盤很重。|diet:鍵盤很重，他們會笑成那樣？|it:……學姐，我的腿真的沒力氣跑。|diet:那剛好，坐下來慢慢說。"],
+WINSC2=[["wmed","it-cup",0,"幫窗戶領藥",MEDT[0]],["wq","diet-it",0,"我們知道原因了",WQ1[0].replace(/x:/g,"nurse:").replace(/y:/g,"yellow:")+"|"+WQ2[0]]];
+var _bwm=buildAlbum;buildAlbum=function(){_bwm();ALBUM=ALBUM.concat(WINSC2);};buildAlbum();
+ACH.push(["win2","窗明几淨","擦了兩次，窗戶還是沒有變乾淨。","同一天，擦兩次窗戶"]);
+function wnOf(){var o=S.wn;if(!o||o.d!==S.day){
+  /* 前一天來不及演完的，隔天接著演，學長的黑眼圈也留到隔天 */
+  var go=o&&o.d===S.day-1&&!(o.med>1&&o.wq>1)&&(o.n>=2||o.left>1);
+  S.wn={d:S.day,n:0,more:0,t:0,med:go?o.med:0,wq:go?o.wq:0,tz:{},k:0,c:0,left:go?o.n>=2?2:o.left-1:0};}return S.wn;}
+/* 學長今天累不累：畫面上的黑眼圈、腳軟也看這個 */
+function winTired(){return!!S.wn&&S.wn.d===S.day&&(S.wn.n>=2||S.wn.left>0);}
+var _wd=winDone;winDone=function(){_wd();var N=wnOf();N.n++;N.t=S.min;N.c=0;/* 還沒看過這段劇情的，第一次一定會再擦；之後看運氣 */
+  N.more=N.n===1?S.min<900&&(!S.seen.wmed||rnd()<.6)?1:0:N.n===2&&rnd()<.35?1:0;
+  if(N.n===2){if(N.left){N.left=0;}N.med=N.wq=0;ach("win2");log("營養室的窗戶，今天擦了第二次。資訊大學長出來的時候，是扶著牆的。",6,["diet","it"]);}
+  else if(N.n>2)log("營養室的窗戶，今天擦了第 "+N.n+" 次。灰塵表示壓力很大。",6,["diet","it"]);};
+/* 同事遇到他就虧一句；每人每天一次 */
+function winTease(x){var N=S.wn;if(!winTired()||x==="diet"||A[x].npc||N.tz[x]||N.wq<2&&(N.med<2||Object.keys(N.tz).length>1)&&S.min<1170||roomIdOf(A.diet)===roomIdOf(A.it)&&!A.diet.out)return false;
+  N.tz[x]=1;S.cool[pk(x,"it")]=30;startConv(x,"it",sayOf("wz_"+x,(WZ[x]||[]).concat(WZA)).replace(/(^|\|)x:/g,"$1"+x+":"),{title:"看起來特別累",end:function(){addAff(x,"it",2);A.it.sanity=clamp(A.it.sanity-3,0,100);}});return true;}
+var _talkW=talk;talk=function(x,y,key){if(!y){var q=key.split("-");y=q[0]===x?q[1]:q[0];}
+  if((x==="it"||y==="it")&&winTired()&&!quiet(x,y)&&!S.win&&!inMo(x)&&!inMo(y)&&winTease(x==="it"?y:x))return;return _talkW(x,y,key);};
+function wOk(i){var a=A[i];return!a.out&&!cfBusy(a)&&!(a.act&&["help","comfort","shopgo","deliver","confess","duel","fes","watch","dark","window","motel"].indexOf(a.act.k)>=0);}
+/* 這幾個人今天還有戲，先別被約去旅館、卡拉OK或小黑屋 */
+function wHold(i){var N=S.wn;return winTired()&&S.min<1170&&(N.med<2&&(i==="it"||i==="cup")||N.wq<2&&(i==="it"||i==="diet"||!!N.w&&N.w.indexOf(i)>=0));}
+/* 請某個人到某個房間等；已經到了就讓他多待一下 */
+function wGo(i,r){var a=A[i];if(!wOk(i))return false;if(roomIdOf(a)===r&&!a.path.length){a.act={k:"bored",room:r,dur:12,t:0,on:true};return true;}
+  if(!a.path.length||!a.act||a.act.room!==r){a.path=[];a.act=null;begin(a,{k:"bored",room:r,dur:20});}return false;}
+function wSee(id,pair,ti,t){var first=!S.seen[id];S.seen[id]=S.day;S.scn[id]=[id,pair,0,ti,t];log("名場面「"+ti+"」"+(first?"收錄！":"重演。"),5,pair.split("-"));if(first)sfx("album");}
+/* 去找藥師要藥酒 */
+function medPlay(){var N=S.wn,t=S.seen.wmed?pick(MEDT.slice(1)):MEDT[0];N.med=2;focusOn("it",12);
+  startConv("it","cup",t,{title:"幫窗戶領藥",end:function(){wSee("wmed","it-cup","幫窗戶領藥",t);addAff("it","cup",4);S.tale.push({m:S.min|0,t:"藥師在藥酒的標籤上，用途那一欄寫了「窗戶」。",w:["cup"]});A.it.think="外用，一天不要超過兩次";}});}
+/* 名場面：虧他的人笑著離開，留下兩個人 */
+function wqPlay(x,y){var N=S.wn,z=S.seen.wq?1:0,f=function(t){return t.replace(/(^|\|)x:/g,"$1"+x+":").replace(/(^|\|)y:/g,"$1"+y+":");},t1=f(WQ1[z]),t2=WQ2[z];N.wq=2;focusOn("it",22);
+  startConv(x,"it",t1,{title:"我們知道原因了",fes:1,third:["diet",y],end:function(){S.tale.push({m:S.min|0,t:nm(x)+"和"+nm(y)+"對看一眼，笑著走了。走廊上還聽得到笑聲。",w:[x,y]});
+    [x,y].forEach(function(i){A[i].happy=3;fx(A[i].x,manY(A[i])-48,"噗","#ffe27a",1);goPost(i);});
+    startConv("diet","it",t2,{title:"你剛才到底說了什麼",end:function(){wSee("wq","diet-it","我們知道原因了",t1+"|"+t2);addAff("diet","it",3);A.diet.think="他到底說了什麼";}});
+    A.it.sanity=clamp(A.it.sanity-4,0,100);}});}
+/* 每天的安排：時間到了就讓該出現的人走過去；忙就再等等 */
+function winMore(rt){if(!S.wn||S.over)return;var N=wnOf();if(!N.n&&!N.left||S.over||S.win||S.ev||S.cf||S.duel||S.myst||S.dark||S.rage||S.quiet)return;
+  /* 今天還會再擦：隔一陣子重新開放 */
+  if(N.more&&(N.n<2||N.wq===2)&&S.met.win&&S.min-N.t>20&&S.min<1090){N.more=0;S.met.win=0;N.again=1;}
+  /* 輪到再擦一次時，兩個人會自己走回營養室 */
+  if(N.again&&!S.met.win){N.c-=rt;if(S.min>1110){N.again=0;S.met.win=1;}else if(N.c<=0&&wOk("it")&&wOk("diet")){N.c=4;
+      if(roomIdOf(A.diet)!=="diet"){if(!A.diet.path.length){A.diet.act=null;begin(A.diet,{k:"work",room:"diet",dur:16});}}
+      else if(roomIdOf(A.it)!=="diet"&&!A.it.path.length){A.it.act=null;begin(A.it,{k:"visit",room:"diet",b:"diet",dur:10});}}return;}
+  if(!winTired()||N.more&&N.n<2||N.again)return;
+  /* 一、去藥局找藥師 */
+  if(N.med<2){if(S.min-N.t<5)return;if(A.cup.out||A.it.out||S.min>1230)return;
+    N.k-=rt;if(N.k>0)return;N.k=.6;var p=wGo("cup","cup"),q=wGo("it","cup");if(p&&q){medPlay();N.t2=S.min;}return;}
+  /* 二、學長回資訊室，兩個同事和營養師先後走進來 */
+  if(N.wq<2&&S.min-(N.t2||N.t)>20){if(A.diet.out||A.it.out||S.min>1230)return;
+    N.k-=rt;if(N.k>0)return;N.k=.6;
+    if(!N.w||N.w.some(function(i){return A[i].out;}))N.w=["nurse","yellow","pink","purple","sw","ice","doc"].filter(wOk).sort(function(){return rnd()-.5;}).slice(0,2);
+    if(N.w.length<2){N.w=null;return;}
+    var h=["it","diet"].concat(N.w).map(function(i){return wGo(i,"it");});if(h.every(Boolean))wqPlay(N.w[0],N.w[1]);}}
+/* 排旅館行程時避開今天有戲的人 */
+var _moS=moStart;moStart=function(a,b){if((wHold(a)||wHold(b))&&!(typeof PL!=="undefined"&&PL.byMe))return false;return _moS.apply(null,arguments);};
+var _wsM=winStep;winStep=function(rt){
+  /* 今天第二次以後，換一套台詞 */
+  var N=S.wn&&S.wn.d===S.day?S.wn:null,w1=WINT,w2=WINT2,had=!!S.win,k=had?S.win.k||0:N?Math.min(N.n,2):0,T=k?WINA[k-1]:null;if(T){WINT=T[0];WINT2=T[1];}
+  try{_wsM(rt);}finally{WINT=w1;WINT2=w2;}
+  if(S.win&&!had){S.win.k=k;if(N)N.again=0;}
+  /* 聽到「褲房」就抓緊褲頭 */
+  var W=S.win,c=W&&A.it.conv;if(W&&W.say&&c&&!W.grip&&c.lines[c.i]&&c.lines[c.i].w==="it"&&/褲頭/.test(c.lines[c.i].t)){W.grip=1;A.it.x+=13;fx(A.it.x,manY(A.it)-48,"抓緊！","#ffe27a",1);sfx("hit");}
+  if(W&&W.grip&&W.st===4&&!W.told){W.told=1;S.tale.push({m:S.min|0,t:"資訊大學長緊緊抓著褲頭走出營養室，深怕褲子掉下去。",w:["it"]});}
+  winMore(rt);};
+</script>
+<script>
 /* ===== 畫面、鏡頭與操作 ===== */
 var $=function(i){return document.getElementById(i);},cv=$("cv"),cx=cv.getContext("2d"),DPR=1,VW=0,VH=0;
 var cam={x:W/2,y:WH/2,z:1,tx:W/2,ty:WH/2,tz:1},ovY=fy(4),sel=null,playing=false,paused=false,speed=1,hands=0,dirT=0,tab="now",aim=null,FIMG={},trayOpen=false;
@@ -2557,7 +2639,11 @@ function draw(rt){
     cx.fillStyle="rgba(20,22,58,.22)";cx.fillRect(sx(a.x-9),sy(y-1),18*z,2*z);
     if(fallen(id)){blit.z=z;blit.X=sx;blit.Y=sy;blitDown(man(id,"sleep",0),a.x,y,a.dir);}else{cx.save();cx.translate(sx(a.x),sy(y+1));if(a.dir<0)cx.scale(-1,1);cx.drawImage(im,-19*z,-42*z,CW*z,CH*z);cx.restore();}
     /* 擦窗戶：學長的手從後面環過來，學姐臉紅 */
-    if(hugging&&id==="diet"){R(a.x-6,y-15,15,5,INK);R(a.x-5,y-14,14,3,"#3f9d54");R(a.x-8,y-15,4,5,INK);R(a.x-7,y-14,3,3,"#ffd9b8");R(a.x-9,y-25,3,2,"#ff8fa8");}
+    if(hugging&&id==="diet"&&!(S.win&&S.win.grip)){R(a.x-6,y-15,15,5,INK);R(a.x-5,y-14,14,3,"#3f9d54");R(a.x-8,y-15,4,5,INK);R(a.x-7,y-14,3,3,"#ffd9b8");R(a.x-9,y-25,3,2,"#ff8fa8");}
+    /* 聽到「褲房」，雙手抓緊褲頭 */
+    if(id==="it"&&S.win&&S.win.grip){R(a.x-8,y-13,16,3,"#5a3b22");R(a.x-1,y-13,3,3,"#ffe27a");R(a.x-8,y-15,5,5,INK);R(a.x-7,y-14,3,3,"#ffd9b8");R(a.x+4,y-15,5,5,INK);R(a.x+5,y-14,3,3,"#ffd9b8");}
+    /* 一天擦兩次窗戶之後：黑眼圈、冒汗 */
+    if(id==="it"&&winTired()&&!a.lift&&!a.hide){var ex=a.x+(a.dir>0?1:-1);R(ex-6,y-21,4,2,"#7d6a98");R(ex+2,y-21,4,2,"#7d6a98");if((now*1.5|0)%3===0)R(a.x+(a.dir>0?-12:10),y-38+(now*1.5%1)*5,2,4,"#7cc8ff");}
     if(id==="it"&&S.mark===S.day&&!a.lift){/* 掌印 */var fx1=a.x+(a.dir>0?2:-5);R(fx1,y-26,4,3,"#ff5d6d");for(i=0;i<4;i++)R(fx1+i,y-28-(i%3?1:0),1,2,"#ff5d6d");}
     if(S.cf&&(S.cf.b===id||S.cf.a===id)&&(now*3|0)%2){R(a.x-4,y-51,3,2,"#ff5d85");R(a.x+1,y-51,3,2,"#ff5d85");R(a.x-4,y-49,8,2,"#ff5d85");R(a.x-2,y-47,4,1,"#ff5d85");}
     if(id==="yellow"&&S.dark){R(a.x-7,y-44,2,3,"#fff36b");R(a.x+6,y-46,2,3,"#fff36b");}

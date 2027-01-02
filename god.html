@@ -160,7 +160,7 @@ diet:{n:"營養師",room:"diet",c:"#f2a93b",tr:{kind:62,tsun:88,out:72,grit:48,n
  fight:["看衛教單！","叫學姐！","Roar~"],solo:["窗台又滿了，才不是我擺的。","營養師下班後就自由囉。","上班講健康，下班講珍奶。","今天那個人好安靜……關我什麼事。","菜要軟的，水果要脆的，人要坦率的。","屁咧。……（嘴角有點上揚）"]},
 it:{n:"資訊大學長",room:"it",c:"#3fae5a",tr:{kind:80,tsun:25,out:82,grit:60,nosy:42},
  t:["重開機學徒","在我電腦是好的","全院滑鼠救星","機房守護者","傳說中的大學長"],round:"去各單位修電腦",
- fight:["有重開機過了嗎？","能動就不要改！","先截圖再罵！"],solo:["在我電腦是好的呀。","學姐今天還沒罵我，有點不安。","綠色零食沒過期，機台今天很乖。","客戶回饋第 413 筆：「笨蛋」。存檔。","機房 22 度，沒有窗戶，但有希望。","IP 多少？……我是在問電腦。"]},
+ fight:["有重開機過了嗎？","能動就不要改！","先截圖再罵！"],solo:["在我電腦是好的呀。","學姐今天還沒罵我，有點不安。","綠色零食沒過期，機台今天很乖。","客戶回饋第 422 筆：「笨蛋」。存檔。","機房 22 度，沒有窗戶，但有希望。","IP 多少？……我是在問電腦。"]},
 nurse:{n:"護理師",room:"nurse",c:"#3d8fd1",tr:{kind:75,tsun:55,out:60,grit:72,nosy:48},
  t:["借筆新人","叫人鈴反射神經","護理站台柱","三支筆傳奇","房貸戰士"],round:"巡房量血壓",
  fight:["請問姓名、生日？","不會痛，一下下就好。","叫人鈴不是服務鈴！","排隊！"],solo:["口袋三支筆，沒有一支是我的。","上次去廁所，是上一班的事。","再二十九年，房子就是我的了。","剛剛有鈴響嗎？……沒有，是我的腦。","新家的小夜燈，會說辛苦了。"]},
@@ -541,7 +541,7 @@ tool:function(r,b){for(var i=0;i<3;i++){r(8+i*9,2,2,34,"#c08a50");r(5+i*9,1,8,6,
 </script>
 <script>
 /* ===== 模擬核心：不串 AI，全部是「需求 × 個性 × 關係 × 記憶」算出來的 ===== */
-var VER="ver.20270101.F",KEY="kaobeiGod";
+var VER="ver.20270102.A",KEY="kaobeiGod";
 var DAY0=480,DAY1=1320,MPS=4.2; /* 08:00–22:00，每秒 4.2 遊戲分鐘 */
 var S=null,A={},rnd=Math.random;
 function pick(a){return a[rnd()*a.length|0];}
@@ -558,7 +558,7 @@ function addAff(a,b,v){like(a,b,v*(.7+rnd()*.6));like(b,a,v*(.7+rnd()*.6));}
 function clock(m){m=m|0;return("0"+(m/60|0)%24).slice(-2)+":"+("0"+(m%60)).slice(-2);}
 
 function newGame(){
-  S={v:2,wn:null,d0:dstr(new Date()),ctm:0,ctn:0,cyc:{},test:{},fesDone:"",prac:{},champ:null,qian:0,sung:{},trip:0,sign:0,mark:0,moY:null,heard:{},ach:{},anger:0,solved:0,sec:{},sus:{},ttl:{},low:{},scn:{},duel:null,love:{},since:{},knows:{},rej:{},loveT:0,seed:rnd()*1e6|0,day:1,min:DAY0,aff:{},grud:{},owe:{},seen:{},said:{},log:[],stat:null,snack:3,quiet:0,nextQuiet:7,book:[]};
+  S={v:2,wn:null,brk:null,brkL:0,peek:0,yueL:0,d0:dstr(new Date()),ctm:0,ctn:0,cyc:{},test:{},fesDone:"",prac:{},champ:null,qian:0,sung:{},trip:0,sign:0,mark:0,moY:null,heard:{},ach:{},anger:0,solved:0,sec:{},sus:{},ttl:{},low:{},scn:{},duel:null,love:{},since:{},knows:{},rej:{},loveT:0,seed:rnd()*1e6|0,day:1,min:DAY0,aff:{},grud:{},owe:{},seen:{},said:{},log:[],stat:null,snack:3,quiet:0,nextQuiet:7,book:[]};
   ALL.forEach(function(a){ALL.forEach(function(b){if(a!==b)S.aff[a+">"+b]=clamp((AFF1[a+">"+b]||AFF0[pk(a,b)]||17)+(rnd()*13-6),6,80);});});
   A={};IDS.forEach(function(id){A[id]={id:id,food:72,energy:88,social:62,sanity:86,pride:50,lv:1,xp:0,tr:Object.assign({},CAST[id].tr),mem:[],cash:120};});makeNpc();
   startDay();
@@ -577,8 +577,8 @@ function startDay(){
     a.food=clamp(a.food,60,82);a.energy=clamp(a.energy+50,72,100);a.sanity=clamp(a.sanity+32,68,100);a.social=clamp(a.social,45,75);a.pride=clamp(a.pride*.7+18,30,75);
     a.today={help:0,helped:0,argue:0,broke:0,gossip:0,foe:0,talk:0};a.think="今天也要活著下班";a.cand=[];});
   log("第 "+S.day+" 天開門，人力依然補充中。",1,[]);
-  townDay();ctDay();fesDay();testDay();
-  if(S.day%5===0)log("今天是禮拜五，資訊大學長宣布：不更新。",3,["it"]);
+  townDay();brkDay();ctDay();fesDay();testDay();
+  if(gDate().getDay()===5)log("今天是禮拜五，資訊大學長宣布：不更新。",3,["it"]);
 }
 /* 事件紀錄：w 權重決定能不能上院內日報 */
 function log(t,w,who){var e={m:S.min,t:t,w:w||1,who:who||[]};S.log.push(e);if(S.log.length>160)S.log.shift();
@@ -785,19 +785,19 @@ function talk(x,y,key){
   var k=pk(x,y),af=aff2(x,y),a=A[x],b=A[y],T,d=gDate(),sp=DAYS[(d.getMonth()+1)+"-"+d.getDate()],h=S.min/60;
   S.cool[k]=26+rnd()*14;S.stat.talk++;a.today.talk++;b.today.talk++;S.talked[k]=(S.talked[k]||0)+1;
   if(sp&&sp[1]===k&&!S.said["d"+S.day+sp[0]]){S.said["d"+S.day+sp[0]]=1;return play(sp);}
-  if(k==="diet-it"&&S.wasQuiet&&!S.quiet){S.wasQuiet=0;return play(QUIET);}
+  if(k==="diet-it"&&S.wasQuiet&&!S.quiet){S.wasQuiet=0;if(S.seen[QUIET[0]]){var qv=QUIET.slice();qv[4]=_pt2([QUIET[4]].concat(QUIETX));return play(qv);}return play(QUIET);}
   if(loveTalk(x,y,true))return;
   if(!S.said["s"+S.day+k]){var ready=STORY.filter(function(s){return s[1]===k&&!S.seen[s[0]]&&(s[8]!=="p"||isPair(x,y))&&af>=s[2]&&(!s[7]||S.wt[s[7]])&&(!s[6]||(!A[s[6]].conv&&roomIdOf(A[s[6]])===roomIdOf(a)));});
     if(ready.length&&(S.met.sc||0)<3&&rnd()<.5){S.met.sc=(S.met.sc||0)+1;S.said["s"+S.day+k]=1;S.pend[k]=0;return play(ready[0]);}}
   if(S.grud[k]&&rnd()<.5){delete S.grud[k];return startConv(x,y,sayOf("sorry",TALK.sorry),{end:function(){addAff(x,y,7);log(nm(x)+"和"+nm(y)+"和好了，沒有人先道歉。",4,[x,y]);}});}
   var temper=(perHit(x)+perHit(y))*.1+(isPair(x,y)?.35:1)*(200-a.sanity-b.sanity)/200*(1.1-af/110)+(S.grud[k]?.25:0);
   if(rnd()<temper*.55){S.stat.argue++;a.today.argue++;b.today.argue++;return startConv(x,y,sayOf("argue",TALK.argue),{bad:1,end:function(){addAff(x,y,-5);fx(a.x,manY(a)-48,"……","#9fb0d8",1);S.grud[k]=1;a.sanity-=5;b.sanity-=5;log(nm(x)+"和"+nm(y)+"吵了一架，主題：便當與人生。",4,[x,y]);}});}
-  var ow=S.owe[x+">"+y];if(ow&&rnd()<.55){delete S.owe[x+">"+y];T=ow==="comfort"?["a:那天樓梯間的事……|b:什麼事？我只是去算階梯。|a:……幾階？|b:忘了，下次再一起算。"]:TALK.help;
+  var ow=S.owe[x+">"+y];if(ow&&rnd()<.55){delete S.owe[x+">"+y];T=ow==="comfort"?OWEC:TALK.help;
     return startConv(x,y,pickTalk(T).replace(/{foe}/g,FOES[ow]?FOES[ow].n:"那天"),{end:function(){addAff(x,y,4);}});}
   if(rnd()<a.tr.nosy/240){var nw=S.log.filter(function(e){return e.w>=3&&!e.sec&&e.who.length&&e.who.indexOf(x)<0&&e.who.indexOf(y)<0;});if(nw.length){var e=pick(nw);a.today.gossip++;return startConv(x,y,pickTalk(TALK.gossip).replace("{news}",e.t.replace(/。$/,"……")),{end:function(){addAff(x,y,2);}});}}
   T=TALK.any;var FT=S.fes&&TALK["f_"+S.fes];if(FT&&rnd()<.4&&FT.some(function(s){return S.said[s]!==S.day;}))T=FT;else if(a.sanity<38)T=TALK.low;else if(a.food<32)T=TALK.hungry;else if(h>17.6&&rnd()<.6)T=TALK.eve;else if(h<9.2&&rnd()<.6)T=TALK.morn;else if(af>62&&rnd()<.45)T=TALK.close;else if(rnd()<.3){var wt=Object.keys(S.wt).filter(function(q){return TALK.wx[q];});if(wt.length)T=TALK.wx[pick(wt)];}else if(af<17&&rnd()<.5)T=TALK.cold;
   if(T===TALK.any&&rnd()<.72||T!==FT&&rnd()<.35)T=mixTalk(x,y);else{T=pickTalk(T);S.said[T]=S.day;}
-  T=dishTalk(x,y)||T;
+  T=pairTalk(x,y)||T;T=dishTalk(x,y)||T;
   startConv(x,y,T,{end:function(){addAff(x,y,1.6);remember(x,"和"+nm(y)+"聊了一下。");remember(y,"和"+nm(x)+"聊了一下。");}});
 }
 function play(s){var p=s[1].split("-");focusOn(p[0],8);
@@ -836,7 +836,7 @@ function wxStep(dt){
     return;}
   var first=!S.wk,old=S.wk.split(",");S.wk=k;
   var fresh=Object.keys(S.wt).filter(function(t){return old.indexOf(t)<0&&WXLINE[t];}),t=["storm","snow","rain","wind","hot","cold","fog","clear","cloud"].filter(function(q){return fresh.indexOf(q)>=0;})[0];if(!t)return;
-  var line=pick(WXLINE[t]);S.tale.push({m:S.min|0,t:line,w:[]});if(!first&&typeof toast==="function")toast(line);
+  var line=pickTalk(WXLINE[t]);S.tale.push({m:S.min|0,t:line,w:[]});if(!first&&typeof toast==="function")toast(line);
   fresh.forEach(function(q){IDS.forEach(function(i){var d=(WXFEEL[i]||{})[q],a=A[i];if(d){a.sanity=clamp(a.sanity+d,0,100);if((WXTHINK[i]||{})[q])a.think=WXTHINK[i][q];if(!a.out&&!a.lift&&Math.abs(d)>4)fx(a.x,manY(a)-46,d>0?"♪":"唉","#dfe8ff",1);}});});
 }
 /* ---------- 店家人物 ---------- */
@@ -915,12 +915,12 @@ function endDay(){
 }
 function nextDay(){startDay();if(S.snack<=0){spawnFoe("crash","it");S.snack=3;log("機台上的綠色零食過期了，主機當場罷工。",5,["it"]);}save();}
 /* 存檔：只留需要的欄位 */
-function pack(){var o={app:"kaobei-god",v:2,wn:S.wn,d0:S.d0,ctm:S.ctm,ctn:S.ctn,ver:VER,seed:S.seed,day:S.day,over:S.over,min:S.min,god:S.god,aff:S.aff,grud:S.grud,owe:S.owe,seen:S.seen,prac:S.prac,champ:S.champ,qian:S.qian,sung:S.sung,trip:S.trip,sign:S.sign,mark:S.mark,moY:S.moY,heard:S.heard,ach:S.ach,anger:S.anger,solved:S.solved,cyc:S.cyc,fesDone:S.fesDone,sec:S.sec,sus:S.sus,ttl:S.ttl,low:S.low,scn:S.scn,duel:S.duel,love:S.love,since:S.since,knows:S.knows,rej:S.rej,loveT:S.loveT,snack:S.snack,quiet:S.quiet,nextQuiet:S.nextQuiet,wasQuiet:S.wasQuiet,book:S.book,tale:S.tale,ag:{}};
+function pack(){var o={app:"kaobei-god",v:2,wn:S.wn,brk:S.brk,brkL:S.brkL,peek:S.peek,yueL:S.yueL,d0:S.d0,ctm:S.ctm,ctn:S.ctn,ver:VER,seed:S.seed,day:S.day,over:S.over,min:S.min,god:S.god,aff:S.aff,grud:S.grud,owe:S.owe,seen:S.seen,prac:S.prac,champ:S.champ,qian:S.qian,sung:S.sung,trip:S.trip,sign:S.sign,mark:S.mark,moY:S.moY,heard:S.heard,ach:S.ach,anger:S.anger,solved:S.solved,cyc:S.cyc,fesDone:S.fesDone,sec:S.sec,sus:S.sus,ttl:S.ttl,low:S.low,scn:S.scn,duel:S.duel,love:S.love,since:S.since,knows:S.knows,rej:S.rej,loveT:S.loveT,snack:S.snack,quiet:S.quiet,nextQuiet:S.nextQuiet,wasQuiet:S.wasQuiet,book:S.book,tale:S.tale,ag:{}};
   IDS.forEach(function(i){var a=A[i];o.ag[i]={food:a.food,energy:a.energy,social:a.social,sanity:a.sanity,pride:a.pride,lv:a.lv,xp:a.xp,tr:a.tr,mem:a.mem,cash:a.cash};});return o;}
 /* 空間不夠時，從最舊的一天開始只留標題 */
 function save(){for(var n=0;n<100;n++){try{localStorage.setItem(KEY,JSON.stringify(pack()));return;}catch(e){var o=S.book.filter(function(b){return b.s;})[0];if(!o)return;delete o.s;}}}
 function loadSave(o){if(!o||!(o.v===1||o.v===2)||!o.ag||!o.aff)return false;newGame();
-  ["wn","d0","ctm","ctn","seed","day","god","grud","owe","seen","snack","quiet","nextQuiet","wasQuiet","book","love","since","knows","rej","loveT","prac","champ","qian","sung","trip","sign","mark","moY","heard","ach","anger","solved","cyc","fesDone","sec","sus","ttl","low","scn","duel"].forEach(function(k){if(o[k]!==undefined)S[k]=o[k];});
+  ["wn","brk","brkL","peek","yueL","d0","ctm","ctn","seed","day","god","grud","owe","seen","snack","quiet","nextQuiet","wasQuiet","book","love","since","knows","rej","loveT","prac","champ","qian","sung","trip","sign","mark","moY","heard","ach","anger","solved","cyc","fesDone","sec","sus","ttl","low","scn","duel"].forEach(function(k){if(o[k]!==undefined)S[k]=o[k];});
   /* 舊存檔沒有日期：把存檔那一天當成今天 */
   if(!o.d0)S.d0=dstr(dayAdd(new Date(),1-S.day));
   /* J 版的代號和特別日重複，改名 */
@@ -932,7 +932,7 @@ function loadSave(o){if(!o||!(o.v===1||o.v===2)||!o.ag||!o.aff)return false;newG
   IDS.forEach(function(i){Object.assign(A[i],o.ag[i]||{});});startDay();
   if(!o.over&&o.min>DAY0+60&&o.min<1080){S.min=o.min;S.tale=o.tale||[];IDS.forEach(function(i){var a=A[i],r=ROOMS[CAST[i].room];var g0=o.ag[i]||a;Object.assign(a,{food:g0.food,energy:g0.energy,sanity:g0.sanity,social:g0.social});a.out=false;a.inT=0;a.f=r.f;a.x=r.x+30+rnd()*40;});}
   return true;}
-function manY(a){return a.lift?a.lift.y:fy(a.f)-(S.ct&&!S.ct.end&&S.ct.sing===a.id&&a.f===0?10:0);/* 站在大賽舞台上 */}
+function manY(a){return a.lift?a.lift.y:fy(a.f)-(S.ct&&!S.ct.end&&S.ct.sing===a.id&&a.f===0?10:0)-(a.id==="diet"&&S.win&&S.win.desk?S.win.up:0);/* 站在大賽舞台上 */}
 if(typeof sfx==="undefined")var sfx=function(){};
 if(typeof focusOn==="undefined")var focusOn=function(){};
 </script>
@@ -989,7 +989,7 @@ function confess(a,b){
     var r=S.rej[a+">"+b]||{n:0};S.rej[a+">"+b]={n:r.n+1,d:S.day};like(a,b,-8);like(b,a,1);A[a].sanity=clamp(A[a].sanity-18,8,100);fx(A[a].x,manY(A[a])-48,"（心碎）","#9fb0d8",1);
     log(nm(a)+"鼓起勇氣向"+nm(b)+"告白，沒有成功。兩個人都很溫柔。",6,[a,b]);if(mine)loveResult(a,b,false,ls);}});if(!ok)ls=A[a].conv?A[a].conv.lines:[];
 }
-function pairUp(a,b){
+function pairUp(a,b){if(isPair(a,b))return;
   S.love[a]=mates(a).concat(b);S.love[b]=mates(b).concat(a);var k=pk(a,b);S.since[k]=S.day;S.knows[k]=[];like(a,b,12);like(b,a,12);
   [a,b].forEach(function(i){var q=A[i];q.sanity=clamp(q.sanity+30,0,100);q.happy=5;q.tr.tsun=clamp(q.tr.tsun-3,5,99);fx(q.x,manY(q)-48,"♥♥♥","#ff8fb0",1);});sfx("album");
   if(a==="aunt"||b==="aunt")knowSecret(a==="aunt"?b:a); /* 阿姨的對象一定會知道她的祕密 */
@@ -1750,7 +1750,7 @@ function stepLen(T,s){var h=60/T.bpm;return T.sw?h*(s%2?1-T.sw:T.sw):h/2;}
 function bgmTick(){
   var ac=SND.ac;if(!ac)return;if(!BGM.bus){BGM.bus=ac.createGain();BGM.bus.gain.value=BGM.vol*1.8;BGM.fd=ac.createGain();BGM.fd.connect(BGM.bus);BGM.bus.connect(SND.m);BGM.play=Band(ac,BGM.fd);}
   var now=ac.currentTime;if(!SND.on||!playing||document.hidden){BGM.nt=now+.12;return;}
-  var want=BGM.pre||(S.myst&&S.myst.st<5?null:bgmOf(sceneNow()));
+  var want=BGM.pre||(S.myst&&S.myst.st<5||S.hush>0||S.mo&&S.mo.hush?null:bgmOf(sceneNow()));
   if(want!==BGM.cur){if(!BGM.sw){BGM.sw=now+.45;BGM.fd.gain.cancelScheduledValues(now);BGM.fd.gain.setValueAtTime(BGM.fd.gain.value,now);BGM.fd.gain.linearRampToValueAtTime(.0001,now+.4);}
     if(now>=BGM.sw){BGM.sw=0;BGM.cur=want;BGM.i=0;BGM.nt=now+.08;BGM.fd.gain.cancelScheduledValues(now);BGM.fd.gain.setValueAtTime(want?TUNES[want].g:1,now+.05); /* g：每首的音量校正 */}return;}
   if(BGM.sw){BGM.sw=0;BGM.fd.gain.cancelScheduledValues(now);BGM.fd.gain.linearRampToValueAtTime(want?TUNES[want].g:1,now+.2);}
@@ -2040,7 +2040,7 @@ function winStep(rt){var W=S.win,d=A.diet,t=A.it;
   else if(W.t>1.6){S.win=null;[d,t].forEach(function(a){a.act=null;a.happy=3;});}
 }
 function winDone(){var first=!S.ach.hug;S.met.win=1;S.seen.win=S.seen.win||S.day;S.ach.hug=S.ach.hug||S.day;addAff("diet","it",6);["diet","it"].forEach(function(i){A[i].sanity=clamp(A[i].sanity+20,0,100);remember(i,"一起擦了窗戶。窗戶沒有變乾淨。");});
-  S.tale.push({m:S.min|0,t:"兩個人默默走到窗邊。資訊大學長從後面，輕輕抱住了營養師。窗戶沒有變乾淨，但是沒有人在意。",w:["diet","it"]});
+  S.tale.push({m:S.min|0,t:_pt2(["兩個人默默走到窗邊。資訊大學長從後面，輕輕抱住了營養師。窗戶沒有變乾淨，但是沒有人在意。","抹布掉在地上，沒有人去撿。資訊大學長從後面抱著營養師，看了一會兒外面。","窗戶上多了兩個人的影子，疊在一起。灰塵很識相，沒有飄。","資訊大學長把下巴放在營養師的頭上。她說「很重」，但是沒有躲開。","玻璃上用手指寫了一個字，又很快擦掉。那是今天唯一擦過的地方。"]),w:["diet","it"]});
   log("營養室的窗戶擦了很久，完全沒有變乾淨。",6,["diet","it"]);S.log[S.log.length-1].sec=1;
   if(first){S.count={n:"抱抱！",t:3};if(playing)say("成就解鎖：抱抱");}}
 THINK.window=["今天的窗戶，好像特別髒。"];ACTN.window="擦窗戶";
@@ -2182,7 +2182,7 @@ function townTalk(x,y){
   if(S.mark===S.day&&(x==="it"||y==="it")){var o=x==="it"?y:x;if(!S.met["mk"+o]&&!A[o].npc){S.met["mk"+o]=1;
     startConv(x,y,MARK[o]||pickTalk(MARKX).replace(/(^|\|)a:/g,"$1it:").replace(/(^|\|)b:/g,"$1"+o+":"),{title:MARK[o]?"有蚊子":undefined,end:function(){addAff(x,y,2);if(o==="aunt")ach("bug");}});return true;}}
   var Y=S.moY;if(Y&&Y.d===S.day-1&&(x===Y.a||x===Y.b||y===Y.a||y===Y.b)&&!S.met.moy&&rnd()<.6){S.met.moy=1;var both=pk(x,y)===pk(Y.a,Y.b),me=x===Y.a||x===Y.b?x:y,ot=me===x?y:x;
-    startConv(x,y,both?"a:等一下有人問，就說昨天在搬東西。|b:搬什麼？|a:……很重的東西。":ot+":你昨天怎麼沒睡好？|"+me+":搬東西。|"+ot+":"+nm(me===Y.a?Y.b:Y.a)+"也說在搬東西。|"+me+":……對，同一個東西。",{end:function(){addAff(x,y,2);}});return true;}
+    startConv(x,y,both?_pt2(MOYB):rnd()<.6?_pt2(MOYO).replace(/(^|\|)o:/g,"$1"+ot+":").replace(/(^|\|)m:/g,"$1"+me+":").replace("{z}",nm(me===Y.a?Y.b:Y.a)):ot+":你昨天怎麼沒睡好？|"+me+":搬東西。|"+ot+":"+nm(me===Y.a?Y.b:Y.a)+"也說在搬東西。|"+me+":……對，同一個東西。",{end:function(){addAff(x,y,2);}});return true;}
   return false;}
 
 /* ---------- 卡拉OK ---------- */
@@ -2526,7 +2526,7 @@ function wGo(i,r){var a=A[i];if(!wOk(i))return false;if(roomIdOf(a)===r&&!a.path
   if(!a.path.length||!a.act||a.act.room!==r){a.path=[];a.act=null;begin(a,{k:"bored",room:r,dur:20});}return false;}
 function wSee(id,pair,ti,t){var first=!S.seen[id];S.seen[id]=S.day;S.scn[id]=[id,pair,0,ti,t];log("名場面「"+ti+"」"+(first?"收錄！":"重演。"),5,pair.split("-"));if(first)sfx("album");}
 /* 去找藥師要藥酒 */
-function medPlay(){var N=S.wn,t=S.seen.wmed?pick(MEDT.slice(1)):MEDT[0];N.med=2;focusOn("it",12);
+function medPlay(){var N=S.wn,t=S.seen.wmed?_pt2(MEDT.slice(1)):MEDT[0];N.med=2;focusOn("it",12);
   startConv("it","cup",t,{title:"幫窗戶領藥",end:function(){wSee("wmed","it-cup","幫窗戶領藥",t);addAff("it","cup",4);S.tale.push({m:S.min|0,t:"藥師在藥酒的標籤上，用途那一欄寫了「窗戶」。",w:["cup"]});A.it.think="外用，一天不要超過兩次";}});}
 /* 名場面：虧他的人笑著離開，留下兩個人 */
 function wqPlay(x,y){var N=S.wn,z=S.seen.wq?1:0,f=function(t){return t.replace(/(^|\|)x:/g,"$1"+x+":").replace(/(^|\|)y:/g,"$1"+y+":");},t1=f(WQ1[z]),t2=WQ2[z];N.wq=2;focusOn("it",22);
@@ -2561,8 +2561,396 @@ var _wsM=winStep;winStep=function(rt){
   if(S.win&&!had){S.win.k=k;if(N)N.again=0;}
   /* 聽到「褲房」就抓緊褲頭 */
   var W=S.win,c=W&&A.it.conv;if(W&&W.say&&c&&!W.grip&&c.lines[c.i]&&c.lines[c.i].w==="it"&&/褲頭/.test(c.lines[c.i].t)){W.grip=1;A.it.x+=13;fx(A.it.x,manY(A.it)-48,"抓緊！","#ffe27a",1);sfx("hit");}
-  if(W&&W.grip&&W.st===4&&!W.told){W.told=1;S.tale.push({m:S.min|0,t:"資訊大學長緊緊抓著褲頭走出營養室，深怕褲子掉下去。",w:["it"]});}
+  if(W&&W.grip&&W.st===4&&!W.told){W.told=1;S.tale.push({m:S.min|0,t:_pt2(["資訊大學長緊緊抓著褲頭走出營養室，深怕褲子掉下去。","資訊大學長一手抓褲頭、一手按電梯，走得很小心。","有人看到資訊大學長抓著褲頭小跑步。他說在找皮帶。","資訊大學長回到機房，多繫了一條皮帶，用的是網路線。"]),w:["it"]});}
   winMore(rt);};
+</script>
+<script>
+/* ===== 台詞擴充：每種情境補固定對話＋可任意搭配的組合，並優先講最久沒講過的 ===== */
+more("any",["a:你有沒有覺得走廊變長了？|b:是你的腿變短了。|a:我昨天還沒這麼短。","a:我把密碼改成「主管很帥」。|b:為什麼？|a:這樣我每次都會打錯。","a:影印機今天很安靜。|b:它在想怎麼卡你。","a:我的椅子會自己下降。|b:它也想下班。|a:它下得比我快。","a:這個章要蓋在哪裡？|b:蓋在看起來最不像要蓋章的地方。","a:會議室的筆都沒水。|b:所以會議記錄才那麼乾淨。","a:我今天只做了一件事。|b:哪一件？|a:找昨天做到哪裡。","a:新的流程圖你看了嗎？|b:看了。箭頭最後指回我。|a:大家的都是。","a:便利貼上寫「很急」。|b:哪一天寫的？|a:去年。|b:那應該已經不急了。","a:你的識別證照片是誰？|b:我。|a:他看起來好有希望。","a:我聽到有人說「辛苦了」。|b:對你說嗎？|a:對影印機。","a:飲水機燈亮了。|b:紅的綠的？|a:紫的。|b:……先不要喝。","a:我寄了一封信給全院。|b:內容呢？|a:忘了附件。|b:那第二封呢？|a:附成菜單。","a:公告說要微笑服務。|b:我有在笑。|a:你那是牙痛。|b:效果一樣。","a:你會修水龍頭嗎？|b:會，我會叫阿姨。","a:有沒有人看到我的原子筆？|b:長怎樣？|a:會寫字的那種。|b:那就不是我們單位的。","a:我發現一個捷徑。|b:通到哪裡？|a:通到同一個地方，只是比較累。","a:今天電話好少。|b:線被拔掉了。|a:誰拔的？|b:不重要，謝謝他。","a:我夢到準時下班。|b:然後呢？|a:然後電話響了，叫我起床上班。","a:這張表格有背面耶。|b:翻過去看看。|a:寫「請見正面」。","a:我在練習拒絕。|b:那幫我拿一下這個。|a:好。……啊。","a:你桌上那盆是什麼？|b:本來是植物。","a:主管說我們是大家庭。|b:所以呢？|a:所以家事要一起做。"]);
+more("low",["a:我剛剛對著微波爐發呆。|b:在熱什麼？|a:沒有放東西。","a:我想睡在影印機上面。|b:為什麼？|a:它是全院最溫暖的。","a:你看得出來我在硬撐嗎？|b:你把外套穿成褲子了。","a:我已經分不清楚今天星期幾。|b:有工作的那幾天之一。","a:如果我躺在這裡，會怎樣？|b:阿姨會從你旁邊拖過去。","a:我剛剛把咖啡倒進鍵盤。|b:鍵盤還好嗎？|a:它現在比我有精神。","a:我需要放假。|b:放多久？|a:先放到我想起來我是誰。","a:我的眼皮在開會。|b:結論是什麼？|a:一致通過。","a:我笑不出來了。|b:沒關係，口罩會幫你笑。","a:我好像聽到花的聲音。|b:花說什麼？|a:它說它也累。","a:今天有沒有好消息？|b:今天會結束。|a:……謝謝，我好多了。"]);
+more("hungry",["a:我的胃剛剛發了一封急件。|b:主旨是什麼？|a:便當。","a:你口袋裡有東西嗎？|b:半包餅乾。|a:另外半包呢？|b:在三分鐘前的我裡面。","a:聞到雞排的味道了。|b:附近沒有賣雞排。|a:我知道，是記憶。","a:我看著病歷，上面都是字。|b:病歷本來就是字。|a:今天看起來像菜單。","a:等一下吃什麼？|b:隨便。|a:隨便賣完了。","a:我只吃一口。|b:你上次也這樣說。|a:上次那口比較大。","a:訂的便當到了嗎？|b:到了，在一樓。|a:太好了！|b:電梯在維修。","a:營養師說餓了可以先喝水。|b:有用嗎？|a:現在是很濕的餓。","a:我可以聞一下你的便當嗎？|b:聞可以。|a:……好飽。","a:你吃蘋果都連籽吃？|b:今天連貼紙都吃了。"]);
+more("eve",["a:你還不走？|b:我在等電腦關機。|a:它在更新。|b:所以我也在更新。","a:今天辛苦了。|b:你也是。|a:我們都沒有說「明天見」。|b:很有默契。","a:太陽下山了。|b:它都準時。","a:我聽到自由在叫我。|b:那是你的手機。|a:……主管打來的。","a:走出大門的那一刻，你都在想什麼？|b:想不要回頭。","a:打卡了嗎？|b:打了。|a:那你手上這疊是什麼？|b:打卡後的人生。","a:今天居然六點就走。|b:我請了半天假。|a:……早上請的嗎？|b:對，所以正常時間走。","a:外面有風耶。|b:真的風？|a:真的，不是冷氣。","a:你先走，我殿後。|b:你昨天也殿後，殿到今天早上。","a:晚餐吃什麼？|b:先走到看不見醫院的地方再想。"]);
+more("morn",["a:早。你的臉還在枕頭上。|b:這是壓痕，不是心情。","a:早餐吃了嗎？|b:在電梯裡吃了一半。|a:另一半呢？|b:在電梯裡。","a:你今天好早。|b:我昨天很晚。|a:……你沒有回家？","a:今天的咖啡怎麼沒味道？|b:你還沒放咖啡。","a:早安！今天也要加油！|b:油價又漲了。","a:我六點就醒了。|b:為什麼？|a:身體比我還怕遲到。","a:今天是星期幾？|b:你先坐下，我再告訴你。","a:電梯裡大家都不說話。|b:在省電。","a:我今天穿了新襪子。|b:感覺怎樣？|a:希望從腳開始。","a:開電腦了嗎？|b:它說它還需要一點時間。|a:我也是。"]);
+more("close",["a:你今天講話比較慢。|b:累了。|a:那我走慢一點。","a:我把最後一顆糖留給你。|b:你不是也想吃？|a:我看你吃就好。","a:你記得我不吃香菜？|b:我記得你每次都挑三分鐘。","a:如果有一天沒有醫院了，你要做什麼？|b:找一間有你的。","a:你怎麼知道我在這裡？|b:你難過都走左邊的樓梯。","a:這首歌好適合下班聽。|b:給我一邊耳機。","a:你手機沒電，我幫你充了。|b:謝謝。你的呢？|a:……剩百分之二。","a:你好像不太一樣。|b:剪了瀏海，零點五公分。|a:我就說。","a:我今天很差勁。|b:嗯。|a:你不安慰我？|b:我在這裡，就是安慰。","a:等一下開會坐我旁邊。|b:你會睡著。|a:所以才要你坐旁邊。","a:我不喜歡欠人家。|b:那你欠我就好。"]);
+more("cold",["a:你好，請問你是……？|b:我們同一個群組。|a:哪一個？|b:……都是。","a:（點頭）|b:（點頭）|a:……電梯好慢。|b:對。","a:你是新來的嗎？|b:我來第六年。|a:……歡迎。","a:今天天氣……|b:不錯。|a:對，不錯。","a:你也在等這台影印機？|b:嗯。|a:……它很受歡迎。","a:我記得你姓……|b:你看名牌就好。|a:你的名牌是反的。"]);
+more("argue",["a:誰把我的椅子調低了？|b:你長高了吧。|a:三十幾歲還長高？！","a:說好八點交班！|b:我八點在。|a:你八點在一樓！|b:交班沒有說幾樓！","a:你為什麼把燈關了？|b:省電。|a:我還在裡面！","a:你又用我的杯子！|b:我以為它寂寞。|a:它現在很髒！","a:我說的是急件！|b:每一張都是急件！|a:那這張是急件中的急件！|b:急件沒有中的！","a:你講話一定要這麼酸嗎？|b:我講話是鹼性的。|a:……那為什麼我聽了胃痛？","a:訊息打錯字很難懂。|b:哪有打錯？|a:「我在開燴」？|b:……那天很餓。","a:你剛剛嘆氣是什麼意思？|b:呼吸。|a:呼吸不會翻白眼！","a:公用的訂書機在你抽屜。|b:它自己走進去的。|a:帶著釘子？","a:你可以先敲門嗎？|b:這裡是走廊。|a:我在走廊需要空間！"]);
+more("sorry",["a:那個……衛生紙，給你。|b:我又沒有哭。|a:我知道，是你桌上打翻水。","a:我剛剛的語氣不好。|b:我的也不好。|a:那我們的語氣去旁邊坐，我們重講。","a:我買了兩杯。|b:一杯是給誰的？|a:給還在生氣的那個人。|b:……他說謝謝。","a:你還在氣嗎？|b:我忘記氣到哪裡了。|a:那就停在這裡。","a:我寫了一張道歉的便利貼。|b:貼在哪？|a:你背上，貼三小時了。","a:我們和好吧。|b:為什麼？|a:我一個人搬不動那箱紙。","a:我想過了，是我的錯。|b:哪一件？|a:……有很多件嗎？"]);
+more("help",["a:{foe}那次你有受傷嗎？|b:沒有。|a:你的名牌斷了。|b:它幫我擋的。","a:我欠你一杯。|b:大杯。|a:可以中杯嗎？|b:你的命是中杯的？","a:{foe}走了以後，我腿還在抖。|b:我也是。|a:你剛剛很帥耶。|b:帥跟抖可以同時發生。","a:謝謝你那天沒有先跑。|b:我有跑。|a:你跑回來了啊。","a:要不是你，{foe}就贏了。|b:它沒有贏過。|a:你都不怕嗎？|b:怕，所以才要快點打完。","a:我寫了感謝卡給你。|b:裡面是假單耶。|a:……背面才是。"]);
+more("comfort",["b:我路過，帶了一張衛生紙。|a:一張？|b:先試用。","b:你不用說話，點頭就好。|a:（點頭）|b:好，那我們就坐到你想站起來。","b:我今天也搞砸一件事。|a:真的？|b:嗯，比你的大。要不要聽？|a:……要。","b:這層樓梯的燈會閃。|a:……嗯。|b:我們數它閃幾下，數到一百再回去。","b:我有兩個暖暖包。|a:現在不冷。|b:那就握著，當作有人牽著。","b:你知道嗎，樓梯間收不到訊號。|a:所以？|b:所以現在沒有人找得到你。休息吧。","b:（遞出半個饅頭）|a:……為什麼是半個？|b:另外一半陪你吃。","b:我不會說「加油」。|a:謝謝。|b:我會說「我在」。"]);
+more("gossip",["a:{news}|b:你怎麼知道？|a:牆壁跟我說的。|b:哪一面？我也去聽。","a:緊急消息！{news}|b:這很緊急嗎？|a:我忍了十分鐘，很緊急。","a:{news}|b:這件事，早上是別人做的。|a:傳到中午就換人了。","a:你先答應我不說出去。|b:好。|a:{news}|b:……我已經聽三個人這樣說了。","a:{news}|b:然後呢？|a:然後就要等明天的版本。","a:聽說，{news}|b:我當時在場，不是這樣。|a:在場的人講的最不精彩。","a:（遞紙條）「{news}」|b:（回紙條）「收到，已影印。」"]);
+more("love",["a:你今天的領子沒翻好。|b:幫我翻。|a:……我是故意說的。|b:我也是故意沒翻的。","a:我們在醫院要裝不熟。|b:好。|a:那你為什麼幫我拿包包？|b:不熟的人也會幫忙。","a:我的手機桌布是你。|b:哪一張？|a:你打瞌睡流口水那張。|b:換掉！","a:你先說。|b:你先說。|a:……那一起說。|b:一、二——餓了。|a:我也是！","a:週末想去哪裡？|b:床。|a:然後呢？|b:翻身。","a:你怎麼都不吃醋？|b:我有。|a:什麼時候？|b:剛剛那碗酸辣湯。","a:主管問我們是不是在一起。|b:你怎麼回答？|a:我說我們在一起……上班。","a:我寫了一首詩給你。|b:唸唸看。|a:「你，是我的，最後一格訊號。」|b:……收得到。","a:你下班後的第一句話都是什麼？|b:「你在哪？」|a:我以為是「終於」。|b:「終於」是心裡說的。","a:我們認識多久了？|b:四份班表。","a:今天可不可以抱一下？|b:走廊有人。|a:那握手。|b:（握了三十秒）……同事會覺得我們談成一筆生意。"]);
+more("love",["a:我們的事，好像有人知道了。|b:誰？|a:清潔間的拖把。|b:它不會說。|a:它旁邊站著阿姨。","a:大家今天看我們的眼神好溫柔。|b:完了。","a:你有跟別人說嗎？|b:沒有。|a:那為什麼櫃台叫號叫「那一對」？","a:群組改名了。|b:改成什麼？|a:「祝福專區」。"]);
+more("tease",["a:你今天擦香水？|b:洗手乳。|a:全身都洗手？","a:你最近開會都坐同一排。|b:那排比較涼。|a:那排坐著誰？|b:……也比較涼的人。","a:你剛剛撞到門了。|b:門太透明。|a:門開著。是你在看別人。","a:你的訊息聲音換了。|b:只有一個人的換。|a:哪一個人？|b:……系統通知。","a:你週末去哪裡？|b:在家。|a:你家有海耶，照片好漂亮。","a:你是不是胖了？|b:幸福。|a:我問的是體重。|b:我回答的也是。","a:你們兩個今天穿同色。|b:巧合。|a:連襪子？","a:你以前都說「我」，現在都說「我們」。|b:我們哪有。","a:你的外送怎麼叫兩份？|b:我比較餓。|a:一份寫「不要蔥，她不吃」。"]);
+more("sneak",["a:你身上怎麼有別的洗衣精味道？|b:……自助洗衣，那台剛好換口味。|a:你家有洗衣機。","a:你昨天說早睡。|b:對啊。|a:那三點按讚的是誰？|b:……我的手指先醒。","a:你怎麼買兩張電影票？|b:給我們的！|a:我們上禮拜看過了。|b:……二刷，更有感情。","a:你剛剛跟誰講電話，笑成那樣？|b:客服。|a:客服叫你「親愛的」？|b:服務很好。","a:你的行事曆寫「重要會議」，旁邊畫愛心。|b:那是……心臟內科的會議。"]);
+more("aunt",["a:阿姨，妳為什麼每天都這麼早？|b:地板不會自己醒。","a:阿姨，妳的拖把換新的？|b:老的退休了，比你們還早。","a:阿姨，妳今天心情好好。|b:月初啊。|a:月初怎麼了？|b:……發薪水啊，不然呢？"]);
+more("period",["a:今天不要問我還好嗎。|b:好。（遞巧克力）|a:……再問一次。","a:我肚子好痛。|b:暖暖包在這裡。|a:你怎麼會有？|b:上個月你罵過我之後，我就一直帶著。","a:我今天誰都不想理。|b:好，我站遠一點。|a:……也不要那麼遠。","a:我剛剛因為一支沒水的筆哭了。|b:那支筆太過分了。|a:對！|b:我去罵它。"]);
+more("percare",["b:熱的，趁熱喝。|a:你怎麼知道？|b:你今天第三次嘆氣，都在同一個高度。","b:你坐著，這趟我跑。|a:我可以。|b:我知道你可以，但是我想跑。","b:（默默把冷氣調高兩度）|a:謝謝。|b:我什麼都沒做。","b:我幫你把今天的會改成線上了。|a:可以嗎？|b:你可以躺著開，鏡頭說壞掉就好。"]);
+more("hotpot",["a:誰把芋頭放進去的？|b:我。|a:整鍋都是芋頭了。|b:這叫入味。","a:我的肉呢？|b:煮太久，投胎了。","a:先下菜還是先下肉？|b:先關門。味道飄出去，主管會來。"]);
+more("warn",["a:你最近太高調了。|b:我有很低調。|a:你連走路都在放閃，還閃兩個方向。|b:……下午茶我請。","a:我記性不好，很容易說溜嘴。|b:……吃點甜的，記性會更不好。","a:你的祕密，在我這裡很安全。|b:謝謝。|a:保管費呢？"]);more("hint",["a:我什麼都不知道喔。|b:我又沒問。|a:所以我先說，我什麼都不知道。","a:你今天有跟他一起吃午餐嗎？|b:沒有，他說很忙。|a:嗯，他看起來真的很忙。|b:……哪一種忙？"]);more("exes",["a:他跟你說過他怕黑嗎？|b:說過，要人陪。|a:……他跟我說他怕光。","a:他送你的第一束花是什麼？|b:大廳那盆。|a:我的也是，還有盆栽編號。","a:我們要不要開一個群組？|b:叫什麼？|a:「受害者互助會」。|b:太長了，叫「同學會」。"]);
+more("psyc",["b:你可以不用坐得那麼直。|a:我習慣了。|b:椅子不會打考績。","b:你剛剛那個「沒事」，是哪一種？|a:……有分嗎？|b:我收集了十二種。","b:我們先呼吸。|a:我會呼吸。|b:你剛剛停了八秒。"]);
+more("spill",["a:{p}今天訂了兩個便當。|b:他食量變大了？|a:第二個寫{q}的名字。|b:……食量沒有變，是心變大了。","a:{p}剛剛對著{q}的背影揮手。|b:{q}有看到嗎？|a:沒有，但是全走廊都看到了。","a:你覺得{p}和{q}怎麼樣？|b:很好啊，同事嘛。|a:同事不會共用一副耳機。|b:……我去跟護理站說一聲。","a:{p}把密碼改了。|b:你怎麼知道？|a:他一邊打一邊唸，是{q}的生日。","a:{p}和{q}剛剛在影印室。|b:印什麼？|a:印了十五分鐘，出來兩手空空。","a:我有一個朋友，和另一個朋友在一起了。|b:{p}和{q}？|a:我什麼都沒說喔！"]);
+/* 節日 */
+[["nye",["a:今年最後一天了。|b:今年的急件呢？|a:會跟我們一起跨年。","a:新年新希望是什麼？|b:準時下班。|a:那是去年的。|b:還沒用過，很新。"]],["ny",["a:新年快樂！|b:快樂在哪裡？|a:在明年的班表上。","a:新年第一張單，開給你。|b:可以退嗎？|a:新年不能說「退」。"]],["cny0",["a:年夜飯吃什麼？|b:值班便當。|a:加菜了嗎？|b:有，橡皮筋是紅色的。"]],["cny",["a:恭喜發財！|b:紅包拿來！|a:你比我大！|b:心比你小。","a:初幾開工？|b:我們沒有關過工。"]],["lantern",["a:猜一個燈謎：越走越高，卻一直在原地。|b:電梯？|a:我們的工作量。","a:湯圓吃幾顆？|b:七顆。|a:營養師在你後面。|b:……我說七分飽。"]],["val",["a:今天有人送你巧克力嗎？|b:有，藥師。|a:真的？|b:是薄荷口味的藥用糖。"]],["white",["a:你回禮了嗎？|b:回了。|a:回什麼？|b:「收到，謝謝。」|a:那是回信。"]],["apr",["a:你鞋帶開了。|b:我穿拖鞋。|a:……你怎麼都不配合。","a:主管說今天可以早退。|b:愚人節。|a:他是用哭的說的。"]],["labor",["a:勞動節快樂！|b:你勞動了嗎？|a:我在快樂。","a:今天放假的人在幹嘛？|b:在勞動節休息。|a:我們呢？|b:在休息日勞動。"]],["nurse",["a:護理師節快樂！|b:謝謝，可以給我坐下三分鐘嗎？|a:卡片可以，椅子沒有編預算。","a:今天大家都對妳好好。|b:對，所以我有點害怕。"]],["dragon",["a:你吃南部粽還是北部粽？|b:免費的粽。","a:粽子裡面的蛋黃是誰拿走的？|b:龍舟。"]],["qixi",["a:牛郎織女一年見一次。|b:他們班表比我們好排。","a:今天的雨，是織女在哭。|b:不是，是冷氣在滴水。"]],["father",["a:父親節快樂！|b:我沒有小孩。|a:那杯子為什麼寫「最棒的爸爸」？|b:……抽獎抽到的。","a:你有打電話給爸爸嗎？|b:有，他說「找你媽」。"]],["moon",["a:月餅要切幾塊？|b:八塊。|a:營養師說十六塊。|b:那我吃兩份的一份。","a:今天月亮好圓。|b:跟我中秋後的臉一樣。"]],["hallo",["a:你的殭屍妝好逼真。|b:我剛下大夜。","a:不給糖就搗蛋！|b:給你一張單。|a:……我要搗蛋。"]],["xmas",["a:聖誕老人今年會來嗎？|b:他要先過感控。","a:交換禮物你抽到什麼？|b:衛生紙。|a:好實用。|b:用過一半的。"]],["week",["a:週末耶。|b:週末在哪裡？|a:在窗戶外面。","a:我朋友今天去爬山。|b:我今天去爬樓梯。|a:風景呢？|b:有五樓。","a:假日的停車場好空。|b:我的心也是。","a:假日主管不在。|b:所以呢？|a:所以可以大聲打噴嚏。","a:今天外送特別慢。|b:外送員也想放假。|a:那誰送？|b:意志力。","a:你假日都做什麼？|b:洗衣服。|a:還有呢？|b:看它轉。","a:放假的人傳照片來了。|b:是什麼？|a:海。|b:……幫我按個讚，不要看太久。","a:假日可以穿便服嗎？|b:可以。|a:那你為什麼還穿制服？|b:這就是我的便服。","a:今天沒有會議。|b:再說一次。|a:今天，沒有，會議。|b:……好好聽。"]],["aurora",["a:極光要看幾點？|b:等到有為止。|a:那急件呢？|b:也等到有為止。"]]].forEach(function(q){if(TALK["f_"+q[0]])more("f_"+q[0],q[1]);});
+/* 天氣 */
+[["cloud",["a:雲動得好慢。|b:它也在等叫號。","a:你看那朵雲，像不像便當？|b:我看每一朵都像。","a:今天沒有影子耶。|b:影子請特休了。","a:這種天氣最適合什麼？|b:適合不要上班。|a:哪一種天氣不適合？|b:……你說得對。"]],["rain",["a:我的傘被拿走了。|b:換成什麼？|a:一支更破的。|b:那是緣分。","a:下雨天，地板會滑。|b:阿姨放了黃色牌子。|a:我就是被牌子絆倒的。","a:聽雨聲好想睡。|b:你晴天也想睡。|a:晴天沒有伴奏。"]],["clear",["a:陽光照到我的桌子了。|b:照到什麼？|a:灰塵。好多，好漂亮。","a:外面好亮。|b:那是太陽。|a:……原來長這樣。","a:今天適合曬棉被。|b:也適合曬我們。|a:窗戶打不開。"]],["cold",["a:我穿了四件。|b:我貼了六張暖暖包。|a:你在冒煙。","a:今天不想把手伸出口袋。|b:那怎麼打卡？|a:用額頭。","a:誰把自動門站開著？|b:門自己也想進來取暖。","a:你在幹嘛？|b:抱主機。|a:暖嗎？|b:比人可靠。"]],["hot",["a:我融化了。|b:你先不要在這裡融，阿姨剛拖好。","a:外面好熱，鳥都用走的。|b:我也是。|a:你本來就用走的。"]],["wind",["a:風把我的瀏海吹走了。|b:吹去哪？|a:後腦勺。","a:我剛剛在門口走不動。|b:風大？|a:風往外吹，我的心也是。"]],["fog",["a:霧好大，我走錯門了。|b:走到哪裡？|a:會議室。|b:太可怕了。","a:今天看不到對面的大樓。|b:對面也看不到我們。|a:那可以做鬼臉。"]],["storm",["a:剛剛那道閃電好近。|b:電擊技術員說是他朋友。","a:打雷的時候要做什麼？|b:拔插頭。|a:電擊技術員怎麼辦？|b:……先不要碰他。"]],["snow",["a:雪耶！快拍照！|b:我的手機凍到關機了。","a:堆雪人嗎？|b:堆一個幫我們上班。"]]].forEach(function(q){if(TALK.wx[q[0]])TALK.wx[q[0]]=TALK.wx[q[0]].concat(q[1]);});
+WXLINE.cold=(WXLINE.cold||[]).concat(["天氣冷到茶水間變成全院最熱門的會議地點。","大家都把手縮在袖子裡。簽名的時候，只伸出兩根手指。","今天的暖暖包，比原子筆還難借。","冷到電梯裡沒有人嫌擠。","有人抱著剛影印完的紙不肯放，因為是熱的。"]);
+WXLINE.cloud=(WXLINE.cloud||[]).concat(["雲壓得很低，像主管從後面靠近的感覺。","今天的天空沒有想法，跟會議結論一樣。","太陽露臉三秒，大家都衝到窗邊，它又回去了。","灰灰的一天。護理站的小盆栽，也把頭低下來。","天色看不出是早上還是下午，很像排班表。"]);
+WXLINE.clear=(WXLINE.clear||[]).concat(["陽光斜斜照進走廊，有三個人故意走得特別慢。","天空很藍，藍得不像上班日。","窗邊的位子，今天特別搶手。","好天氣。全院最少打開的門，就是通往外面的那一扇。"]);
+WXLINE.rain=(WXLINE.rain||[]).concat(["雨打在遮雨棚上，蓋過了兩通電話。大家都沒有提醒彼此。","大廳的地墊吸滿了水，走過去會發出聲音。","有人借走一把傘，留下一張寫著「會還」的紙條。紙條濕了。"]);
+/* ---------- 任意搭配的組合：o 開場、r 回應、c 收尾 ---------- */
+function mixAdd(k,L){MIX[k]=(MIX[k]||[]).concat(L);}
+mixAdd("low",[{o:["我今天好累。","我的電量見底了。","我好像忘記怎麼笑了。","我剛剛站著睡著了。"],r:["你要不要先坐下？旁邊那張沒有人。","我也是，我們可以互相靠著。","你手上拿的是遙控器，不是手機。","眼睛閉起來三秒，我幫你看門。"],c:["……好，謝謝你。","再撐一下，離下班只剩六小時。","我剛剛好像聽到你說可以回家。","算了，先喝水。"]},{o:["你還撐得住嗎？","你的黑眼圈好深。","你看起來需要放假。"],r:["這是眼影，叫「大夜」。","我只是把靈魂設成省電模式。","放心，我還分得出你是誰。……你是誰？","我還可以，只是地板看起來很軟。"],c:["……你去休息，我跟主管說你去影印。","來，糖果。不要問過期沒。","先坐下，地板給阿姨就好。","你剛剛那句話，講了兩次。"]}]);
+mixAdd("hungry",[{o:["我好餓。","幾點可以吃飯？","你有沒有聽到打雷？","我的肚子在開會。"],r:["你的肚子剛剛插嘴了。","再等一下，聽說今天有雞腿。","我有餅乾，過期兩天，你敢嗎？","先不要看那張海報，那是火鍋。"],c:["我已經聞到味道了，是希望的味道。","給我，過期的只是日期。","不行了，我去找打飯阿姨。","……我剛剛舔了便利貼，沒有味道。"]}]);
+mixAdd("eve",[{o:["你好了沒？","走了走了。","可以下班了吧？","外套都穿好了。"],r:["再一封信就好。","等一下，電話在看我。","先不要講那兩個字，會有急件。","包包收好了，人還沒收好。"],c:["快，趁沒有人看到。","那我先按電梯，你用跑的。","你昨天的「一下」是兩小時。","好，我陪你，反正我也習慣了。"]}]);
+mixAdd("morn",[{o:["早安。","早，你還好嗎？","今天怎麼樣？","你怎麼站在門口不進來？"],r:["先不要跟我說話，咖啡還沒到胃。","我人到了，心在棉被裡。","還沒開始，已經想結束。","昨天的工作在門口等我。"],c:["好，我十點再跟你說早安。","加油，離中午只剩三小時。","沒關係，我的心也還在公車上。","那我們先假裝沒看到它。"]}]);
+mixAdd("close",[{o:["這個給你。","我剛剛想到你。","等一下一起走嗎？","你今天有好好吃飯嗎？"],r:["你怎麼每次都剛剛好？","（愣了一下）……謝謝。","你是不是偷偷觀察我？","本來不太好，現在好一點了。"],c:["剛好而已。","嗯，有一點。","那就好，我先回去忙。","不要講出去，我有形象。"]},{o:["我有話跟你說。","你先不要回頭。","有件事，我只告訴你。"],r:["這麼神秘？","好，我耳朵準備好了。","你這樣我會緊張。"],c:["……沒事，你頭髮上有便利貼。","我幫你把班換掉了，明天睡晚一點。","你昨天幫我的事，我都知道。","我忘記了。但是看到你，心情有比較好。"]}]);
+mixAdd("tease",[{o:["欸，你最近春風滿面喔。","你今天照了幾次鏡子？","有人說看到你們一起走。"],r:["沒有，是光線。","我們只是剛好同方向。","你看錯了，那是我的影子。","小聲一點啦！"],c:["你耳朵紅到可以叫號了。","好好好，我什麼都沒看到。","那你的影子怎麼會牽手？","祝福你們……祝福你和光線。"]}]);
+mixAdd("gossip",[{o:["欸欸，{news}","最新版：{news}","你絕對猜不到，{news}"],r:["誰說的？","我早上就知道了。","這次有照片嗎？","你小聲一點，當事人在後面。"],c:["不重要，重點是我知道了。","下午會更精彩，記得來。","我先去下一站播報。","你可以加料，但是不要加太鹹。"]}]);
+mixAdd("help",[{o:["{foe}那次，真的謝謝你。","我到現在還會夢到{foe}。","{foe}那天，你怎麼跑那麼快？"],r:["不用謝，我只是剛好手上有掃把。","我也怕，只是我先喊出聲音。","沒事啦，下次換你。","你那時候的臉，我會記一輩子。"],c:["等一下飲料我請。","以後你有事，喊我。","那一天的你，看起來有兩公尺。","好，那我們誰都不要說我有尖叫。"]}]);
+mixAdd("cold",[{o:["你好。","嗨。","不好意思，借過。"],r:["……你好。","嗯。","啊，抱歉。"],c:["那個……你忙。","（假裝看手機）","今天電梯很多人。","（同時往同一邊讓）"]}]);
+mixAdd("argue",[{o:["你又沒有交接清楚！","你講這什麼話？","我剛剛不是說過了嗎？"],r:["我講了，你在吃東西！","我現在不想討論這個！","你那不叫說，你那叫自言自語！"],c:["好，那我們都不要講話！","我、我要去冷靜一下！","我記在便利貼上了，我會記得你這句！","……你口罩戴反了。"]},{o:["你為什麼要嘆氣？","你看我幹嘛？","你剛剛說什麼？"],r:["我沒有！","你想太多了！","你自己心裡有數！"],c:["哼。","我最好是有數！","算了，我去跟影印機講話。","下次你的包裹，我不幫你簽了。"]}]);
+mixAdd("sorry",[{o:["剛剛是我不好。","欸……還在生氣嗎？","我想了一下，我也有錯。"],r:["我也沒有很氣，只有百分之八十。","你剛剛那張臉，我忘不掉。","……飲料呢？","好啦，你過來一點。"],c:["下次我們吵小聲一點。","這杯給你，不要說我沒誠意。","那我們和好，從現在開始算。","好，等一下一起吃飯。"]}]);
+mixAdd("love",[{o:["你今天幾點下班？","昨天傳的訊息，你有看到嗎？","我剛剛在走廊看到你。"],r:["你問第三次了。","有，我看了……很多次。","我知道，我故意走慢一點。","你可以直接說想我。"],c:["那我再問一次。","噓，有人在看。","等一下樓梯間，三分鐘。","……我臉很紅嗎？"]},{o:["如果明天放假，你想做什麼？","我們什麼時候去旅行？","存夠錢，我們要買什麼？"],r:["什麼都不做，跟你一起。","先睡到自然醒，再討論。","先買一台安靜的鬧鐘。","你負責想，我負責跟。"],c:["好，我先去跟班表談判。","這句話我要護貝。","說好了喔，打勾勾。","那現在先回去上班……再牽三秒。"]}]);
+/* 被安慰過的人，事後來道謝 */
+var OWEC=["a:那天樓梯間的事……|b:什麼事？我只是去算階梯。|a:……幾階？|b:忘了，下次再一起算。","a:謝謝你那天沒有問我怎麼了。|b:我有想問。|a:那為什麼沒問？|b:你看起來比較需要餅乾。","a:我那天有沒有很丟臉？|b:哪天？|a:……你真好。","a:還你。（一包新的面紙）|b:我那天只給你一張。|a:我那天用了一包。","a:換我了。你今天看起來也不太好。|b:有嗎？|a:樓梯間還是同一階，我留給你。","a:那天你說的話，我記得。|b:我那天什麼都沒說。|a:對，就是那個。"],
+/* 冷戰結束後的第一句話 */
+QUIETX=["it:學姐，我的滑鼠壞了。|diet:……按哪裡壞了？|it:按了三天，妳都沒有回我。|diet:（拿起滑鼠敲他）現在好了。","diet:你今天很安靜。|it:我在練習。|diet:不要練了，很吵。|it:……我都沒說話。|diet:就是這樣才吵。","it:客戶回饋已經三天沒有新資料了。|diet:笨蛋。|it:（立刻打字）收到！第 423 筆！","diet:（把便當放在鍵盤上）|it:……給我的？|diet:鍵盤的。|it:鍵盤說謝謝學姐。|diet:屁咧。"];
+MIX.f_week=[{o:["假日還要上班，好委屈。","外面好多人在玩。","今天大廳只開一半的燈。","週末的醫院好空。"],r:["至少電梯不用等。","往好處想，便當可以拿兩份。","我媽問我今天怎麼沒放假，我說我也想知道。","小聲一點，空氣會聽到。"],c:["好，我們自己辦一個星期天。","那我去把音樂開大聲一點。","下禮拜換我們放，班表是這樣畫的……吧？","等一下一起曬太陽，在影印機旁邊。"]},{o:["你下次放假是什麼時候？","如果現在放假，你會去哪？"],r:["班表上有一格是空的，我不敢問。","先回家，再想為什麼要出門。","去一個沒有叫號聲的地方。"],c:["記得帶我。","聽起來像天堂。","先說好，不要被拉進群組。"]}];
+MIX.wx_hot=[{o:["好熱。","外面是不是著火了？","我的椅子黏在我身上。"],r:["冷氣說它也盡力了。","機房現在門票要排隊。","先喝水，營養師在看。"],c:["那我去冰箱前面站一下。","我可以抱一下主機嗎？冷的那一台。","今天不適合講道理。"]}];
+MIX.wx_wind=[{o:["風好大。","剛剛有東西飛過去。","門一直自己開。"],r:["是公告，也可能是某人的希望。","不要追，追了就是你負責。","它想進來，我們想出去，剛好交換。"],c:["我的頭髮也想離職。","幫我抓著這疊，這是唯一一份。","好，當作沒看到。"]}];
+/* 天氣組合 */
+MIX.wx_cold=[{o:["好冷喔。","今天怎麼這麼冷？","我的手指沒有感覺了。"],r:["你先放口袋，不要放我脖子！","茶水間有熱水，要排隊。","我把外套分你一半。","走快一點就不冷了。"],c:["我已經冷到會說實話了。","那我們去機房，那裡有主機的體溫。","……再靠近一點點。","我現在羨慕那台烘手機。"]}];
+MIX.wx_cloud=[{o:["今天天空好灰。","好像要下雨了。","太陽呢？"],r:["跟我的心情很搭。","它在考慮。","不知道，可能在排隊。"],c:["沒關係，我們有日光燈。","那我先把傘放在會忘記的地方。","適合發呆，不適合被點名。","至少螢幕不會反光。"]}];
+MIX.wx_clear=[{o:["外面天氣好好。","你看，藍天。","今天適合出去走走。"],r:["不要說，我會哭。","我從監視器看到了。","走到門口算嗎？"],c:["好，我們去門口站三分鐘。","先拍下來，當桌布。","下班的時候，應該剛好天黑。","我幫你開窗戶……打不開。"]}];
+MIX.wx_rain=[{o:["雨下好大。","你有帶傘嗎？","我的鞋子濕了。"],r:["傘在家，陪我的拖鞋。","等一下就停了，氣象說的。","阿姨在看你的鞋子。"],c:["那我們擠一把。","氣象上次也是這樣說。","我先踮腳走。","算了，今天就當作有洗腳。"]}];
+/* 更多閒聊話題（任何人都能用） */
+TOPIC.push(
+{o:["你相信風水嗎？","我把桌子轉了方向。","有人說門口不能放影印機。"],plain:["轉了之後呢？","難怪最近急件特別多。","影印機本來就帶衰。","那主管的椅子該放哪？"],c:["財運沒有來，電話倒是一直來。","我再轉回去看看。","放外面最好。","至少我現在背對主管。"]},
+{o:["如果中樂透，你要做什麼？","你有買發票嗎？","我昨天撿到十塊錢。"],plain:["先請假，再想。","我會繼續上班，只上五分鐘。","你還是會記得我吧？","這樣就很幸運了。"],c:["會，我會請你喝一杯，中杯。","我的運氣都拿去抽號碼牌了。","不要說出去，會有人來借錢。","夢裡已經花完了。"]},
+{o:["你昨晚看那部劇了嗎？","我昨天追劇到三點。","最後一集你看了沒？"],plain:["不要講！我還沒看！","主角死了嗎？","我看到睡著，遙控器壓在臉上。","上班比較狗血。"],c:["他們最後去加班了。","好，我只說一句：那隻狗沒事。","現實比較好看，還不用廣告。","我現在眼睛是演出來的，其實閉著。"]},
+{o:["你會煮飯嗎？","我昨天自己做便當。","我買了一台氣炸鍋。"],plain:["我會煮水。","難怪我聞到燒焦味。","可以炸主管的公文嗎？","打飯阿姨知道嗎？"],c:["不能讓她知道，她會傷心。","第一次做，碗是熟的。","便當蓋打不開，可能是它的意思。","下次做給你，先簽同意書。"]},
+{o:["你有養寵物嗎？","我家的貓不理我。","我想養一隻狗。"],plain:["我養了一盆仙人掌，死了。","貓有幫你打卡嗎？","你先養好你自己。","拍照給我看！"],c:["牠看我的眼神，跟主管很像。","牠比我早睡，也比我晚起。","名字想好了，叫「加班」。這樣大家都不想加班。","我們院內禁止帶寵物，除了資訊室那幾台主機。"]},
+{o:["我報名健身房了。","你今天走幾步？","我決定要運動。"],plain:["去過幾次？","搬點滴架算嗎？","你先從爬樓梯開始。","上次你也這樣說，是去年。"],c:["我連電梯都用跑的去按。","光是找筆就走了八千步。","明天開始。","我的運動是翻白眼，一天三百下。"]},
+{o:["手機又叫我更新。","你手機幾趴？","我的手機摔到了。"],plain:["不要在上班的時候更新。","剩三趴，跟我一樣。","有重開機過嗎？","螢幕裂成藝術品了。"],c:["資訊大學長說，摔到不歸他管。","我只敢用它看時間。","它比我堅強。","更新完，字變更小了。"]},
+{o:["你小時候想當什麼？","你怎麼會來這裡上班？","如果重來一次，你還會來嗎？"],plain:["我本來只是來問路。","小時候想當太空人，離地球比較遠。","我媽說這裡穩定。","……你先回答。"],c:["穩定地累。","至少這裡有冷氣。","我們聊這個，會不會太早？現在才上午。","算了，先把今天過完。"]});
+/* ---------- 抽句規則：先用沒講過的；都講過就換組合，不行再挑最久沒講的 ---------- */
+heard=function(t){S.heard[hash(t)]=S.day;var k=Object.keys(S.heard);if(k.length>4200)k.sort(function(a,b){return S.heard[a]-S.heard[b];}).slice(0,900).forEach(function(q){delete S.heard[q];});return t;};
+function poolKey(L){for(var k in TALK)if(TALK[k]===L)return k;for(k in TALK.wx)if(TALK.wx[k]===L)return"wx_"+k;return"";}
+mixOf=function(k){var best="",bs=1e9,bp=null;for(var n=0;n<36;n++){var T=pick(MIX[k]),o=pick(T.o),r=pick(T.r),c=pick(T.c),t="a:"+o+"|b:"+r+"|a:"+c,h=function(q){return S.heard[hash(q)]||-60;},s=h(t)*3+h(o)+h(r)+h(c)+rnd();if(s<bs){bs=s;best=t;bp=[o,r,c];}}bp.forEach(heard);return heard(best);};
+var _pt2=pickTalk;pickTalk=function(L){var k=poolKey(L);if(k&&MIX[k]){var old=1e9;L.forEach(function(t){old=Math.min(old,S.heard[hash(t)]||-99);});if(rnd()<.45||S.day-old<30)return mixOf(k);}return _pt2(L);};
+sayOf=function(k,L){var old=1e9;L.forEach(function(t){old=Math.min(old,S.heard[hash(t)]||-99);});return MIX[k]&&(rnd()<.45||S.day-old<30)?mixOf(k):_pt2(L);};
+/* 去過極光的隔天 */
+var MOYB=["a:等一下有人問，就說昨天在搬東西。|b:搬什麼？|a:……很重的東西。","a:你昨天有沒有掉東西？|b:沒有。……耳環呢？|a:在老闆那邊，他幫你收在「常客」的盒子裡。","a:我們今天不要一起走進去。|b:好。|a:（同時走進去）|b:……你為什麼走那麼快？","a:你的襪子好眼熟。|b:這是你的。|a:那我腳上的是……？","a:昨天的停車費多少？|b:三百。|a:我們是走路去的耶。|b:……招牌維修基金。","a:你睡得好嗎？|b:很好。你呢？|a:我脖子轉不過來。|b:難怪你一直看左邊，我以為你在看我。"],
+MOYO=["o:你今天心情很好。|m:有嗎？|o:你剛剛對釘書機唱歌。","o:你昨天幾點下班？|m:很早。|o:那你的打卡單怎麼印著「歡迎再度光臨」？","o:你脖子怎麼了？|m:落枕。|o:{z}也落枕耶，同一邊。","o:你袋子裡怎麼有旅館的牙刷？|m:團購。|o:只有兩支的團購？","o:你昨天去哪裡了？|m:開會。|o:開到頭髮都塌一邊？|m:……那是很激烈的會。"];
+WXLINE.wind=(WXLINE.wind||[]).concat(["風很大。門口的公告飛走了三張，沒有人去追。","風把大廳的號碼牌吹成一圈。三號和九十九號抱在一起。","窗戶一直在抖。骨科醫師看了它一眼，它就不抖了。","保潔阿姨剛掃好的葉子，又回來上班了。"]);
+WXLINE.fog=(WXLINE.fog||[]).concat(["霧很大。有人對著柱子說了三分鐘的話。","外面一片白，像還沒打字的報告。"]);WXLINE.hot=(WXLINE.hot||[]).concat(["熱到大家都去機房「關心」主機。","冷氣的出風口下面，站著四個沒有在等人的人。"]);WXLINE.storm=(WXLINE.storm||[]).concat(["打雷的時候，電擊技術員的頭髮會跟著亮一下。"]);
+/* ---------- 事件旁白也輪流換說法 ---------- */
+var VARY=[
+[/^打飯阿姨趁老闆不在，偷偷幫(.+)加了一隻雞腿。$/,["打飯阿姨看了看左右，{1}的飯下面多了一隻雞腿。","{1}回座位才發現，白飯底下藏著一隻雞腿。","打飯阿姨對{1}眨了一下眼睛。便當比平常重。","老闆一轉身，{1}的餐盤就多了一隻雞腿。老闆轉回來，什麼都沒發現。","打飯阿姨說「手滑」，滑了一整隻雞腿給{1}。","「太瘦了。」打飯阿姨說完，{1}的碗就滿了。"]],
+[/^營養師餓過頭，變成老虎了。Roar～$/,["營養師沒有準時吃飯。走廊傳來一聲 Roar～","誰讓營養師餓到的？老虎出來了。","叉子掉在地上，營養師變成老虎了。大家請貼著牆走。"]],
+[/^老虎恢復成營養師，並表示剛剛沒有發生任何事。$/,["營養師整理了一下頭髮：「剛剛有人看到老虎嗎？」沒有人敢舉手。","老虎吃飽了，變回營養師。地上留下三個爪印和一張衛教單。","營養師回來了。她說那是隔壁單位的老虎。"]],
+[/^機台上的綠色零食過期了，主機當場罷工。$/,["綠色零食昨天到期。主機今天請假。","主機發出一聲長嘆。資訊大學長看了一眼零食的日期，臉色發白。","機台上的綠色零食過期了。全院的電腦同時慢了下來。"]],
+[/^有人提議去唱歌，大家的眼睛都亮了。$/,["「去唱歌！」這句話傳得比急件還快。","下午沒事的人，都往卡拉OK走。有事的人，也往卡拉OK走。","有人在群組貼了一個麥克風的圖案，三秒內四個人已讀。"]],
+[/^營養室的窗戶擦了很久，完全沒有變乾淨。$/,["營養室的窗戶又擦了一次。灰塵還在，人笑了。","有人經過營養室，看到窗戶起霧了。外面並沒有下雨。","窗戶擦完了。抹布是乾的。","營養室的門關了十五分鐘。窗戶跟原來一樣髒。"]],
+[/^開分院大老闆看到保潔阿姨，.*$/,["開分院大老闆遠遠看到保潔阿姨，轉身就走錯廁所。","保潔阿姨只是看了大老闆一眼，他就開始翻皮夾。沒有人知道為什麼。","大老闆對保潔阿姨鞠了一個躬，說「月底前」。大家都當作沒聽到。"]],
+[/^(.+)和(.+)吵了一架，主題：便當與人生。$/,["{1}和{2}吵了一架。起因是一支筆，結論是人生。","{1}和{2}各自面向牆壁，站了五分鐘。","{1}和{2}大聲討論了一件小事，小到沒有人記得。","{1}和{2}互相說了「隨便你」。這句話從來不是隨便。"]],
+[/^(.+)和(.+)和好了，沒有人先道歉。$/,["{1}和{2}和好了。證據是兩杯同樣的飲料。","{1}和{2}又走在一起了，好像什麼都沒發生。","{1}和{2}同時說了對不起，然後為了誰先說又笑了。"]],
+[/^藥師打翻藥瓶，藥丸滾滿整層。$/,["藥丸在走廊上滾。藥師說，這叫「藥到」，等一下才會「病除」。","一顆藥丸從藥局滾到掛號大廳，沿路有人幫它加油。","藥師打翻藥瓶。全院趴在地上找了二十分鐘，還多找到三支筆。","滿地都是藥丸。保潔阿姨拿著掃把，沉默地看著藥師。"]],
+[/^今天是禮拜五，資訊大學長宣布：不更新。$/,["禮拜五。資訊大學長在機房門口貼上：「今天什麼都不要動。」","禮拜五的規矩：不更新、不上線、不說「應該沒問題」。","有人在禮拜五按了更新。大家為他默哀三秒。"]],
+[/^今天是假日。門診休息，急件沒有休息。$/,["假日。大廳的燈開了一半，急件開了全部。","今天放假的人在睡覺，沒放假的人在羨慕。","假日的醫院很安靜。（請不要把這句話唸出來。）"]]],
+FSAY={crash:["錯誤代碼：你猜。","正在恢復您未儲存的……沒有。","我只是需要休息。"],exam:["這份文件的日期，比你還老。","請說明這個「其他」。","我只是隨便看看。"],ceo:["大家都是自願留下來的吧？","我看到很多進步的空間。","年輕就是本錢，公司幫你用。"],wokfling:["我只是轉寄而已。","這不是我的問題，是我們的問題。","你比較熟，你處理。"],greentea:["我不知道耶，他說他要幫我。","哥哥你好厲害喔。","人家昨天也好忙，忙到睡著。"],tycoon:["再開一間，就會有人了。","先剪綵，其他的再說。","這塊地，風水很好。"],toady:["報告主管，我看到了！","主管說的都對。","我幫大家先答應了。"],printer:["請放入 A4。（已經放了 A4）","請洽詢服務人員。服務人員是你。","正在暖機，已暖三小時。"]};
+var _lg2=log;log=function(t,w,who){
+  for(var n=0;n<VARY.length;n++){var m=VARY[n][0].exec(t);if(m){var L=VARY[n][1].map(function(s){return s.replace("{1}",m[1]||"").replace("{2}",m[2]||"");}).concat([t]);t=_pt2(L);break;}}
+  for(var k in FSAY)if(FOES[k]&&t===FOES[k].n+"來了："+"「"+FOES[k].say+"」"){t=FOES[k].n+"來了：「"+_pt2([FOES[k].say].concat(FSAY[k]))+"」";break;}
+  return _lg2(t,w,who);};
+</script>
+<script>
+/* ===== 專屬對話：營養師 × 資訊大學長，以及配角怎麼「幫」這兩個人 ===== */
+/* 還沒交往也會說的 */
+var DI=[
+"diet:（忽然轉頭）三號攝影機，你有看到嗎？他又來了。|it:學姐，那邊是牆壁。|diet:三號攝影機都拍下來了。",
+"it:學姐，我只是多看妳一眼。|diet:變態。|it:……那我少看半眼？|diet:也不用。",
+"it:學姐，CPR 口訣是什麼？|diet:拉、拉、壓、灑！|it:那是滅火器。|diet:……反正都是救命。",
+"it:學姐今天很漂亮。|diet:是濾鏡太厲害。|it:可是這是本人。|diet:……那是燈光太厲害。",
+"it:學姐，妳真的好厲害。|diet:是濾鏡。|it:我又沒拍照。|diet:你眼睛的濾鏡。",
+"diet:學姐其實是美人魚。|it:難怪妳每次碰到水都……|diet:都怎樣？|it:都會漏電。",
+"diet:不要碰我，學姐會漏電。|it:（碰了一下）啊！|diet:……我都說了。",
+"diet:身為你的甲方，我要改需求。|it:第幾版了？|diet:最終版。|it:上次那個也叫最終版。",
+"it:甲方，這是今天的進度。|diet:太大了，縮小一點。|it:……這是便當。|diet:我三口組。",
+"it:學姐，妳吃這麼少？|diet:我三口組。|it:第三口比較大喔。|diet:那叫收尾。",
+"diet:燒仙草給你。|it:妳不吃嗎？|diet:仙草我吃了，花生米是你的。",
+"it:學姐，吃辣嗎？|diet:不吃。|it:微辣呢？|diet:微辣也是辣，微笨蛋也是笨蛋。",
+"diet:這個菜要軟的。|it:那水果呢？|diet:要脆的。|it:那人呢？|diet:……要坦率的。",
+"it:我覺得我今天很帥。|diet:你開心就好。|it:學姐也覺得嗎？|diet:你開心就好。",
+"it:學姐，我把鍵盤的字都背起來了！|diet:你開心就好。|it:妳怎麼不稱讚我？|diet:（拍拍頭）好了。",
+"it:學姐，我學會沖咖啡了。|diet:屁咧。|it:（遞上一杯）|diet:……（喝完）普通。明天再一杯。",
+"it:我假日去騎腳踏車，拍了一張照片。|diet:拍什麼？|it:夕陽。|diet:角落那個女生是誰？|it:……路人甲。|diet:變態。",
+"diet:你剛剛在看誰？|it:看公告。|diet:公告穿裙子？|it:……公告很有質感。",
+"it:我的桌上多了一隻公仔。|diet:好醜。|it:醜得很可愛對不對？|diet:……跟某人很像。",
+"it:（排好一排皮克敏）|diet:你在幹嘛？|it:點名。|diet:少一隻。|it:在妳窗台上，派駐。",
+"diet:哈——啾！|it:（遞衛生紙）|diet:謝……哈啾！|it:（遞整包）|diet:……你怎麼知道要帶整包？|it:妳都打三個。",
+"diet:（吸鼻子）我沒有哭，是過敏。|it:我知道。|diet:你也不要以為我感動。|it:我只是拿了口罩給妳。",
+"it:學姐，妳以前有戴牙套？|diet:你去哪裡看到的？！|it:員工證舊照片。|diet:刪掉。|it:已經護貝了。",
+"diet:我以前近視，都看不清楚人。|it:那妳第一次看到我的時候？|diet:很模糊，印象很好。|it:……後來呢？|diet:後來去矯正了。",
+"it:學姐怎麼來上班的？|diet:公車，轉捷運，再走路。|it:我載妳？|diet:腳踏車嗎？|it:後座有坐墊。",
+"diet:我今天看了一部電影。|it:好看嗎？|diet:男主角很安靜。|it:……妳是在暗示我嗎？|diet:你今天很吵。",
+"diet:假日晚上，鹹酥雞配啤酒。|it:營養師可以這樣吃嗎？|diet:下班以後，我是自由人。",
+"it:衛教單上寫「少油炸」。|diet:對。|it:妳手上那包是……？|diet:教材。",
+"it:客戶回饋第 422 筆：「你很吵」。|diet:你真的有在記？|it:有，還有按月份分類。|diet:……笨蛋。|it:第 423 筆。",
+"diet:值星帶戴好。|it:學姐，這是妳收到的。|diet:對，所以今天我值星，你先去倒垃圾。",
+"diet:（看著牆上的錦旗）「資深員工」……你是說我老？|it:是說妳資深。|diet:差在哪？|it:差在我會不會被打。",
+"it:學姐，我送的錦旗掛起來了？|diet:擋牆壁的洞。|it:洞在另一邊。|diet:……你很煩。",
+"diet:骨科和傳送大哥又一起吃飯了。|it:嗯。|diet:（拉椅子坐近）你先不要講話，我在看。|it:學姐，妳的筆記本畫了愛心。",
+"diet:你看，他幫他拉輪子。|it:那是推床。|diet:你不懂，這叫氛圍。",
+"it:學姐在看什麼書？|diet:BL。|it:什麼是 BL？|diet:……Blood Lab，檢驗科的。|it:封面是兩個男生耶。|diet:兩個醫檢師。",
+"it:學姐，要喝什麼？|diet:珍奶。|it:今天不是要講健康？|diet:珍珠是澱粉，我不愛澱粉。所以……去珍珠，加布丁。",
+"diet:你的電腦桌面好亂。|it:亂中有序。|diet:有一個資料夾叫「不要打開」。|it:不要打開。|diet:（打開）……都是我的菜單？|it:備份。"],
+/* 交往之後才有的 */
+DIC=[
+"diet:把銀行密碼交出來。|it:給了。|diet:還有薪水。|it:也給了。|diet:……你都不反抗嗎？",
+"diet:搶劫！|it:要什麼？|diet:劫財，不劫色。|it:我只剩色了。|diet:……那先欠著。",
+"it:薪水入帳了。|diet:我知道，我的手機也有通知。|it:……薪水強盜。|diet:這叫代管。",
+"diet:你今天看起來很緊張。|it:有嗎？|diet:自在放鬆。|it:（同手同腳）|diet:……再放鬆一點。",
+"it:學姐，在妳旁邊我都好自在。|diet:那你的腿為什麼在抖？|it:放鬆過頭。",
+"it:我算過了，極光旅費還差一點點。|diet:差多少？|it:剛好是我們這個月的鹹酥雞。|diet:……那先吃鹹酥雞。",
+"diet:假日想待在家。|it:好，我來煮咖啡。|diet:我來做菜。|it:那碗呢？|diet:薪水我管，碗你管。",
+"it:（偷拍）|diet:你又在拍。|it:攝影是興趣。|diet:給我看。……刪掉。……那張留著。",
+"diet:肩膀借我。|it:妳睏了？|diet:過敏，借你的外套擦鼻涕。|it:……（把外套遞過去）",
+"it:今天是第一天對不對？|diet:你怎麼知道？|it:妳剛剛罵我沒有押韻。|diet:（接過熱可可）……笨蛋。",
+"it:今天有人說我們很像。|diet:哪裡像？|it:都很會照顧妳。",
+"diet:你要是敢看別的女生——|it:我只是在看她的鞋子。|diet:三號攝影機，倒帶。",
+"it:學姐，我們聽同一首歌。|diet:一人一邊耳機。|it:妳那邊有聲音嗎？|diet:沒有，你的線壞了。……不要拿下來。",
+"diet:我做了便當。|it:有三層！|diet:最上面三口是我的。|it:下面呢？|diet:都是你的。",
+"it:我們走前後門，假裝不認識。|diet:好。|it:（三秒後）學姐妳的包包在我這。|diet:……你很不會演。",
+"diet:你開心就好。|it:妳也要開心。|diet:我有啊。|it:臉上沒有。|diet:在裡面。"];
+/* 配角來「幫忙」：每個人用自己的方式，越幫越忙 */
+var PAIRT={
+"doc-it":["it:醫師，如果很想一個人，要看哪一科？|doc:（半夢半醒，開始寫單子）一天三次，飯後抱。|it:……可以用健保嗎？|doc:自費。","doc:（閉著眼睛）你又來問感情。|it:妳怎麼知道？|doc:你每次來，影印機都沒有壞。","it:她今天只回我一個字。|doc:什麼字？|it:「嗯」。|doc:生命徵象穩定，繼續觀察。","doc:我建議你多休息，少傳訊息。|it:傳幾封算多？|doc:她回一封，你傳十一封。我看過你的手機。"],
+"diet-doc":["doc:他今天又來掛我的號。|diet:他怎麼了？|doc:他問「心跳很快」算不算急診。|diet:……你怎麼跟他說？|doc:我說，去營養室領藥。","diet:妳又喝第五杯咖啡。|doc:妳的窗台又多一隻公仔。|diet:……我們都不要說出去。","doc:妳臉很紅，有沒有發燒？|diet:沒有，剛剛有人修印表機。|doc:（寫病歷）對印表機過敏。"],
+"it-rock":["it:（講了十分鐘）……所以你覺得我該怎麼辦？|rock:鎚。|it:鎚？|rock:嗯。|it:（想了三天）","rock:（遞來一塊石膏）|it:這是什麼？|rock:練習。握手。|it:……它比我還緊張。","it:她生氣了，我要說什麼？|rock:……|it:不說話？|rock:（點頭）|it:可是你每次都不說話，他怎麼知道你在想什麼？|rock:輪子會停。","rock:你。對她。好。|it:我會的。|rock:（舉起鎚子）|it:我真的會！"],
+"diet-rock":["diet:你今天的便當，是兩人份。|rock:嗯。|diet:另一份給誰？|rock:……繞遠路的。|diet:（拿出筆記本）請繼續。","rock:（放下一個掛勾）|diet:幫我釘在這裡。|rock:（看了看窗戶，又看了看營養師）……好。|diet:你為什麼要看窗戶？","diet:你覺得他這個人怎麼樣？|rock:穩。|diet:穩重？|rock:站得穩。推不倒。|diet:……我有推過？"],
+"it-yellow":["yellow:我教你，要裝作順路。|it:怎麼裝？|yellow:先想好一個理由。|it:你每次的理由是什麼？|yellow:……順路。","it:你頭髮翹起來了。|yellow:她剛剛走過去。|it:那是心動？|yellow:是靜電！","yellow:告白要選對時間。|it:你選了嗎？|yellow:選了三年。|it:……那你教我什麼？|yellow:教你不要學我。"],
+"diet-yellow":["yellow:我剛好路過，順便說一下，大學長人不錯。|diet:他叫你來的？|yellow:沒有！他只給我一包綠色零食！|diet:（嘆氣）","diet:你什麼時候才要跟護理師說？|yellow:說什麼？|diet:你頭髮在冒火花。|yellow:……天氣乾。","yellow:你們最近來不來電？|diet:關你什麼事。|yellow:我專業的。"],
+"it-purple":["purple:上車，我載你去道歉。|it:不用，就在隔壁。|purple:隔壁在施工，我們繞一下。|it:……這裡是頂樓。","it:（躺在推床上練習）學姐，對不起，我昨天……|purple:太小聲，再來一圈。|it:這是第幾圈？|purple:第八圈。她在後面那張床上，聽完前七圈了。","purple:你要送她東西，我幫你送。|it:可以今天到嗎？|purple:看施工。|it:……就在二樓。"],
+"diet-purple":["purple:包裹。大學長寄的。|diet:他就坐在隔壁。|purple:他付了運費。|diet:……多少？|purple:一包綠色零食，走遠路加半包。","diet:骨科最近還好嗎？|purple:妳怎麼問我？|diet:（翻開筆記本）因為你知道。|purple:……他今天笑了一下。|diet:（尖叫）","purple:小姐，要去哪裡？|diet:我只是站在這裡。|purple:他在三樓，要不要順路？"],
+"it-psy":["psy:孩子最近好嗎？|it:……什麼孩子？|psy:（看著藥局的方向）他昨天跟我說「我爸不是我爸」。|it:他真的不是！|psy:嗯。否認期。","psy:你們溝通的時候，會看著對方嗎？|it:她都看三號攝影機。|psy:……有三個人？|it:是一台。","it:我想問，怎麼讓她開心？|psy:你問過她嗎？|it:她說「你開心就好」。|psy:（抄下來）這句，我要帶回去研究。"],
+"diet-psy":["psy:妳先生說妳壓力很大。|diet:他不是……他什麼時候來的？|psy:每週三，五十分鐘，都在講妳。|diet:……講什麼？|psy:保密。但是我用了兩盒面紙。","diet:妳是不是還以為藥師是……|psy:我不評論家庭結構。|diet:他三十歲了。|psy:在父母眼中，永遠是孩子。","psy:妳說「屁咧」的時候，是什麼感覺？|diet:……開心的感覺。|psy:（第十三種「嗯」）嗯。"],
+"rock-yellow":["yellow:你鎚子借我，我要修插座。|rock:……那不是修插座用的。|yellow:那你用它修什麼？|rock:氣氛。"],
+"psy-rock":["psy:……|rock:……|psy:你今天話很多。|rock:嗯。"],
+"doc-yellow":["yellow:妳要不要充電？|doc:好。|yellow:真的？|doc:我睡著了，你隨意。"],
+"psy-purple":["purple:妳的病人我送到了。|psy:我沒有叫推床。|purple:他自己躺上來的，說走不動人生。"],
+"doc-purple":["purple:醫師，上床。|doc:……你這句話要改。|purple:推床。|doc:好。五樓，繞遠一點，我睡一下。"],
+"diet-nurse":["nurse:學姐，妳幫我看這個便當可以吃嗎？|diet:誰做的？|nurse:有人「順路」放在護理站。|diet:（看了三秒）每一格都是妳愛吃的。|nurse:……好巧喔。"],
+"it-nurse":["nurse:大學長，電腦又不動了。|it:有重開機嗎？|nurse:有，我也重開過了。|it:妳？|nurse:我去廁所哭了三十秒。"],
+"cup-it":["cup:爸，零用錢。|it:我不是你爸。|cup:心理師說要面對。|it:……一百，不要再多了。","cup:你知道為什麼電腦不會感冒嗎？|it:因為有防火牆。|cup:……你怎麼知道？|it:我是資訊，而且這個你講過。"],
+"cup-diet":["cup:媽——|diet:（拿起湯勺）|cup:——媽啊，今天天氣真好。","diet:你的冷笑話有沒有熱量？|cup:零大卡。|diet:難怪沒有營養。"]};
+function pairTalk(x,y){var k=pk(x,y),di=k==="diet-it",L=di?isPair(x,y)?DI.concat(DIC):DI:PAIRT[k];if(!L||rnd()>(di?.62:.5))return null;
+  var old=1e9;L.forEach(function(t){old=Math.min(old,S.heard[hash(t)]||-99);});return S.day-old<14?null:_pt2(L);}
+</script>
+<script>
+/* ===== 窗戶破了、清桌面、那間的窗簾、全院月老 =====
+   S.brk 窗戶破掉的紀錄 {d 哪天破, glass 送過玻璃, psy 諮商過}；S.brkL 上次破的日子；S.peek 被圍觀的日子；S.dir 正在找人湊戲 */
+/* ---------- 擦窗戶：開場與收尾輪流 ---------- */
+var W1=["it:我們來擦窗戶吧！|diet:（害羞地點了點頭）討厭。",
+"it:學姐，今天的窗戶好像有點霧。|diet:外面又沒有起霧。|it:……裡面等一下會起。|diet:（打他一下）",
+"diet:你有沒有帶抹布？|it:我隨身帶著。|diet:……誰會隨身帶抹布。|it:準備好的人。",
+"it:（敲門）您好，窗戶清潔服務。|diet:我沒有叫。|it:我是主動服務。|diet:（把門關上）",
+"diet:我看窗戶，越看越不順眼。|it:（已經捲好袖子）|diet:我還沒說要擦！",
+"it:學姐，窗戶保養到期了。|diet:保固多久？|it:一天。|diet:……你們廠商很會做生意。",
+"it:我剛好有十五分鐘。|diet:我也剛好。|it:窗戶也剛好髒了。|diet:……自在放鬆。",
+"diet:身為甲方，我要驗收窗戶。|it:還沒擦耶。|diet:所以呢？|it:（立正）馬上施工。"],
+W2=[WINT2,
+"diet:隔壁的「褲房」，鑰匙在誰那裡？|it:（馬上按住褲頭）|diet:我問的是鑰匙。|it:……我以為妳問拉鍊。",
+"diet:（看著窗戶）還是很髒。|it:那明天再擦。|diet:「褲房」也排明天？|it:（抓著褲頭點頭）",
+"it:學姐，妳的頭髮有陽光的味道。|diet:是洗髮精。|it:那窗戶也有洗髮精的味道。|diet:……你整個人貼在上面，當然有。",
+"diet:三號攝影機沒有在拍吧？|it:我用便利貼貼起來了。|diet:……變態，準備得很周到。",
+"diet:（打噴嚏）哈——啾！|it:（不敢動）|diet:灰塵啦。|it:我知道，我只是怕一動，妳就跑掉。",
+"it:晚上要不要配鹹酥雞？|diet:還有啤酒。|it:（用力點頭）|diet:「褲房」明天再打掃，今天先吃飽。|it:（放開褲頭）好！",
+"it:學姐，妳會漏電。|diet:哪有。|it:我手麻了。|diet:那是你抱太久。|it:……那我換一隻手。"];
+WZA=WZA.concat(["x:你的鍵盤今天打得好慢。|it:我在精雕細琢。|x:你打了一個「嗯」，打了五分鐘。","x:你是不是長高了？|it:沒有，我扶著牆，所以站得比較直。","x:要不要喝蜆精？|it:……你怎麼會隨身帶蜆精？|x:團購的，大家都說你用得到。","x:你走路的聲音變了。|it:換鞋子。|x:以前是「喀、喀」，今天是「唰——唰——」。","x:你剛剛對椅子說謝謝。|it:它接住我了。","x:電梯門開了三次，你都沒有進來。|it:我在等我的腿。","x:你今天的外套穿反了。|it:這是新的資安規定。|x:內外防火牆？|it:……對。","x:你不是最怕爬樓梯嗎？|it:我今天也怕。|x:那你還抓著扶手微笑？"]);
+MEDT=MEDT.concat(["it:上次那種藥酒，有大瓶的嗎？|cup:有家庭號。|it:……就那個。|cup:你們家窗戶到底有幾扇？","it:（扶著櫃台）藥酒……|cup:窗戶自己怎麼不來領？|it:它走不動。|cup:（看著他的腿）我看得出來。","it:這個月藥酒還有額度嗎？|cup:你是連續處方。|it:可以領幾次？|cup:三次。不過我看你撐不到第三次。"]);
+var MEDB=["it:藥酒還有嗎？|cup:你們的窗戶不是破了？|it:……這次是桌面。|cup:（翻開病歷）好，新增一個部位。","it:我來領藥酒。|cup:窗戶都破了，你還來領藥酒？|it:桌子也需要保養。|cup:桌子是木頭的，你是肉做的。分開算。"];
+WQ1=WQ1.concat(["x:大學長，你今天修電腦怎麼是坐著修？|it:坐著比較專心。|y:電腦在天花板上耶。|diet:他怎麼了？|x:（看了營養師一眼）啊。|y:（也看了一眼）喔。|x:沒事，我們知道原因了。|y:保重喔。","x:你看他，眼睛都快閉起來了。|it:我在閉目養神。|y:你剛剛撞到門框。|diet:誰撞到門框？|x:（笑著後退）沒有沒有。|y:原因很清楚，我們先下班。|x:現在才下午。"]);
+WQ2=WQ2.concat(["diet:你剛才到底說了什麼？|it:我只說坐著比較專心。|diet:那她們為什麼跟我說「保重」？|it:……可能是天氣轉涼。|diet:你開心就好。|it:我沒有開心！我腿軟！|diet:小聲一點！","diet:她們在笑什麼？|it:笑我撞到門。|diet:那為什麼看著我笑？|it:因為……門是妳開的？|diet:（沉默三秒）三號攝影機，倒帶。"]);
+/* ---------- 清桌面：營養室右邊那張矮桌 ---------- */
+var D1=["it:學姐，妳的桌面好亂。|diet:亂又怎樣。|it:我是專業的，我來清。|diet:（看了一眼門口）……討厭。",
+"diet:資訊大學長，我的桌面跑不動了。|it:我馬上清！|diet:……我說的是這一張。|it:（捲起袖子）我說的也是。",
+"it:今天……清桌面嗎？|diet:（把門輕輕帶上）五分鐘。|it:我清得很仔細，要十五分鐘。",
+"diet:這張桌子，是不是該清一下了？|it:（已經站在桌子旁邊）|diet:你什麼時候走過來的？",
+"it:甲方，桌面清理服務到了。|diet:我有下單嗎？|it:妳剛剛看了我三秒。|diet:……那叫瞪。"],
+/* [標題, 台詞, 反轉的那句出現時要做什麼] */
+D2=[["終於可以拖地了","diet:（坐在桌上，耳朵紅紅的）你……你要做什麼？|it:學姐，妳坐好，腳抬高。|diet:（閉上眼睛）……嗯。|it:好，我終於可以拖地了。|diet:……|diet:（慢慢拿起湯勺）","拖地"],
+["我去打掃褲房","diet:（抓著他的袖子，不敢看他）門……有關嗎？|it:關了。|diet:那……燈呢？|it:開著就好。學姐妳在這邊等我，我去打掃隔壁的褲房。|diet:你給我回來！","褲房"],
+["明天全院的菜單","diet:（小小聲）你剛剛掃到地上的，是什麼？|it:（靠近）不重要。|diet:（更小聲）是明天全院的菜單。|it:……|it:我撿。","菜單"],
+["財產盤點","diet:（臉好燙）你不要一直看我……|it:學姐，不要動。|diet:……好。|it:（拿出標籤機）嗶。營養室桌子一張，盤點完成。|diet:屁咧！你抱我上來就為了貼標籤？！|it:妳剛剛坐在椅子上，擋到標籤了。","嗶！"],
+["網路孔在後面","diet:（低著頭，玩他的識別證）你心跳好大聲……|it:因為網路孔在桌子後面，我彎腰彎太久。|diet:……所以你把我抱上來？|it:妳的腳擋到插座了。|diet:你今天很吵。","插好了"],
+["把密碼交出來","diet:（手抵著他的胸口）把銀行密碼交出來。|it:上個月交過了。|diet:薪水呢？|it:也交過了。|diet:……那你還剩什麼？|it:剩我。|diet:（臉紅）……先放著，我晚點清點。","搶劫"],
+["三號攝影機在哪裡","diet:（忽然轉頭，遮住臉）三號攝影機，不要拍！|it:學姐，這裡沒有攝影機。|diet:變態。|it:我什麼都還沒做！|diet:……「還沒」？|it:（同手同腳）我、我去清鍵盤。","還沒？"],
+["百分之九十九","diet:（閉著眼睛）……好了嗎？|it:再等一下，百分之九十九了。|diet:（睜開一隻眼）什麼東西百分之九十九？|it:妳的電腦在更新。我怕妳的腳踢到主機。|diet:……笨蛋。|it:客戶回饋第 424 筆。","更新中"],
+["美人魚會漏電","it:學姐坐在這裡，好像美人魚。|diet:（害羞地撥頭髮）學姐本來就是美人魚。|it:聽說會漏電？|diet:（伸出一根手指）你試試看。|it:（啪！頭髮整個豎起來）……真的會。","啪！"],
+["沒有開濾鏡","it:學姐，妳今天好漂亮。|diet:（臉紅）是濾鏡太厲害。|it:現在沒有開濾鏡。|diet:……那、那你看清楚一點。|it:可是我眼鏡剛剛跟便當一起掃到地上了。|diet:你下去撿。","眼鏡呢"],
+["甲方的需求","diet:（手指點點他）身為甲方，我有一個需求。|it:（立正）請說。|diet:……靠近一點。|it:（靠近）|diet:再近一點。|it:（再靠近）|diet:桌子背面也要擦，那裡有飯粒。","驗收"],
+["哈啾","diet:（慢慢靠過來）……|it:（慢慢靠過去）……|diet:哈——|it:……哈？|diet:哈啾！|it:（滿臉）|diet:灰塵啦！這張桌子你多久沒清了！","哈啾！"],
+["拉拉壓灑","diet:（小小聲）我……好像有點喘不過氣。|it:學姐不要怕！我會急救！拉、拉、壓、灑！|diet:……那是滅火器。|it:妳的臉那麼紅，我以為著火了。|diet:（遮住臉）你真的很煩。","滅火！"],
+["三口組","it:學姐，眼睛閉起來。|diet:（乖乖閉上）……嗯。|it:嘴巴張開，啊——|diet:（吃下去）……滷蛋？|it:妳中午沒吃飯。還有兩口。|diet:……我是三口組，你算得很準。","啊——"],
+["走廊比較好看","diet:（忽然抓住他的手）噓，等一下！|it:有人來了？|diet:骨科和傳送大哥站在走廊……他們靠得好近！|it:學姐，現在是我們在清桌面。|diet:你開心就好。（從門縫繼續看）","噓！"],
+["資深員工","it:學姐，妳坐在桌上，好有氣勢。|diet:（抬起下巴，耳朵還是紅的）當然，我是資深員工。|it:（拿出值星帶，幫她戴上）|diet:……你抱我上來，就為了頒獎？|it:錦旗要掛在妳後面，比較好拍照。","頒獎"],
+["電腦桌面","diet:（低著頭）你……輕一點喔。|it:好。|a3:大學長，你在清桌面喔？我的桌面也好亂，可以順便嗎？|it:……|diet:……|it:我們說的，就是電腦桌面。|a3:可是電腦沒有開耶。","有人！"]];
+/* ---------- 骨科打破窗戶 ---------- */
+var BK0="diet:骨科醫師，麻煩你了，掛勾釘這裡就好。|rock:嗯。|diet:往左一點……再左一點……|rock:（舉起鎚子）|diet:等一下，那邊是窗——",
+BK1=["rock:……手滑。|diet:你不是全院最穩的手嗎？！|rock:……嗯。|diet:掛勾呢？|rock:（指著完好無缺的掛勾）很牢。","rock:……手滑。|diet:又手滑？！|rock:嗯。|diet:你每次手滑，都滑在同一扇窗戶。|rock:（默默貼上紙板）"],
+/* 每次想擦窗戶時的開場 */
+BN=["it:我們來擦窗戶吧！|diet:（指著紙板）被骨科醫師打破了，目前無法擦窗戶。","it:學姐，窗——|diet:破了。骨科打破的。|it:……還沒好喔？|diet:公告寫「暫停擦拭」。","it:（拿著抹布站在門口）|diet:看公告。|it:「本窗戶由骨科醫師處理中」……他要處理多久？|diet:石膏要四到六週。","it:今天窗戶修好了嗎？|diet:（搖頭）骨科醫師幫它打了石膏。|it:窗戶打石膏？！"],
+BNO=["it:那……我們看風景。|diet:那是紙板。|it:紙板的紋路很有層次。|diet:……你真的很努力。","it:那我們今天……就坐著？|diet:嗯，坐著。|it:（把椅子拉近五公分）|diet:（沒有說話，也沒有把椅子拉開）","it:那今天不擦了。|diet:嗯。|it:我的腿說謝謝。|diet:你的手在說可惜。","diet:那你幫我做別的事。|it:（眼睛發亮）什麼事？|diet:剝蒜頭。|it:……幾顆？|diet:全院的。"],
+BMO=["it:那……我們去極光擦？|diet:（看了看走廊）……一前一後走。|it:我先走，三分鐘後妳再出來。|diet:我只等得了兩分鐘。","it:極光的窗戶比較大。|diet:你怎麼知道？|it:我看過平面圖。|diet:……變態。（拿起外套）","it:「那間」的窗戶沒有破。|diet:（假裝看衛教單）喔。|it:……|diet:你還站著幹嘛，帶路。"],
+BDE=["it:那……我們清桌面吧。|diet:（看了看那張桌子）……討厭。|it:妳的討厭，今天有兩種意思。","diet:窗戶壞了，桌子沒有壞。|it:（已經捲好袖子）|diet:我還沒說完！","it:窗戶不能擦，桌面總可以清吧？|diet:……你真的很會舉一反三。"],
+BGL="purple:玻璃來了！小心，很大一片！|diet:……玻璃呢？|purple:（低頭看著空空的框）……剛剛還在。|diet:你走哪一條路？|purple:近的那條在施工，我繞了五樓、頂樓和停車場。|diet:玻璃掉在哪一層？|purple:我用聽的……應該是每一層。",
+BPS="psy:我聽說，你們家的窗戶破了。|diet:是骨科打破的。|psy:（遞面紙）嗯。很多家庭，都是從一扇窗開始的。|it:真的是骨科。|psy:孩子有看到嗎？|diet:什麼孩子？|psy:（溫柔地看向藥局的方向）他今天講了七個冷笑話，那是求救。",
+BFX="aunt:等你們修，等到明年。（三分鐘裝好了）|diet:阿姨，妳好厲害！|aunt:順便幫你們擦過了，一點髒污都沒有。|it:……一點，都沒有？|aunt:對啊，乾淨到像沒有玻璃。你那是什麼臉？|it:（全院最悲傷的臉）沒有，謝謝阿姨。",
+BDOC=["it:（小小聲）學姐，女醫師睡在窗戶旁邊。|diet:（小小聲）值了三天班，不要吵她。|it:（小小聲）那我們……小聲擦？|doc:（眼睛沒有睜開）左邊那塊，沒有擦到。|it:……|diet:……"];
+/* ---------- 那間的窗戶 ---------- */
+var MO_WIN=[["pk1","最怕空氣突然安靜","老闆:要哪一間？|it:「那間」。|老闆:喔，「那間」。（鑰匙早就放在桌上了）|{in}it:學姐妳看，這裡的窗戶比較大。|diet:（拿著抹布，臉紅紅的）……討厭。|{heart}it:那我把窗簾拉開囉。|{s1}!:刷——|{s0}{peek}_:窗外，站滿了人。|_:骨科醫師拿著鎚子。傳送大哥推著床。保潔阿姨站在梯子上。|_:…………|rock:……嗯。|_:…………|purple:我們……剛好路過。|aunt:（拍拍梯子）三樓剛好路過。|diet:（默默把窗簾拉回去）|{unpeek}!:刷——|{out}it:……他們什麼都沒說。|diet:這樣才可怕。",0],
+["pk2","窗簾後面","{in}it:這間的窗戶，我來擦。|diet:（害羞地拉住窗簾）你擦輕一點……|{heart}it:好，拉開囉。|!:刷——|_:窗簾後面，是一面牆。|it:……|diet:……|diet:你看過平面圖？|it:平面圖是去年的。|{out}diet:牆也很髒，你擦。",0],
+["pk3","阿姨擦外面","{in}{heart}it:（從後面靠過來）學姐……|diet:（閉上眼睛）嗯……|{kick}!:嘰——嘰——|diet:什麼聲音？|it:……窗外有人。|保潔阿姨:（在窗外擦玻璃）沒事，你們擦裡面，我擦外面。|{out}_:那是極光最乾淨的一扇窗。",0]],
+AWK=["x:……|it:……|y:……|diet:你們怎麼突然都不講話？|x:今天天氣真好。|y:對，天氣真好。|it:{wx}|x:……很有氣質的天氣。|diet:（拉著他往外走）我們走。","x:欸，你們昨——|y:（踩了他一腳）|x:——昨天的天氣真好。|it:{wx}|y:所以今天也很好。|diet:……|x:（看天花板）這個天花板也很好。"],
+PKT=["x:你昨天……|me:昨天怎樣？|x:沒有，昨天天氣很好。|me:……","me:早。|x:（突然開始整理空的資料夾）早！|me:裡面沒有東西耶。|x:我在整理空氣。","me:你們剛剛在聊什麼？|x:（全體喝水）|me:你的杯子是空的。|x:……我在練習。","x:我什麼都沒看到喔。|me:我又沒問。|x:對，所以我先說。","me:我覺得大家今天怪怪的。|x:哪有。我們本來就這麼安靜。|me:你們從來沒有安靜過。","x:（遞眼藥水）|me:這要幹嘛？|x:給我自己用的。昨天看太久……看公文。"];
+/* ---------- 全院月老：紅色延長線 ---------- */
+var YU1=["yellow:聽說你們兩個，最近不來電？|a:誰說的。|yellow:我來幫你們來電一下。（拿出一條紅色延長線）|b:……這是紅線？|yellow:紅線太細，這條比較耐用，十五安培。","yellow:（抖開紅色延長線）兩位，請各拿一端。|a:為什麼？|yellow:月老規定的。|b:哪一個月老？|yellow:有電工執照的那個。","yellow:你們的感情，接觸不良。|a:……你是來修什麼的？|yellow:修緣分。來，插頭給你，插座給他。|b:我們是延長線嗎？"],
+YUOK=["!|a:啊！|b:啊！|a:……你的頭髮。|b:你的也是。|a:（忍不住笑出來）|yellow:來電了！保固三個月。","!|a:（頭髮整個豎起來）|b:噗。|a:你笑什麼，你也一樣！|b:好啦，是我不對。|a:……我也是。|yellow:電壓正常，我先走，我順路。"],
+YUBAD=["a:沒有感覺耶。|b:我也沒有。|yellow:奇怪，我把電開大一點。|a:等一下——","a:沒有反應。|yellow:可能是總開關的問題。|b:不要碰總開關。|yellow:我就碰一下——"],
+YUN=["nurse:你對別人的感情，真的很熱心耶。|yellow:月老嘛。|nurse:那你自己呢？|yellow:……我？|nurse:你那條紅線的另一頭，插在哪裡？|yellow:（頭髮瞬間豎起來）我、我只是順路！"];
+function fillAB(t,a,b){return t.replace(/(^|\|)a:/g,"$1"+a+":").replace(/(^|\|)b:/g,"$1"+b+":");}
+/* ---------- 收藏、成就、卡拉OK與小黑屋的新段子、店家台詞 ---------- */
+var BKSC=[["desk","diet-it",0,"清桌面",D1[0]+"|"+D2[0][1]],["bk0","diet-rock",0,"手滑",BK0+"|"+BK1[0]],["bkgl","diet-purple",0,"只剩下框",BGL],["bkps","diet-psy",0,"從一扇窗開始",BPS],["bkfx","aunt-it",0,"一點髒污都沒有",BFX],["bkdoc","diet-it",0,"左邊沒有擦到",BDOC[0]],["awk","diet-it",0,"今天天氣真好",AWK[0].replace(/x:/g,"nurse:").replace(/y:/g,"pink:").replace("{wx}","外面在下大雨。")],["yue","yellow-it",0,"紅色延長線",fillAB(YU1[0]+"|"+YUOK[0].slice(2),"diet","it")]].concat(MO_WIN.map(function(s){return[s[0],"diet-it",0,s[1],moText(s[2],"diet","it")];}));
+var _bbk=buildAlbum;buildAlbum=function(){_bbk();ALBUM=ALBUM.concat(BKSC);};
+ACH.push(["desk","桌面淨空","桌子清得很乾淨，心裡有點亂。","第一次清桌面"],["brk","手滑","全院最穩的手，也會手滑。大概。","骨科醫師打破營養室的窗戶"],["peek","空氣突然安靜","大家好像都知道了，但是沒有人說。","拉開「那間」的窗簾"],["yue","紅色延長線","十五安培的緣分。","電擊技術員幫忙來電"]);
+COMBOS.push(
+["kt6","diet-it",0,"合唱的默契","a:我們合唱，你唱高音。|b:好。|a:（開唱）|b:（開唱）|c:……你們唱的是不同首。|a:難怪這麼有層次。"],
+["kt7","diet-it",0,"點餐比點歌快","a:誰要唱下一首？|b:先點炸物。|a:我問的是歌。|c:我點了三份薯條。|b:這首我會唱。"],
+["kt8","diet-it",0,"間奏","a:這首歌的間奏好長。|b:剛好可以請假。|c:（接起電話）喂？我在開會，對，有音樂，是……情境會議。"],
+["kt9","diet-it",0,"評分機","a:機器說我只有五十九分。|b:機器太嚴格了。|c:跟評鑑委員用同一台。|a:那可以補件嗎？"],
+["kt10","diet-it",0,"回音","a:（對著麥克風）準時下班～|c:（回音）下班～下班～下班～|b:再喊一次，好好聽。"],
+["kt11","diet-it",0,"包廂續時","a:時間到了。|b:續一小時。|c:明天早班。|a:那續半小時。|b:我們上次也這樣，續到看見日出。"],
+["dk5","diet-it",0,"影子","a:關燈以後，影子去哪了？|b:也下班了。|c:那為什麼我們還在？"],
+["dk6","diet-it",0,"開關在哪裡","a:誰去開燈？|b:你離開關最近。|a:我摸到的是一張臉。|c:……是我。"],
+["dk7","diet-it",0,"最安靜的地方","a:好安靜。|b:（手機震動）|a:誰的？|c:不要接，接了這裡就變成辦公室。"],
+["dk8","diet-it",0,"鬼故事接龍","a:從前有一間醫院。|b:人力很充足。|c:（尖叫）|a:我還沒講到鬼！|c:這已經是最恐怖的部分了。"]);
+buildAlbum();
+MIX.npc_lunch.forEach(function(T){T.r=T.r.map(function(r){return r.replace(/^在。你先拿著/,"來，你先拿著");});T.o=T.o.filter(function(o){return o.indexOf("老闆今天在嗎")<0;});});
+MIX.npc_lunch.push({o:["阿姨，我今天好累。","阿姨，今天的湯好香。","阿姨，我肚子好餓。"],r:["坐下，先喝湯，其他的等一下再說。","來，這碗是滿的，那碗也是你的。","你瘦了。不准說沒有。"],c:["阿姨，碗好重。","（眼眶紅紅地喝湯）","我吃完了，可以抱一下嗎？"]},{o:["阿姨，可以不要蔥嗎？","阿姨，飯可以多一點嗎？","阿姨，今天推薦什麼？"],r:["可以，阿姨幫你挑。","你說了算，老闆說了不算。","推薦你多來。"],c:["妳是全院對我最好的人。","這一餐，抵得過三場會議。","（偷偷擦眼淚，說是洋蔥）"]});
+if(MIX.npc_mgr)MIX.npc_mgr.push({o:["店長，今天的豆子不一樣？","店長，你怎麼都不笑？","店長，這杯叫什麼名字？"],r:["一樣。是你的心情不一樣。","我有在笑，在裡面。","還沒取名。先喝。"],c:["……好苦，可是好舒服。","（安靜地坐了五分鐘）","我可以在這裡坐到下班嗎？"]});
+if(MIX.npc_maid)MIX.npc_maid.push({o:["今天有什麼新品？","妳怎麼每天都這麼有精神？","我可以坐窗邊嗎？"],r:["有！叫「準時下班」，賣完了。","因為我還沒開始上正職！","可以！那個位子我幫你留三天了。"],c:["……妳好會說話。","那我明天再來。","妳這樣我會捨不得走。"]});
+if(MIX.npc_uncle)MIX.npc_uncle.push({o:["阿伯，生意好嗎？","阿伯，有賣靈感嗎？","阿伯，你在這裡多久了？"],r:["賣最好的是巧克力，第二名是嘆氣。","從這棟樓只有三層的時候。","有，後面架上，過期了。"],c:["給我兩個。","阿伯，你一定看過很多人。","那我改買泡麵。"]});
+more("love",["a:我們是不是露餡了？|b:怎麼說？|a:打飯阿姨給我們同一個盤子。","a:護理站的白板上，有人畫了愛心。|b:那是心電圖。|a:心電圖裡面不會寫我們的名字。","a:我剛剛不小心叫你的小名。|b:在哪裡？|a:全院廣播。","a:藥師剛剛跟我說「恭喜」。|b:你怎麼回？|a:我說「同喜」。|b:……完蛋了。","a:大家是怎麼知道的？|b:可能是你的臉。|a:我的臉又沒有說話。|b:它用廣播的。","a:我們要不要乾脆承認？|b:好。你去說。|a:……我們再演一下好了。"]);
+/* ---------- 共用：找人湊齊、演完、收藏 ---------- */
+function keep(id,pair,ti,t){wSee(id,pair,ti,t);}
+/* 記一次「擦窗戶類」的活動：擦窗戶和清桌面合併計算 */
+function dirFree(L){return L.every(function(i){return!A[i].out;});}
+function dirGo(d){S.dir=Object.assign({t:0,exp:S.min+150,k:0},d);}
+var _wHold=wHold;wHold=function(i){return _wHold(i)||!!S.dir&&S.dir.who.indexOf(i)>=0;};
+function dirStep(rt){if(S.over||S.win||S.ev||S.cf||S.duel||S.myst||S.dark||S.rage||S.quiet||S.ct&&!S.ct.end)return;var D=S.dir,cu=isPair("diet","it"),m=S.min;
+  if(D){if(m>D.exp||!dirFree(D.who)){S.dir=null;return;}D.k-=rt;if(D.k>0)return;D.k=.6;
+    /* 一直走不開的人（例如在旅館），就先取消，之後再約 */
+    var h=D.who.map(function(i){return wGo(i,D.room);});if(h.every(Boolean)){S.dir=null;S.met.dt=m;S.met.dn=(S.met.dn||0)+1;D.play();}return;}
+  S.dc=(S.dc||0)-rt;if(S.dc>0)return;S.dc=1.5;
+  if((S.met.dn||0)>=4||S.met.dt&&m-S.met.dt<45||m<520||m>1150||winTired()&&S.wn&&(S.wn.med<2||S.wn.wq<2)&&m<1000)return;
+  if(S.fesMain&&fesC()&&m>fesC().at-170)return;
+  var B=S.brk,ok=function(){return[].every.call(arguments,function(i){return wOk(i);});};
+  /* 被圍觀的隔天：大家自然得很不自然 */
+  if(S.peek>0&&S.peek===S.day-1&&!S.met.awk&&ok("it","diet")){var P=["nurse","pink","cup","yellow","sw","purple","ice"].filter(wOk).sort(function(){return rnd()-.5;}).slice(0,2);if(P.length>1){S.met.awk=1;return dirGo({who:["it","diet"].concat(P),room:"nurse",play:function(){awkPlay(P[0],P[1]);}});}}
+  if(cu&&B){
+    if(!B.glass&&S.day>B.d&&ok("purple","diet")){B.glass=1;return dirGo({who:["purple","diet"],room:"diet",play:function(){simple("bkgl","purple","diet",BGL,"只剩下框","diet-purple");}});}
+    if(!B.psy&&(S.day>B.d||m>B.m+90)&&ok("psy","diet","it")){B.psy=1;return dirGo({who:["psy","diet","it"],room:"diet",play:function(){simple("bkps","psy","diet",BPS,"從一扇窗開始","diet-psy",["it"]);}});}
+    if(S.day>=B.d+2&&m>760&&ok("aunt","it","diet")&&!S.met.fx){S.met.fx=1;return dirGo({who:["aunt","it","diet"],room:"diet",play:function(){simple("bkfx","aunt","it",BFX,"一點髒污都沒有","aunt-it",["diet"],function(){S.brk=null;S.met.win=1;log("營養室的窗戶修好了。消息傳得很快，門口突然多了六個「路過」的人。資訊大學長說：「……今天不擦。」",6,["it","aunt"]);});}});}}
+  /* 窗戶破了的期間，兩個人還是會習慣性地湊到營養室 */
+  if(cu&&B&&!S.met.rt&&!S.met.win&&m>560&&m<1020&&m>(S.day===B.d?B.m+60:0)&&ok("it","diet"))return dirGo({who:["it","diet"],room:"diet",play:brkRoute});
+  /* 骨科來釘掛勾 */
+  if(cu&&!B&&S.seen.win&&S.day>S.seen.win&&m<900&&!S.met.bt){S.met.bt=1;if(S.brkL?S.day-S.brkL>8&&rnd()<.3:1){S.met.bt=0;if(ok("rock","diet")){S.met.bt=1;return dirGo({who:["rock","diet"],room:"diet",play:brkPlay});}}}
+  /* 月老：先找吵架的，再找不太熱的 */
+  if(!S.met.yue&&m>600&&S.day-(S.yueL||-9)>(S.seen.yue?5:1)&&ok("yellow")){var K=Object.keys(S.grud).filter(function(k){var q=k.split("-");return q.length===2&&q.indexOf("yellow")<0&&wOk(q[0])&&wOk(q[1])&&!quiet(q[0],q[1]);}),tg=K.indexOf("diet-it")>=0?"diet-it":"";
+    if(!tg&&!cu&&aff2("diet","it")<62&&S.day>1&&ok("it","diet")&&rnd()<.02)tg="diet-it";if(!tg&&K.length&&rnd()<.015)tg=pick(K);
+    if(tg){S.met.yue=1;S.yueL=S.day;var q=tg.split("-"),x=rnd(),kd=!S.seen.yue?"ok":x<.5?"ok":x<.7?"bad":"n",W=["yellow"].concat(q);if(kd==="n"&&q.indexOf("nurse")<0&&wOk("nurse"))W.push("nurse");else if(kd==="n")kd="ok";return dirGo({who:W,room:roomIdOf(A[q[0]])&&ROOMS[roomIdOf(A[q[0]])].f<6&&!ROOMS[roomIdOf(A[q[0]])].stair?roomIdOf(A[q[0]]):"yellow",play:function(){yuePlay(q[0],q[1],kd);}});}}
+  /* 女醫師在窗邊睡著 */
+  if(cu&&!B&&S.seen.desk&&!S.met.ds&&m<800){S.met.ds=1;if(rnd()<.14&&ok("doc","it","diet"))return dirGo({who:["it","diet","doc"],room:"diet",play:function(){S.met.win=1;simple("bkdoc","it","diet",BDOC[0],"左邊沒有擦到","diet-it",["doc"],function(){A.doc.energy=clamp(A.doc.energy+25,0,100);log("營養室今天擦得特別小聲。女醫師睡得很好。",4,["doc","diet","it"]);});}});}}
+function simple(id,x,y,t,ti,pr,th,end){focusOn(x,14);startConv(x,y,t,{title:ti,fes:1,third:th,end:function(){keep(id,pr,ti,t);addAff(x,y,3);if(end)end();}});}
+/* 打破窗戶 */
+function brkPlay(){var t2=S.seen.bk0?BK1[1]:BK1[0];focusOn("diet",18);startConv("diet","rock",BK0,{title:"手滑",fes:1,end:function(){
+  S.brk={d:S.day,m:S.min,glass:0,psy:0};S.brkL=S.day;sfx("boom");fx(ROOMS.diet.x+26,fy(2)-46,"哐啷——！","#ffe27a",1);log("石膏室的骨科醫師到營養室釘掛勾。掛勾沒事，窗戶沒了。",6,["rock","diet"]);ach("brk");
+  startConv("rock","diet",t2,{title:"手滑",fes:1,end:function(){keep("bk0","diet-rock","手滑",BK0+"|"+t2);S.tale.push({m:S.min|0,t:"窗戶貼上紙板，旁邊的公告寫著：「本窗戶由骨科醫師處理中，暫停擦拭。」沒有人問他是不是故意的。",w:["rock"]});A.rock.think="……嗯。";}});}});}
+/* 想擦卻不能擦：三條路 */
+function brkRoute(){S.met.win=1;var L=["no","mo","de"].filter(function(r){return r!=="mo"||moOk()&&moWho("it")&&moWho("diet");}).sort(function(p,q){return(S.seen["r"+p]||0)-(S.seen["r"+q]||0)||rnd()-.5;}),r=!S.seen.rno&&!S.seen.rmo&&!S.seen.rde?pick(L):rnd()<.7?L[0]:pick(L),o=_pt2(BN),p=_pt2(r==="no"?BNO:r==="mo"?BMO:BDE);
+  S.seen["r"+r]=S.day;focusOn("diet",16);startConv("it","diet",o+"|"+p,{title:"目前無法擦窗戶",love:1,end:function(){addAff("diet","it",3);S.met.rt=S.min;
+    if(r==="mo"){if(!winGo())log("兩個人走到門口，急件來了。窗戶的事，改天再說。",3,["diet","it"]);}
+    else if(r==="de")deskStart(1);
+    else S.tale.push({m:S.min|0,t:"今天的窗戶沒有擦。兩個人對著紙板，坐了十五分鐘。",w:["diet","it"]});}});}
+/* 去「那間」擦窗戶 */
+function winGo(){var s=!S.seen.pk1?MO_WIN[0]:MO_WIN.slice().sort(function(p,q){return(S.seen[p[0]]||0)-(S.seen[q[0]]||0);})[0];moStart("it","diet");if(!S.mo)return false;S.mo.preset={k:s[0],ti:s[1],t:s[2]};return true;}
+var _mtg=moTag;moTag=function(M,g){if(g==="peek"){M.peek=.01;M.hush=1;sfx("slip");return;}if(g==="unpeek"){M.peek=0;M.hush=0;return;}_mtg(M,g);};
+var _mst=moStep;moStep=function(rt){if(S.mo&&S.mo.peek)S.mo.peek+=rt;_mst(rt);};
+var _mend=moEnd;moEnd=function(c){var k=S.mo&&S.mo.st>0&&S.mo.k;_mend(c);if(k==="pk1"){S.peek=S.day;ach("peek");log("大家從極光回來，走得很整齊，沒有人說話。",5,[]);}if(/^pk/.test(k||"")){wnAdd("那間的窗戶");}};
+/* ---------- 清桌面的流程 ---------- */
+function deskStart(br){if(S.win||S.over)return false;var d=A.diet,t=A.it;if(roomIdOf(d)!=="diet"||roomIdOf(t)!=="diet"||cfBusy(d)||cfBusy(t))return false;var L=D2.filter(function(q){return q[1].indexOf("a3:")<0;}),least=1e9,B=[],e;
+  L.forEach(function(q){var v=S.heard[hash(q[1])]||-1;if(v<least){least=v;B=[q];}else if(v===least)B.push(q);});e=pick(B);
+  /* 有人推門進來：要剛好有人走得開 */
+  var z=["nurse","pink","yellow","sw"].filter(function(i){return wOk(i);});if(z.length&&S.seen.desk&&rnd()<.12){var c=pick(z),q=D2[D2.length-1];e=[q[0],q[1].replace(/a3:/g,c+":"),q[2],c];}
+  heard(e[1]);S.met.win=1;S.win={desk:1,st:br?1:0,t:0,e:e,up:0,o:br?"":_pt2(D1)};
+  if(!br)startConv("it","diet",S.win.o,{title:"清桌面",love:1,end:function(){if(S.win){S.win.st=1;S.win.t=0;}}});return true;}
+function deskStep(rt){var W=S.win,d=A.diet,t=A.it,X=ROOMS.diet.x;W.t+=rt;focusOn("diet",3);if(W.st===0)return;
+  if(d.out||t.out||S.ev||S.duel){S.win=null;[d,t].forEach(function(a){if(a.act&&a.act.k==="window")a.act=null;});return;}
+  if(W.st<5)[d,t].forEach(function(a){a.path=[];if(!a.act||a.act.k!=="window")a.act={k:"window",dur:1e6,t:0,on:true};});
+  /* 其他人識相地離開 */
+  if(W.st<4&&!W.e[3])inRoom("diet").forEach(function(i){var q=A[i];if(i!=="diet"&&i!=="it"&&!q.npc&&!cfBusy(q)&&!q.path.length&&wOk(i))goPost(i);});
+  if(W.st===1){var ok=0;[[t,X+40],[d,X+30]].forEach(function(q){var a=q[0],v=q[1]-a.x;if(Math.abs(v)<1){a.x=q[1];a.pose="stand";a.dir=1;ok++;}else{a.dir=v<0?-1:1;a.pose="walk";a.x+=a.dir*Math.min(Math.abs(v),24*rt);}});if(ok===2&&W.t>.8){W.st=2;W.t=0;sfx("hit");fx(X+67,fy(2)-30,"唰——！","#ffe27a",1);}}
+  /* 桌上的東西飛出去 */
+  else if(W.st===2){t.pose="work";if(W.t>1.3){W.st=3;W.t=0;sfx("pop");deskDone();}}
+  /* 抱上桌：營養師害羞 */
+  else if(W.st===3){var k=clamp(W.t/1.1,0,1);d.x=X+30+(66-30)*k;W.up=Math.sin(k*Math.PI/2)*13+Math.sin(k*Math.PI)*7;t.pose="stand";t.dir=1;t.x=X+46;d.dir=-1;d.pose=k<1?"happy":"sit";
+    if(W.t>3.4&&!W.say){W.say=1;startConv("diet","it",W.e[1],{title:"清桌面："+W.e[0],love:1,stay:1,third:W.e[3]?[W.e[3]]:undefined,end:function(){if(S.win){S.win.st=4;S.win.t=0;}}});}
+    /* 反轉那一句 */
+    var c=t.conv;if(W.say&&c&&!W.tw&&c.i>=c.lines.length-2){W.tw=1;fx(t.x,manY(t)-50,W.e[2],"#ffe27a",1);sfx("hit");}}
+  else if(W.st===4){W.up=Math.max(0,W.up-rt*16);d.pose="stand";d.x=Math.min(X+70,d.x);if(W.t>1.2){W.up=0;
+    var nx=W.e[0],full=(W.o?W.o+"|":"")+W.e[1];S.win=null;[d,t].forEach(function(a){a.act=null;a.happy=3;});keep("desk","diet-it","清桌面",full);deskAfter(nx);}}}
+function deskDone(){var f=!S.ach.desk;addAff("diet","it",6);["diet","it"].forEach(function(i){A[i].sanity=clamp(A[i].sanity+18,0,100);});S.tale.push({m:S.min|0,t:_pt2(["資訊大學長手一揮，桌上的東西全部掃到地上，然後把營養師抱到桌上。她低著頭，耳朵紅得像號碼燈。","唰的一聲，桌面空了。下一秒，營養師坐在桌上，兩隻腳晃呀晃，不敢看他。","桌子清得很乾淨。營養師坐在上面，把臉埋進袖子裡。"]),w:["diet","it"]});if(f)ach("desk");wnAdd("營養室的桌面");}
+function deskAfter(k){var m={"終於可以拖地了":"營養室的地板，今天特別亮。學長的後腦勺，今天特別腫。","明天全院的菜單":"菜單撿回來的時候，順序全亂了。明天早餐是火鍋，晚餐是豆漿。","財產盤點":"營養室的桌子多了一張財產標籤。營養師的袖子上，也有一張。","哈啾":"資訊大學長洗了三次臉，表情還是很幸福。","三口組":"營養師吃了三口。據說是這禮拜最好吃的滷蛋。"}[k];if(m)log(m,4,["diet","it"]);
+  S.sens=0;}
+/* 擦窗戶、清桌面、那間的窗戶合併計算，滿兩次就會腿軟、去領藥酒 */
+function wnAdd(w){var N=wnOf();N.n++;N.t=S.min;N.c=0;N.last=w;
+  N.more=N.n===1?S.min<960&&(!S.seen.wmed||rnd()<.75)?1:0:N.n===2&&rnd()<.3?1:0;
+  if(N.n===2){N.left=0;N.med=N.wq=0;ach("win2");log(w+"，是今天的第二回合。資訊大學長出來的時候，是扶著牆的。",6,["diet","it"]);}
+  else if(N.n>2)log(_pt2(["今天第 "+N.n+" 回合了。灰塵表示壓力很大。","第 "+N.n+" 回合結束。資訊大學長坐著電梯，忘了按樓層。","今天第 "+N.n+" 次打掃。整間醫院最乾淨的，是他們兩個的藉口。"]),6,["diet","it"]);}
+winDone=function(){_wd();wnAdd("營養室的窗戶");};
+var _mp=medPlay;medPlay=function(){var N=S.wn;if(S.seen.wmed&&N&&(S.brk||N.last==="營養室的桌面")&&rnd()<.75){var t=_pt2(MEDB);N.med=2;focusOn("it",12);startConv("it","cup",t,{title:"幫窗戶領藥",end:function(){keep("wmed","it-cup","幫窗戶領藥",t);addAff("it","cup",4);}});return;}_mp();};
+/* 名場面台詞輪流 */
+wqPlay=(function(o){return function(x,y){var a=WQ1,b=WQ2;if(S.seen.wq){var n=1,lo=1e9;for(var i=0;i<a.length;i++){var v=S.heard[hash(a[i])]||0;if(v<lo){lo=v;n=i;}}heard(a[n]);WQ1=[a[0],a[n]];WQ2=[b[0],b[n]];}else heard(a[0]);try{o(x,y);}finally{WQ1=a;WQ2=b;}};})(wqPlay);
+/* ---------- 空氣突然安靜 ---------- */
+function wxSay(){return S.wt.rain||S.wt.storm?"外面在下大雨。":S.wt.cold?"外面只有十度。":S.wt.fog?"外面什麼都看不到。":"這裡沒有窗戶。";}
+function awkPlay(x,y){var t=_pt2(AWK).replace("{wx}",wxSay()).replace(/(^|\|)x:/g,"$1"+x+":").replace(/(^|\|)y:/g,"$1"+y+":");S.hush=7;focusOn("it",16);[x,y].forEach(function(i){fx(A[i].x,manY(A[i])-48,"……","#fff",1);});startConv(x,"it",t,{title:"今天天氣真好",fes:1,third:["diet",y],end:function(){keep("awk","diet-it","今天天氣真好",t);log("大家好像都知道了什麼，但是沒有人說。最怕空氣突然安靜。",5,["diet","it"]);}});}
+function peekTalk(x,y){if(!S.peek||S.peek!==S.day-1||rnd()>.75)return false;var me=x==="it"||x==="diet"?x:y==="it"||y==="diet"?y:"",o=me===x?y:x;if(!me||o==="it"||o==="diet"||A[o].npc||S.met["pq"+o])return false;S.met["pq"+o]=1;S.cool[pk(x,y)]=30;
+  startConv(x,y,_pt2(PKT).replace(/(^|\|)x:/g,"$1"+o+":").replace(/(^|\|)me:/g,"$1"+me+":"),{title:"自然得很不自然",end:function(){addAff(x,y,2);}});return true;}
+/* ---------- 月老 ---------- */
+function yuePlay(a,b,kd){var t=fillAB(_pt2(YU1),a,b),t2=fillAB(kd==="ok"?_pt2(YUOK).slice(2):kd==="bad"?_pt2(YUBAD):YUN[0],a,b),first=!S.seen.yue;focusOn(a,20);S.yue={a:a,b:b,t:0,z:0};
+  startConv("yellow",a,t,{title:"紅色延長線",fes:1,third:[b].concat(kd==="n"?["nurse"]:[]),end:function(){
+    if(kd==="ok"){if(S.yue)S.yue.z=1.6;sfx("hit");[a,b].forEach(function(i){fx(A[i].x,manY(A[i])-48,"啪滋！","#fff36b",1);});}
+    var x=kd==="n"?"nurse":a,y=kd==="n"?"yellow":b;startConv(x,y,t2,{title:"紅色延長線",fes:1,third:kd==="n"?undefined:["yellow"],end:function(){S.yue=null;keep("yue",pk(a,b),"紅色延長線",t+"|"+t2);ach("yue");
+      if(kd==="ok"){delete S.grud[pk(a,b)];addAff(a,b,9);log("電擊技術員當了一次月老。"+nm(a)+"和"+nm(b)+"來電了，頭髮到下班都沒有躺平。",5,[a,b,"yellow"]);}
+      else if(kd==="bad"){log("兩個人沒有來電，全院倒是跳電了。",5,["yellow",a,b]);godDark();}
+      else{delete S.grud[pk(a,b)];addAff("nurse","yellow",4);log("月老牽得了全院的紅線，牽不了自己那一條。",5,["yellow","nurse"]);}}});}});}
+/* ---------- 接進原本的流程 ---------- */
+var _wsB=winStep;winStep=function(rt){if(S.hush>0)S.hush-=rt;if(S.yue){S.yue.t+=rt;S.yue.z=Math.max(0,S.yue.z-rt);if(S.yue.t>70)S.yue=null;}
+  if(S.win&&S.win.desk){deskStep(rt);return;}
+  var d=A.diet,t=A.it;
+  if(!S.win&&!S.met.win&&isPair("diet","it")&&!S.quiet&&!S.ev&&!S.cf&&!S.duel&&!S.myst&&!S.dark&&!S.over&&!S.rage&&!(S.party>0)&&!S.dir&&roomIdOf(d)==="diet"&&roomIdOf(t)==="diet"&&!cfBusy(d)&&!cfBusy(t)&&!d.path.length&&!t.path.length){
+    if(S.brk)return brkRoute();
+    /* 看過擦窗戶之後，有時候改成清桌面 */
+    if(S.seen.win&&S.day>S.seen.win&&(S.wn&&S.wn.d===S.day&&S.wn.n||rnd()<.6)){if(rnd()<(S.seen.desk?.4:.6)){if(deskStart(0))return;}S.met.wy=1;}}
+  /* 破窗期間，一天可以遇到兩次 */
+  if(S.brk&&S.met.win&&S.met.rt&&S.min-S.met.rt>150&&!S.met.r2){S.met.r2=1;S.met.win=0;}
+  var k=S.wn&&S.wn.d===S.day&&S.wn.n,a=WINT,b=WINT2;if(!S.win&&S.seen.win&&!k&&!S.met.win&&S.met.w1!==1&&roomIdOf(d)==="diet"&&roomIdOf(t)==="diet"){S.met.w1=1;S.met.wa=_pt2(W1);S.met.wb=_pt2(W2);}
+  if(S.met.wa&&(!k||S.win&&!S.win.k)){WINT=S.met.wa;WINT2=S.met.wb;}/* 破窗期間不會真的擦到窗戶 */var hold=S.brk&&!S.win&&!S.met.win;if(hold)S.met.win=9;try{_wsB(rt);}finally{WINT=a;WINT2=b;}if(hold&&S.met.win===9)S.met.win=0;dirStep(rt);};
+var _tkB=talk;talk=function(x,y,key){if(!y){var q=key.split("-");y=q[0]===x?q[1]:q[0];}if(!quiet(x,y)&&!S.win&&!inMo(x)&&!inMo(y)&&peekTalk(x,y))return;return _tkB(x,y,key);};
+var _mvB=moStart;moStart=function(){var r=_mvB.apply(null,arguments);return r===false?"他們今天還有事，等一下再訂。":r;};
+/* 新的一天：破太久的窗戶自動修好，留一句話 */
+function brkDay(){S.dir=null;S.yue=null;S.hush=0;if(S.brk&&S.day>S.brk.d+4){S.brk=null;log("營養室的窗戶，不知道什麼時候自己修好了。阿姨說不用謝。",4,["aunt"]);}else if(S.brk)log("營養室的窗戶還貼著紙板。公告：「暫停擦拭。」",3,["diet"]);}
 </script>
 <script>
 /* ===== 畫面、鏡頭與操作 ===== */
@@ -2628,8 +3016,9 @@ function draw(rt){
   /* 店家人物 */
   NPCS.forEach(function(id){var a=A[id],p=a.happy>0&&!a.conv?"happy":a.pose,fr=0;if(p==="talk"){var L=a.conv&&a.conv.lines[a.conv.i];if(L&&L.w===id)fr=(now*7|0)%2;}else if((now+id.length)%3.1<.15)fr=3;blit(man(id,p,fr),a.x,fy(a.f)+1,a.dir);});
   if(S.min>560&&S.min<1190&&S.day%4){blit(man("p0","stand",0),ROOMS.cafe.x+20,fy(6)+1,1);if(S.min>780)blit(man("p5",(now|0)%5<2?"happy":"stand",0),ROOMS.cafe.x+32,fy(6)+1,1);}
+  drawBroken(R,now);
   /* 人物：由後往前 */
-  var hugging=S.win&&S.win.st>=3,ord=IDS.filter(function(i){return !A[i].out&&!A[i].hide;}).sort(function(p,q){var sg=S.ct&&!S.ct.end&&S.ct.sing;if(sg&&(p===sg||q===sg))return p===sg?1:-1;if(hugging&&(p==="diet"||q==="diet")&&(p==="it"||q==="it"))return p==="diet"?1:-1;return(p===sel)-(q===sel);});
+  var hugging=S.win&&!S.win.desk&&S.win.st>=3,ord=IDS.filter(function(i){return !A[i].out&&!A[i].hide;}).sort(function(p,q){var sg=S.ct&&!S.ct.end&&S.ct.sing;if(sg&&(p===sg||q===sg))return p===sg?1:-1;if(S.win&&S.win.desk&&S.win.st>1){var pa=p==="it"?2:p==="diet"?1:0,pb=q==="it"?2:q==="diet"?1:0;if(pa!==pb)return pa-pb;}if(hugging&&(p==="diet"||q==="diet")&&(p==="it"||q==="it"))return p==="diet"?1:-1;return(p===sel)-(q===sel);});
   ord.forEach(function(id){var a=A[id],y=manY(a),p=a.happy>0&&!a.conv&&a.pose!=="walk"?"happy":a.pose,fr=0,im;
     if(a.tiger>0){im=FIMG.tiger;cx.drawImage(im,sx(a.x-im.width/2+Math.sin(now*30)*.6),sy(y-im.height),im.width*z,im.height*z);if(id===sel)mark(a,y);return;}
     if(p==="walk")fr=(now*8*Math.min(2,speed)|0)%4;else if(p==="work")fr=(now*5|0)%2;else if(p==="talk"){var L=a.conv&&a.conv.lines[a.conv.i];if(L&&L.w===id)fr=(now*7|0)%2;}else if(p==="stand"&&(now+a.t*0+id.length)%3.4<.15)fr=3;
@@ -2665,7 +3054,7 @@ function draw(rt){
   S.fx=S.fx.filter(function(f){return f.a<2.1;});
   /* 公憤：頭上冒青筋 */
   if(S.rage)IDS.forEach(function(id){var a=A[id];if(a.out||a.lift)return;var y=manY(a)-50+((now*8|0)%2),x=a.x+7;R(x,y,5,1,"#ff4a4a");R(x,y+4,5,1,"#ff4a4a");R(x+1,y-1,1,2,"#ff4a4a");R(x+1,y+4,1,2,"#ff4a4a");R(x+3,y-1,1,2,"#ff4a4a");R(x+3,y+4,1,2,"#ff4a4a");});
-  drawContest(R,now);drawHearts(now);bubbles();drawMo(now);drawCtCap(now);drawCount(rt);drawMyst(rt,now,function(i){return[sx(A[i].x),sy(manY(A[i])-26),z];});
+  drawContest(R,now);drawDeskFront(R,now);drawHearts(now);bubbles();drawMo(now);drawCtCap(now);drawCount(rt);drawMyst(rt,now,function(i){return[sx(A[i].x),sy(manY(A[i])-26),z];});
 }
 /* 擦窗戶：整個畫面泛粉紅，像素愛心往上飄 */
 function drawHearts(now){var W=S.win;if(!W||W.st<3)return;var k=W.st===3?clamp(W.t/.8,0,1):clamp(1-W.t/1.5,0,1),v=view(),i;
@@ -2955,7 +3344,7 @@ function drawTown(R,now,night,z){
   if(bark){cx.font="900 "+Math.max(11,7*z)+"px 'Noto Sans TC',sans-serif";cx.lineWidth=3;cx.strokeStyle=INK;cx.strokeText("汪！",sx(dx+9),sy(F-28));cx.fillStyle="#fff";cx.fillText("汪！",sx(dx+9),sy(F-28));}
 }
 /* ---------- 門外聽到的：字幕框 ---------- */
-function drawMo(now){var M=S.mo;if(!M||M.st<1||!M.sc[M.i]||!moWatch())return;if(M.room)draw302(now,M);var L=M.sc[M.i];
+function drawMo(now){var M=S.mo;if(!M||M.st<1||!M.sc[M.i]||!moWatch())return;if(M.room)draw302(now,M);if(M.peek)drawPeek(now,M);var L=M.sc[M.i];
   capBox(L,M.t,now,CAST[L.w]?nm(L.w)+(A[L.w]&&A[L.w].hide&&!M.room?"（門內）":""):null);}
 /* 字幕框：! 音效、_ 旁白、其他是說話的人 */
 function capBox(L,t,now,who){var v=view(),nmz=who||(L.w==="_"||L.w==="!"?"":L.w),big=L.w==="!",fs=big?25:18,w=Math.min(v.w-24,430),x=v.x+(v.w-w)/2,y=v.y+58,k=clamp(t*6,0,1);
@@ -3023,6 +3412,33 @@ function drawContest(R,now){var X=S.ct;if(S.champ&&A[S.champ]&&!A[S.champ].out&&
   /* 評審席 */
   var m=FIMG.ceo,jx=RB+4;if(m&&m.width){var h=34,w=m.width*h/m.height;cx.imageSmoothingEnabled=false;cx.drawImage(m,sx(jx-w/2),sy(F-h-7),w*cam.z,h*cam.z);}R(jx-16,F-13,32,13,INK);R(jx-15,F-12,30,12,"#1f8a72");R(jx-15,F-12,30,3,"#47b89c");R(jx-9,F-8,18,5,"#fff");R(jx-6,F-6,12,1,"#e2485b");}
 function drawCtCap(now){var X=S.ct;if(!X||X.end||X.st<1||!X.L[X.i]||PL.id||LOC)return;capBox(X.L[X.i],X.t,now,CAST[X.L[X.i].w]?nm(X.L[X.i].w):null);}
+/* ===== 破窗紙板、清桌面、紅色延長線、窗外的同事 ===== */
+function drawBroken(R,now){var r=ROOMS.diet,X=r.x,F=fy(2),W=S.win&&S.win.desk?S.win:null,i;
+  if(S.brk){/* 紙板、膠帶、裂痕、公告 */R(X+6,F-44,38,15,"#c89a63");R(X+6,F-44,38,1,"#a87b46");R(X+6,F-37,38,1,"#b58850");R(X+8,F-46,9,3,"#f2e6b8");R(X+33,F-46,9,3,"#f2e6b8");R(X+4,F-34,3,8,"#f2e6b8");R(X+43,F-34,3,8,"#f2e6b8");R(X+13,F-42,24,10,INK);R(X+14,F-41,22,8,"#fff");R(X+14,F-41,22,2,"#d9413f");
+    [[20,28],[21,27],[23,26],[30,28],[29,26],[31,25]].forEach(function(q){R(X+q[0],F-q[1],1,2,"#fff");});
+    if(cam.z>2.1){cx.font="900 "+3.3*cam.z+"px 'Noto Sans TC',sans-serif";cx.textAlign="center";cx.textBaseline="middle";cx.fillStyle=INK;cx.fillText("暫停擦拭",sx(X+25),sy(F-36));}}
+  if(W&&W.st>=2){/* 桌面原本的碗和罐子：先補回牆面，再讓東西飛到地上 */R(X+55,F-23,22,6,"#fff0c4");R(X+55,F-17,22,1,"#fff8e4");R(X+55,F-16,22,1,"#ffe09a");R(X+51,F-15,32,1,INK);
+    var k=W.st===2?clamp(W.t/1.1,0,1):1;[[59,18,7,4,"#fff",88],[60,20,5,3,"#5cb162",92],[70,21,5,7,"#e2485b",99],[64,17,6,2,"#8fa3b5",80]].forEach(function(q,n){var x=q[0]+(q[5]-q[0])*k,y=q[1]*(1-k)+q[3]*k+Math.sin(k*Math.PI)*(14+n*3);R(X+x-.6,F-y-.6,q[2]+1.2,q[3]+1.2,INK);R(X+x,F-y,q[2],q[3],q[4]);});}}
+/* 在人物前面：臉紅、晃動的腳 */
+function drawDeskFront(R,now){var W=S.win;if(W&&W.desk&&W.st===3&&W.t>1){var a=A.diet,y=manY(a);R(a.x-7,y-19,3,2,"#ff7f9c");R(a.x+3,y-19,3,2,"#ff7f9c");}
+  var Y=S.yue;if(Y&&A[Y.a]&&A[Y.b]){var p=A[Y.a],q=A[Y.b];if(p.f!==q.f||p.lift||q.lift)return;var x0=Math.min(p.x,q.x)+5,x1=Math.max(p.x,q.x)-5,y0=manY(p)-11,n=12;for(var i=0;i<=n;i++){var u=i/n,x=x0+(x1-x0)*u,yy=y0+Math.sin(u*Math.PI)*6;R(x-1,yy,Math.max(2,(x1-x0)/n+1),2,"#e2344c");}
+    R(x0-3,y0-2,4,5,INK);R(x0-2,y0-1,3,3,"#ff6b7e");R(x1,y0-2,4,5,INK);R(x1,y0-1,3,3,"#ff6b7e");
+    if(Y.z>0)[p,q].forEach(function(a){var h=manY(a);for(var j=0;j<5;j++)if((now*20+j|0)%2)R(a.x-8+j*4,h-46-(j%2)*3,1.5,5,"#fff36b");});}}
+/* 窗簾拉開：全體定格 */
+function drawPeek(now,M){var v=view(),z=Math.min(v.w/150,v.h/165),cxm=v.x+v.w/2,cy=v.y+v.h*.63,k=clamp(M.peek/.35,0,1),i;function q(x,y,w,h,c){cx.fillStyle=c;cx.fillRect(cxm+x*z,cy+y*z,w*z+.5,h*z+.5);}
+  cx.fillStyle="#3a2a4a";cx.fillRect(0,0,VW,VH);q(-200,46,400,200,"#5a4058");q(-200,45,400,1,"#7a5a78");
+  /* 窗外 */
+  q(-68,-62,136,92,INK);q(-66,-60,132,88,"#26386e");for(i=0;i<14;i++)q(-62+i*9.3,-57+(i*37)%22,1,1,"#dfe8ff");q(44,-54,9,9,"#ffe9a8");
+  cx.save();cx.beginPath();cx.rect(cxm-66*z,cy-60*z,132*z,88*z);cx.clip();blit.z=z;blit.X=function(x){return cxm+x*z;};blit.Y=function(y){return cy+y*z;};
+  q(33,-20,2,60,"#c98f55");q(45,-20,2,60,"#c98f55");for(i=0;i<6;i++)q(33,-14+i*9,14,2,"#e0a868");
+  [["ice",-50,8,1],["sw",-29,6,1],["pink",-8,8,-1],["psy",14,6,-1]].forEach(function(p){blit(man(p[0],"stand",(now*.7+p[1])%2.6<.12?3:0),p[1],p[2],p[3]);});blit(man("aunt","stand",(now*.7+1)%2.6<.12?3:0),40,-2,-1);
+  [["cup",-58,31,1],["yellow",-40,31,1],["rock",-19,31,1],["nurse",2,31,-1],["purple",23,31,-1],["doc",56,31,-1]].forEach(function(p){blit(man(p[0],"stand",(now*.7+p[1]*.1)%2.6<.12?3:0),p[1],p[2],p[3]);});cx.restore();
+  /* 骨科的鎚子 */q(-11,2,2,12,INK);q(-15,-2,10,6,INK);q(-14,-1,8,4,"#cfd4de");
+  /* 窗框與窗簾 */
+  q(-1,-60,2,88,INK);q(-72,28,144,5,INK);q(-71,29,142,3,"#c98f55");var w=66*(1-k)+12;q(-70,-66,w+1,98,INK);q(-69,-65,w-1,96,"#b8405e");q(70-w-1,-66,w+1,98,INK);q(70-w,-65,w-1,96,"#b8405e");for(i=0;i<w/5-1;i++){q(-66+i*5,-65,1,96,"#94304c");q(66-i*5,-65,1,96,"#94304c");}q(-76,-70,152,5,INK);q(-75,-69,150,3,"#ffd23d");
+  /* 屋內的兩個人 */
+  blit(man("diet","stand",0),-10,62,1);blit(man("it","stand",0),12,62,-1);
+  if(k>=1&&!CALM){cx.globalAlpha=.9;for(i=0;i<3;i++)if(now*1.5%4>i+.5)q(-5+i*5,-78,2,2,"#fff");cx.globalAlpha=1;}blit.z=cam.z;blit.X=sx;blit.Y=sy;}
 
 /* ---------- 綁定 ---------- */
 $("strip").onclick=function(e){var b=e.target.closest("[data-id]");if(b&&playing)tapAvatar(b.dataset.id);};
